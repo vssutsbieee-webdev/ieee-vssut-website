@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Footer from "./components/Footer.jsx";
 import Header from "./components/Header.jsx";
 import MembershipBand from "./components/MembershipBand.jsx";
+import NoticePopupModal from "./components/NoticePopupModal.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import AdminPanelPage from "./pages/AdminPanelPage.jsx";
@@ -37,6 +38,7 @@ function App() {
         Skip to main content
       </a>
       <ScrollToTop />
+      <NoticePopupModal />
       <Header />
       <main id="main-content" tabIndex={-1}>
         <Routes>

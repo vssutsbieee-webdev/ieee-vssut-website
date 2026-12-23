@@ -11,6 +11,7 @@ const permissionsSchema = new mongoose.Schema(
     contact: { type: Boolean, default: false },
     gallery: { type: Boolean, default: false },
     achievements: { type: Boolean, default: false },
+    notices: { type: Boolean, default: false },
   },
   { _id: false }
 );

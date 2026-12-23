@@ -1,23 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  PinIcon,
-} from "./Icons.jsx";
+import { ArrowLeftIcon, ArrowRightIcon, PinIcon } from "./Icons.jsx";
 
 const DEFAULT_HERO_SLIDE = [
   {
     eyebrow: "IEEE STUDENT BRANCH / VSSUT BURLA",
     title: "Advancing Technology for Humanity",
-    subtitle:
-      "A student-led community at Veer Surendra Sai University of Technology, where curiosity becomes practical engineering and lasting connections.",
+    subtitle: "",
     imageUrl: "",
     caption: "VSSUT CAMPUS, BURLA",
-    ctaLabel: "Explore the branch",
-    ctaLink: "/about",
-    secondaryCtaLabel: "Join IEEE",
-    secondaryCtaLink: "#membership",
   },
 ];
 
@@ -46,36 +36,10 @@ export default function HeroSlider({ slides = [] }) {
   const imgSrc = current.imageUrl || "";
   const showImage = Boolean(imgSrc) && !failedImages[imgSrc];
 
-  const renderCta = (label, link, className) => {
-    if (!label || !link) return null;
-    if (link.startsWith("#")) {
-      return (
-        <a href={link} className={className}>
-          {label}
-          <ArrowRightIcon size={15} />
-        </a>
-      );
-    }
-    if (/^https?:\/\//i.test(link)) {
-      return (
-        <a href={link} target="_blank" rel="noreferrer" className={className}>
-          {label}
-          <ArrowRightIcon size={15} />
-        </a>
-      );
-    }
-    return (
-      <Link to={link} className={className}>
-        {label}
-        <ArrowRightIcon size={15} />
-      </Link>
-    );
-  };
-
   return (
     <section
       id="home"
-      className="hero"
+      className="hero hero--banner"
       aria-labelledby="hero-heading"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -84,32 +48,35 @@ export default function HeroSlider({ slides = [] }) {
         <img
           src={imgSrc}
           alt={current.title}
-          className="hero__bg-img"
+          className="hero__bg-img hero__bg-img--clean"
           onError={() =>
             setFailedImages((prev) => ({ ...prev, [imgSrc]: true }))
           }
         />
       )}
-      <div className="hero__fallback-art" aria-hidden="true" />
-      <div className="hero__overlay" aria-hidden="true" />
+      {!showImage && <div className="hero__fallback-art" aria-hidden="true" />}
+      <div className="hero__overlay hero__overlay--bottom" aria-hidden="true" />
 
-      <div className="container hero__inner">
-        <div className="hero__content">
-          {current.eyebrow && (
-            <span className="eyebrow eyebrow--light">{current.eyebrow}</span>
-          )}
-          <h1 id="hero-heading" className="hero__title">
-            {current.title}
-          </h1>
-          {current.subtitle && <p className="hero__body">{current.subtitle}</p>}
-          <div className="hero__actions">
-            {renderCta(current.ctaLabel, current.ctaLink, "btn btn--white")}
-            {renderCta(
-              current.secondaryCtaLabel,
-              current.secondaryCtaLink,
-              "btn btn--outline-light"
+      <div className="hero__bottom-bar">
+        <div className="container hero__bottom-inner">
+          <div className="hero__text-compact">
+            {current.eyebrow && (
+              <span className="hero__eyebrow-sm">{current.eyebrow}</span>
+            )}
+            <h1 id="hero-heading" className="hero__title-sm">
+              {current.title}
+            </h1>
+            {current.subtitle && (
+              <p className="hero__subtitle-sm">{current.subtitle}</p>
             )}
           </div>
+
+          {current.caption && (
+            <span className="hero__caption hero__caption--inline">
+              <PinIcon size={12} />
+              {current.caption}
+            </span>
+          )}
         </div>
       </div>
 
@@ -117,11 +84,12 @@ export default function HeroSlider({ slides = [] }) {
         <>
           <button
             type="button"
-            className="hero__nav hero__nav--prev"
+            className="hero__nav hero__nav--prev hero__nav--minimal"
             aria-label="Previous slide"
             onClick={() =>
               setIndex(
-                (prev) => (prev - 1 + displaySlides.length) % displaySlides.length
+                (prev) =>
+                  (prev - 1 + displaySlides.length) % displaySlides.length
               )
             }
           >
@@ -129,14 +97,20 @@ export default function HeroSlider({ slides = [] }) {
           </button>
           <button
             type="button"
-            className="hero__nav hero__nav--next"
+            className="hero__nav hero__nav--next hero__nav--minimal"
             aria-label="Next slide"
-            onClick={() => setIndex((prev) => (prev + 1) % displaySlides.length)}
+            onClick={() =>
+              setIndex((prev) => (prev + 1) % displaySlides.length)
+            }
           >
             <ArrowRightIcon size={18} />
           </button>
 
-          <div className="hero__dots" role="tablist" aria-label="Hero slides">
+          <div
+            className="hero__dots hero__dots--compact"
+            role="tablist"
+            aria-label="Hero slides"
+          >
             {displaySlides.map((slide, i) => (
               <button
                 key={slide._id || slide.title || i}
@@ -144,21 +118,14 @@ export default function HeroSlider({ slides = [] }) {
                 role="tab"
                 aria-selected={i === index}
                 aria-label={`Go to slide ${i + 1}`}
-                className={`hero__dot ${i === index ? "hero__dot--active" : ""}`}
+                className={`hero__dot hero__dot--sm ${
+                  i === index ? "hero__dot--active" : ""
+                }`}
                 onClick={() => setIndex(i)}
               />
             ))}
           </div>
         </>
-      )}
-
-      {current.caption && (
-        <div className="hero__caption-wrap container">
-          <span className="hero__caption">
-            <PinIcon size={12} />
-            {current.caption}
-          </span>
-        </div>
       )}
     </section>
   );

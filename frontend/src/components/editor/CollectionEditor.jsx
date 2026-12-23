@@ -402,6 +402,83 @@ const SCHEMAS = {
     },
     summary: (item) => `${item.awardType || "Award"} · ${item.year || ""}`,
   },
+  notices: {
+    endpoint: "/api/notices",
+    title: "Notices & Popups",
+    fields: [
+      { key: "title", label: "Notice Title", required: true, placeholder: "IEEE: TECH TANK" },
+      { key: "subtitle", label: "Highlight Subtitle", placeholder: "Pitching Battle Concluded!" },
+      {
+        key: "active",
+        label: "Show Popup on Website (Active)",
+        type: "checkbox",
+      },
+      { key: "order", label: "Display Order", type: "number" },
+      { key: "imageUrl", label: "Notice Photo / Poster", type: "image", publicIdKey: "imagePublicId" },
+      {
+        key: "eventName",
+        label: "Event Name (optional info box)",
+        type: "creatableSelect",
+        allowEmpty: true,
+        optionsSource: "eventTitles",
+      },
+      {
+        key: "dateText",
+        label: "Date (optional info box)",
+        type: "creatableSelect",
+        allowEmpty: true,
+        options: ["2026", "2026-2027"],
+      },
+      {
+        key: "location",
+        label: "Location (optional info box)",
+        type: "creatableSelect",
+        allowEmpty: true,
+        options: [
+          "VSSUT Campus, Burla",
+          "Biju Patnaik E-Learning Center, VSSUT",
+          "VSSUT Auditorium, Burla",
+          "Online",
+        ],
+      },
+      {
+        key: "ctaLabel",
+        label: "Bottom Banner / Button Text",
+        type: "creatableSelect",
+        allowEmpty: true,
+        options: [
+          "Explore Events",
+          "Register Now",
+          "Learn More",
+          "Thank you for participating & building the future!",
+        ],
+      },
+      {
+        key: "ctaLink",
+        label: "Bottom Button Link (optional)",
+        type: "creatableSelect",
+        allowEmpty: true,
+        options: ["/events", "/events?status=upcoming", "/events?status=live", "/contact", "/gallery"],
+      },
+      { key: "description", label: "Notice Message", type: "textarea" },
+    ],
+    defaults: {
+      title: "",
+      subtitle: "",
+      active: true,
+      order: 0,
+      imageUrl: "",
+      imagePublicId: "",
+      eventName: "",
+      dateText: "",
+      location: "",
+      ctaLabel: "",
+      ctaLink: "",
+      description: "",
+    },
+    summary: (item) =>
+      `${item.active !== false ? "ACTIVE" : "HIDDEN"}${item.subtitle ? ` · ${item.subtitle}` : ""}`,
+  },
 };
 
 const PAGE_SIZE = 20;

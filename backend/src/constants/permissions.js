@@ -7,6 +7,7 @@ export const PERMISSION_KEYS = [
   "contact",
   "gallery",
   "achievements",
+  "notices",
 ];
 
 export const PERMISSION_LABELS = {
@@ -18,6 +19,7 @@ export const PERMISSION_LABELS = {
   contact: "Contact Details",
   gallery: "Gallery",
   achievements: "Achievements",
+  notices: "Notices & Popups",
 };
 
 export const ROLES = ["superadmin", "admin", "editor", "member"];

@@ -117,4 +117,5 @@ export const PERMISSION_SECTIONS = [
   { key: "contact", label: "Contact Details" },
   { key: "gallery", label: "Gallery" },
   { key: "achievements", label: "Achievements" },
+  { key: "notices", label: "Notices & Popups" },
 ];

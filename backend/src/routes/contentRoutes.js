@@ -11,6 +11,7 @@ import ECMember from "../models/ECMember.js";
 import Event from "../models/Event.js";
 import GalleryItem from "../models/GalleryItem.js";
 import HomeContent from "../models/HomeContent.js";
+import Notice from "../models/Notice.js";
 import Society from "../models/Society.js";
 
 const router = Router();
@@ -82,6 +83,10 @@ mountCollection("/gallery", GalleryItem, "gallery", {
 });
 mountCollection("/achievements", Achievement, "achievements", {
   sortBy: { order: 1, year: -1, createdAt: -1 },
+  mediaFields: [{ urlKey: "imageUrl", publicIdKey: "imagePublicId" }],
+});
+mountCollection("/notices", Notice, "notices", {
+  sortBy: { order: 1, createdAt: -1 },
   mediaFields: [{ urlKey: "imageUrl", publicIdKey: "imagePublicId" }],
 });
 
