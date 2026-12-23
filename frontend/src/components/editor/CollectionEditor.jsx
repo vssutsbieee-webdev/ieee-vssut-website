@@ -897,6 +897,7 @@ export default function CollectionEditor({ sectionKey }) {
                     value={form[field.key] || ""}
                     publicId={form[field.publicIdKey] || ""}
                     section={sectionKey}
+                    fieldKey={field.key}
                     required={field.required}
                     onChange={({ url, publicId }) =>
                       setForm({

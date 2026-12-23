@@ -458,6 +458,7 @@ function HomeForm({ data, setData, onSave, saving }) {
                 value={slide.imageUrl || ""}
                 publicId={slide.imagePublicId || ""}
                 section="home"
+                specKey="slider"
                 onChange={({ url, publicId }) =>
                   updateSlide(idx, { imageUrl: url, imagePublicId: publicId })
                 }
@@ -767,6 +768,7 @@ function AboutForm({ data, setData, onSave, saving }) {
                 value={msg.photo || ""}
                 publicId={msg.photoPublicId || ""}
                 section="about"
+                specKey="avatar"
                 onChange={({ url, publicId }) =>
                   updateMessage(idx, { photo: url, photoPublicId: publicId })
                 }
