@@ -6,6 +6,7 @@ import MembershipBand from "./components/MembershipBand.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import CommitteePage from "./pages/CommitteePage.jsx";
 import ContactPage from "./pages/ContactPage.jsx";
+import EventDetailPage from "./pages/EventDetailPage.jsx";
 import EventsPage from "./pages/EventsPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import SocietiesPage from "./pages/SocietiesPage.jsx";
@@ -30,6 +31,7 @@ function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/ec-members" element={<CommitteePage />} />
           <Route path="/events" element={<EventsPage />} />
+          <Route path="/events/:id" element={<EventDetailPage />} />
           <Route path="/societies" element={<SocietiesPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -37,60 +37,6 @@ export function IeeeLogo({ className = "" }) {
   );
 }
 
-export function VssutBranchCrest({ className = "" }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 68 82"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      role="img"
-      aria-label="IEEE VSSUT Burla Student Branch crest"
-    >
-      {/* Dome / Arch emblem echoing Siddhi Vihar gate */}
-      <path d="M18 14H50L44 7H24L18 14Z" fill="#00629B" />
-      <rect x="29" y="3" width="10" height="4" fill="#09243B" />
-      <path
-        d="M8 42V28C8 20.5 15 15 34 15C53 15 60 20.5 60 28V42H46V31C46 25.5 41 21.5 34 21.5C27 21.5 22 25.5 22 31V42H8Z"
-        fill="#1D2C7C"
-      />
-      <path
-        d="M12 40V29C12 22.8 18 18.5 34 18.5C50 18.5 56 22.8 56 29V40"
-        stroke="#FFFFFF"
-        strokeWidth="1.2"
-        opacity="0.35"
-      />
-      <rect x="8" y="42" width="14" height="3" fill="#00629B" />
-      <rect x="46" y="42" width="14" height="3" fill="#00629B" />
-      <path d="M22 42H46" stroke="#1D2C7C" strokeWidth="2" />
-      <text
-        x="34"
-        y="65"
-        textAnchor="middle"
-        fill="#1D2C7C"
-        fontFamily="Barlow Condensed, Inter, sans-serif"
-        fontWeight="700"
-        fontSize="24"
-        letterSpacing="0.8"
-      >
-        IEEE
-      </text>
-      <text
-        x="34"
-        y="76"
-        textAnchor="middle"
-        fill="#1D2C7C"
-        fontFamily="Inter, system-ui, sans-serif"
-        fontWeight="700"
-        fontSize="5.1"
-        letterSpacing="0.2"
-      >
-        VSSUT BURLA STUDENT BRANCH
-      </text>
-    </svg>
-  );
-}
-
 export function CircuitPattern({ className = "" }) {
   return (
     <svg
@@ -259,6 +205,32 @@ export function MailIcon({ size = 15 }) {
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="3" y="5" width="18" height="14" rx="1.5" />
       <path d="m3 7 9 6 9-6" />
+    </svg>
+  );
+}
+
+export function ArrowLeftIcon({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M19 12H5M11 18l-6-6 6-6" />
+    </svg>
+  );
+}
+
+export function ImageIcon({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <circle cx="9" cy="10" r="1.5" />
+      <path d="m21 15-5-5L5 20" />
+    </svg>
+  );
+}
+
+export function ChevronRightIcon({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m9 18 6-6-6-6" />
     </svg>
   );
 }

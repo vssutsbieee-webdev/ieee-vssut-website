@@ -7,7 +7,6 @@ import {
   IeeeLogo,
   MenuIcon,
   SearchIcon,
-  VssutBranchCrest,
 } from "./Icons.jsx";
 
 const UTILITY_LINKS = [
@@ -110,7 +109,11 @@ export default function Header() {
             className="masthead__brand"
             onClick={() => setMobileMenuOpen(false)}
           >
-            <VssutBranchCrest className="masthead__crest" />
+            <img
+              src="/images/ieee-vssut-logo.png"
+              alt="IEEE VSSUT Burla Student Branch"
+              className="masthead__crest"
+            />
             <div className="masthead__titles">
               <span className="masthead__title">IEEE VSSUT STUDENT BRANCH</span>
               <span className="masthead__subtitle">
