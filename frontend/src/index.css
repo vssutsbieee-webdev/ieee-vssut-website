@@ -1,3 +1,42 @@
+:root {
+  /* Palette from Figma: IEEE VSSUT • Desktop */
+  --color-ieee-blue: #00629b;
+  --color-ieee-blue-hover: #004e7c;
+  --color-navy-deep: #09243b;
+  --color-navy-hero: #082840;
+  --color-navy-footer: #09283f;
+  --color-slate-body: #425b6f;
+  --color-slate-muted: #425a6c;
+  --color-slate-subtle: #436279;
+
+  --color-white: #ffffff;
+  --color-surface-tint: #eff6fa;
+  --color-utility-bg: #eaf5fc;
+  --color-icon-bg: #dceef8;
+  --color-border: #d1e1ed;
+  --color-border-strong: #c8ddea;
+  --color-border-hero-btn: #b1c9d9;
+
+  --color-sky-eyebrow: #65c1fa;
+  --color-sky-soft: #9ddafc;
+  --color-hero-body: #e1edf5;
+  --color-footer-text: #dcecf6;
+  --color-footer-muted: #b4cdde;
+
+  /* Typography */
+  --font-display: "Barlow Condensed", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+
+  /* Layout */
+  --container-max: 1208px;
+  --page-gutter: clamp(1.25rem, 8.05vw, 116px);
+
+  /* Radii */
+  --radius-none: 0px;
+  --radius-btn: 3px;
+}
+
 *,
 *::before,
 *::after {
@@ -6,16 +45,112 @@
   padding: 0;
 }
 
-body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    sans-serif;
-  line-height: 1.5;
-  color: #111827;
-  background-color: #ffffff;
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
 }
 
-main {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 4rem 1.5rem;
+body {
+  font-family: var(--font-sans);
+  color: var(--color-slate-body);
+  background-color: var(--color-white);
+  line-height: 1.5625;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container-max) + 2 * var(--page-gutter));
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--page-gutter);
+  padding-right: var(--page-gutter);
+}
+
+/* Shared Eyebrow ("— LABEL") */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ieee-blue);
+}
+
+.eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 1.5px;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.eyebrow--light {
+  color: var(--color-sky-eyebrow);
+}
+
+.eyebrow--soft {
+  color: var(--color-sky-soft);
+}
+
+/* Shared Section Headings */
+.section-heading {
+  font-size: clamp(2rem, 3.1vw, 2.75rem); /* 44px on desktop */
+  font-weight: 700;
+  line-height: 1.09; /* 48px / 44px */
+  letter-spacing: -0.035em; /* -1.55px / 44px */
+  color: var(--color-navy-deep);
+}
+
+.section-subtitle {
+  font-size: 16px;
+  line-height: 1.56; /* 25px / 16px */
+  color: var(--color-slate-body);
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-ieee-blue);
+  transition: color 0.15s ease, gap 0.15s ease;
+}
+
+.text-link:hover {
+  color: var(--color-ieee-blue-hover);
+  gap: 9px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
