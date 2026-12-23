@@ -102,7 +102,7 @@ function latLonToThreeVec(THREE, latDeg, lonDeg, radius = 1) {
   );
 }
 
-function SatelliteGlobe3D({ onDragChange }) {
+export function SatelliteGlobe3D({ onDragChange }) {
   const hostRef = useRef(null);
   const [webglFailed, setWebglFailed] = useState(false);
 

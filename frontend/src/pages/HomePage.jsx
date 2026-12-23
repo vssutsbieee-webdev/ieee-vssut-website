@@ -4,7 +4,6 @@ import BranchOverview from "../components/BranchOverview.jsx";
 import EventsSection from "../components/EventsSection.jsx";
 import GalleryPreviewSection from "../components/GalleryPreviewSection.jsx";
 import HeroSlider from "../components/HeroSlider.jsx";
-import IntroHero3D from "../components/IntroHero3D.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import ReachUsSection from "../components/ReachUsSection.jsx";
 import { apiRequest } from "../services/api.js";
@@ -85,11 +84,6 @@ export default function HomePage() {
 
   return (
     <div className="events-page home-page">
-      <IntroHero3D
-        eventsCount={events.length}
-        societiesCount={societiesCount}
-        membersCount={membersCount}
-      />
       <HeroSlider slides={homeContent?.slides || []} />
       <BranchOverview content={homeContent} />
       <EventsSection events={events} />

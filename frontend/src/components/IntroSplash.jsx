@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SatelliteGlobe3D } from "./IntroHero3D.jsx";
 
 const SPLASH_KEY = "ieee_vssut_intro_seen_v1";
 
@@ -18,12 +19,24 @@ export default function IntroSplash() {
     return "show";
   });
 
+  const handleClose = () => {
+    setPhase("exit");
+    setTimeout(() => {
+      setPhase("done");
+      try {
+        sessionStorage.setItem(SPLASH_KEY, "1");
+      } catch {
+        // Ignore storage errors
+      }
+    }, 480);
+  };
+
   useEffect(() => {
-    if (phase === "done") return undefined;
+    if (phase !== "show") return undefined;
 
     const exitTimer = setTimeout(() => {
       setPhase("exit");
-    }, 1050);
+    }, 2000);
 
     const doneTimer = setTimeout(() => {
       setPhase("done");
@@ -32,7 +45,7 @@ export default function IntroSplash() {
       } catch {
         // Ignore storage errors
       }
-    }, 1550);
+    }, 2500);
 
     return () => {
       clearTimeout(exitTimer);
@@ -48,7 +61,17 @@ export default function IntroSplash() {
       aria-hidden="true"
     >
       <div className="intro-splash__glow" />
-      <div className="intro-splash__inner">
+      <button
+        type="button"
+        className="intro-splash__skip"
+        onClick={handleClose}
+      >
+        Skip Intro →
+      </button>
+      <div className="intro-splash__inner intro-splash__inner--globe">
+        <div className="intro-splash__globe">
+          <SatelliteGlobe3D />
+        </div>
         <img
           src="/images/ieee-vssut-logo.png"
           alt=""
