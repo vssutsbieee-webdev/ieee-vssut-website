@@ -2,14 +2,11 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeftIcon, ArrowUpRightIcon } from "../components/Icons.jsx";
 import PageTicker from "../components/PageTicker.jsx";
-import { EVENTS as FALLBACK_EVENTS } from "../data/events.js";
 import { apiRequest } from "../services/api.js";
 
 export default function EventDetailPage() {
   const { id } = useParams();
-  const [event, setEvent] = useState(
-    () => FALLBACK_EVENTS.find((item) => item.id === id) || null
-  );
+  const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -18,13 +15,13 @@ export default function EventDetailPage() {
     setLoading(true);
     apiRequest(`/api/events/${encodeURIComponent(id)}`)
       .then((res) => {
-        if (active && res?.item) {
-          setEvent(res.item);
+        if (active) {
+          setEvent(res?.item || null);
         }
       })
       .catch(() => {
         if (active) {
-          setEvent(FALLBACK_EVENTS.find((item) => item.id === id) || null);
+          setEvent(null);
         }
       })
       .finally(() => {

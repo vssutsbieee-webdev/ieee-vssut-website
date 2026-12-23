@@ -5,7 +5,7 @@ import {
   ChevronRightIcon,
   ImageIcon,
 } from "../components/Icons.jsx";
-import { EVENT_STATUS_FILTERS, EVENTS as FALLBACK_EVENTS } from "../data/events.js";
+import { EVENT_STATUS_FILTERS } from "../data/events.js";
 import { apiRequest } from "../services/api.js";
 
 function EventPosterCard({ event, index }) {
@@ -69,19 +69,23 @@ function EventPosterCard({ event, index }) {
 }
 
 export default function EventsPage() {
-  const [events, setEvents] = useState(FALLBACK_EVENTS);
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState("all");
 
   useEffect(() => {
     let active = true;
     apiRequest("/api/events")
       .then((res) => {
-        if (active && Array.isArray(res?.items) && res.items.length > 0) {
+        if (active && Array.isArray(res?.items)) {
           setEvents(res.items);
         }
       })
       .catch(() => {
-        // Keep local events.js fallback when API is offline
+        if (active) setEvents([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
@@ -144,7 +148,13 @@ export default function EventsPage() {
 
       <section className="events-grid-section">
         <div className="container">
-          {filteredEvents.length > 0 ? (
+          {loading ? (
+            <div className="events-empty">
+              <div className="events-empty__card">
+                <p className="loading-text">Loading events…</p>
+              </div>
+            </div>
+          ) : filteredEvents.length > 0 ? (
             <div className="events-poster-grid">
               {filteredEvents.map((event, index) => (
                 <EventPosterCard

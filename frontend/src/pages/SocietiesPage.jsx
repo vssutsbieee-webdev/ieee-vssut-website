@@ -40,28 +40,23 @@ const COMMUNITIES = [
   },
 ];
 
-const FALLBACK_CHAPTERS = [
-  { code: "CASS", name: "Circuits and Systems Society", type: "Society" },
-  { code: "CS", name: "Computer Society", type: "Society" },
-  { code: "Sensors Council", name: "IEEE Sensors Council", type: "Council" },
-  { code: "ComSoc", name: "Communications Society", type: "Society" },
-  { code: "IES", name: "Industrial Electronics Society", type: "Society" },
-  { code: "WIE AG", name: "Women in Engineering Affinity Group", type: "Affinity Group" },
-];
-
 export default function SocietiesPage() {
-  const [chapters, setChapters] = useState(FALLBACK_CHAPTERS);
+  const [chapters, setChapters] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     apiRequest("/api/societies")
       .then((res) => {
-        if (active && Array.isArray(res?.items) && res.items.length > 0) {
+        if (active && Array.isArray(res?.items)) {
           setChapters(res.items);
         }
       })
       .catch(() => {
-        // Keep defaults when API is offline
+        if (active) setChapters([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
@@ -117,46 +112,61 @@ export default function SocietiesPage() {
               <span className="eyebrow">AT VSSUT BURLA</span>
               <h2 className="section-heading">Branch chapters &amp; AGs</h2>
             </div>
-            <div className="chapters-grid">
-              {chapters.map((chapter) => (
-                <article
-                  key={chapter._id || chapter.code}
-                  className="chapter-card"
-                >
-                  {chapter.logo && (
-                    <img
-                      src={chapter.logo}
-                      alt={chapter.name}
-                      className="chapter-card__logo"
-                    />
-                  )}
-                  <span className="card-kicker">
-                    {chapter.code}
-                    {chapter.type ? ` · ${chapter.type}` : ""}
-                  </span>
-                  <h3 className="chapter-card__title">{chapter.name}</h3>
-                  {chapter.description && (
-                    <p className="chapter-card__desc">{chapter.description}</p>
-                  )}
-                  {chapter.facultyAdvisor && (
-                    <p className="chapter-card__meta">
-                      Advisor: <strong>{chapter.facultyAdvisor}</strong>
-                    </p>
-                  )}
-                  {chapter.link && (
-                    <a
-                      href={chapter.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-link"
-                    >
-                      Learn more
-                      <ArrowUpRightIcon size={13} />
-                    </a>
-                  )}
-                </article>
-              ))}
-            </div>
+            {loading ? (
+              <div className="events-empty">
+                <div className="events-empty__card">
+                  <p className="loading-text">Loading chapters…</p>
+                </div>
+              </div>
+            ) : chapters.length > 0 ? (
+              <div className="chapters-grid">
+                {chapters.map((chapter) => (
+                  <article
+                    key={chapter._id || chapter.code}
+                    className="chapter-card"
+                  >
+                    {chapter.logo && (
+                      <img
+                        src={chapter.logo}
+                        alt={chapter.name}
+                        className="chapter-card__logo"
+                      />
+                    )}
+                    <span className="card-kicker">
+                      {chapter.code}
+                      {chapter.type ? ` · ${chapter.type}` : ""}
+                    </span>
+                    <h3 className="chapter-card__title">{chapter.name}</h3>
+                    {chapter.description && (
+                      <p className="chapter-card__desc">{chapter.description}</p>
+                    )}
+                    {chapter.facultyAdvisor && (
+                      <p className="chapter-card__meta">
+                        Advisor: <strong>{chapter.facultyAdvisor}</strong>
+                      </p>
+                    )}
+                    {chapter.link && (
+                      <a
+                        href={chapter.link}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-link"
+                      >
+                        Learn more
+                        <ArrowUpRightIcon size={13} />
+                      </a>
+                    )}
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="events-empty">
+                <div className="events-empty__card">
+                  <h2>No Chapters Added Yet</h2>
+                  <p>Chapters and affinity groups will appear here once added.</p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

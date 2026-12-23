@@ -2,11 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import ActionStrip from "../components/ActionStrip.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import PageTicker from "../components/PageTicker.jsx";
-import {
-  BRANCH_COUNSELLOR as FALLBACK_COUNSELLOR,
-  CHAPTER_COMMITTEES as FALLBACK_CHAPTERS,
-  FACULTY_ADVISORS as FALLBACK_ADVISORS,
-} from "../data/ecMembers.js";
 import { apiRequest } from "../services/api.js";
 
 function getInitials(name) {
@@ -53,7 +48,8 @@ const CHAPTER_META = [
 ];
 
 export default function CommitteePage() {
-  const [dbMembers, setDbMembers] = useState(null);
+  const [dbMembers, setDbMembers] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("authorising");
   const [selectedChapterId, setSelectedChapterId] = useState("student-branch");
 
@@ -61,12 +57,15 @@ export default function CommitteePage() {
     let active = true;
     apiRequest("/api/ec-members")
       .then((res) => {
-        if (active && Array.isArray(res?.items) && res.items.length > 0) {
+        if (active && Array.isArray(res?.items)) {
           setDbMembers(res.items);
         }
       })
       .catch(() => {
-        // Fallback to local ecMembers.js when backend is offline
+        if (active) setDbMembers([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
@@ -74,18 +73,10 @@ export default function CommitteePage() {
   }, []);
 
   const { branchCounsellor, facultyAdvisors, chapterCommittees } = useMemo(() => {
-    if (!dbMembers) {
-      return {
-        branchCounsellor: FALLBACK_COUNSELLOR,
-        facultyAdvisors: FALLBACK_ADVISORS,
-        chapterCommittees: FALLBACK_CHAPTERS,
-      };
-    }
-
     const bc =
       dbMembers.find(
         (m) => m.section === "authorising_body" && m.groupKey === "branch-counsellor"
-      ) || FALLBACK_COUNSELLOR;
+      ) || null;
 
     const advisors = dbMembers
       .filter(
@@ -104,12 +95,19 @@ export default function CommitteePage() {
         (m) => m.groupKey === meta.id && m.section !== "authorising_body"
       );
 
-      const fallbackMatch = FALLBACK_CHAPTERS.find((f) => f.id === meta.id);
-      const faculty = fallbackMatch?.faculty || {
-        name: bc.name,
-        role: meta.id === "student-branch" ? "Branch Counselor" : "Faculty Advisor",
-        photo: bc.photo || "",
-      };
+      const chapterAdvisor = advisors.find((a) =>
+        (a.chapter || "").toLowerCase().includes(meta.id === "student-branch" ? "student branch" : meta.label.toLowerCase())
+      );
+
+      const faculty =
+        chapterAdvisor ||
+        (bc
+          ? {
+              name: bc.name,
+              role: meta.id === "student-branch" ? "Branch Counselor" : "Faculty Advisor",
+              photo: bc.photo || "",
+            }
+          : null);
 
       const groupMap = new Map();
       membersForChapter.forEach((m) => {
@@ -123,23 +121,22 @@ export default function CommitteePage() {
         });
       });
 
-      const groups =
-        groupMap.size > 0
-          ? Array.from(groupMap.entries()).map(([title, members]) => ({
-              title,
-              members,
-            }))
-          : fallbackMatch?.groups || [];
+      const groups = Array.from(groupMap.entries()).map(([title, members]) => ({
+        title,
+        members,
+      }));
 
       return { ...meta, faculty, groups };
     });
 
     return {
-      branchCounsellor: {
-        ...bc,
-        chapter: bc.chapterLabel || "IEEE VSSUT Student Branch",
-      },
-      facultyAdvisors: advisors.length > 0 ? advisors : FALLBACK_ADVISORS,
+      branchCounsellor: bc
+        ? {
+            ...bc,
+            chapter: bc.chapterLabel || "IEEE VSSUT Student Branch",
+          }
+        : null,
+      facultyAdvisors: advisors,
       chapterCommittees: chapters,
     };
   }, [dbMembers]);
@@ -209,35 +206,56 @@ export default function CommitteePage() {
               <span className="org-heading__line" aria-hidden="true" />
             </div>
 
-            <div className="org-tier-1">
-              <article className="org-card org-card--lead">
-                <ProfileAvatar
-                  name={branchCounsellor.name}
-                  photo={branchCounsellor.photo}
-                  large
-                />
-                <h3 className="org-card__name org-card__name--lg">
-                  {branchCounsellor.name}
-                </h3>
-                <p className="org-card__role">{branchCounsellor.role}</p>
-              </article>
-            </div>
+            {loading ? (
+              <div className="events-empty">
+                <div className="events-empty__card">
+                  <p className="loading-text">Loading committee members…</p>
+                </div>
+              </div>
+            ) : !branchCounsellor && facultyAdvisors.length === 0 ? (
+              <div className="events-empty">
+                <div className="events-empty__card">
+                  <h2>No Members Added Yet</h2>
+                  <p>Authorising body members will appear here once added.</p>
+                </div>
+              </div>
+            ) : (
+              <>
+                {branchCounsellor && (
+                  <div className="org-tier-1">
+                    <article className="org-card org-card--lead">
+                      <ProfileAvatar
+                        name={branchCounsellor.name}
+                        photo={branchCounsellor.photo}
+                        large
+                      />
+                      <h3 className="org-card__name org-card__name--lg">
+                        {branchCounsellor.name}
+                      </h3>
+                      <p className="org-card__role">{branchCounsellor.role}</p>
+                    </article>
+                  </div>
+                )}
 
-            <div className="org-advisors-grid">
-              {facultyAdvisors.map((advisor) => (
-                <article
-                  key={advisor.id || advisor.name}
-                  className="org-card org-card--advisor"
-                >
-                  <ProfileAvatar name={advisor.name} photo={advisor.photo} />
-                  <h3 className="org-card__name">{advisor.name}</h3>
-                  <p className="org-card__role">{advisor.role}</p>
-                  {advisor.chapter && (
-                    <span className="org-card__chapter">{advisor.chapter}</span>
-                  )}
-                </article>
-              ))}
-            </div>
+                {facultyAdvisors.length > 0 && (
+                  <div className="org-advisors-grid">
+                    {facultyAdvisors.map((advisor) => (
+                      <article
+                        key={advisor.id || advisor.name}
+                        className="org-card org-card--advisor"
+                      >
+                        <ProfileAvatar name={advisor.name} photo={advisor.photo} />
+                        <h3 className="org-card__name">{advisor.name}</h3>
+                        <p className="org-card__role">{advisor.role}</p>
+                        {advisor.chapter && (
+                          <span className="org-card__chapter">{advisor.chapter}</span>
+                        )}
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </section>
       )}
@@ -281,49 +299,70 @@ export default function CommitteePage() {
               ))}
             </div>
 
-            <div className="org-tier-1">
-              <article className="org-card org-card--lead">
-                <ProfileAvatar
-                  name={activeChapter.faculty.name}
-                  photo={activeChapter.faculty.photo}
-                  large
-                />
-                <h3 className="org-card__name org-card__name--lg">
-                  {activeChapter.faculty.role}
-                </h3>
-                <p className="org-card__scope">{activeChapter.scopeLabel}</p>
-                <p className="org-card__faculty-name">
-                  {activeChapter.faculty.name}
-                </p>
-              </article>
-            </div>
+            {loading ? (
+              <div className="events-empty">
+                <div className="events-empty__card">
+                  <p className="loading-text">Loading committee members…</p>
+                </div>
+              </div>
+            ) : (
+              <>
+                {activeChapter.faculty && (
+                  <div className="org-tier-1">
+                    <article className="org-card org-card--lead">
+                      <ProfileAvatar
+                        name={activeChapter.faculty.name}
+                        photo={activeChapter.faculty.photo}
+                        large
+                      />
+                      <h3 className="org-card__name org-card__name--lg">
+                        {activeChapter.faculty.role}
+                      </h3>
+                      <p className="org-card__scope">{activeChapter.scopeLabel}</p>
+                      <p className="org-card__faculty-name">
+                        {activeChapter.faculty.name}
+                      </p>
+                    </article>
+                  </div>
+                )}
 
-            <div className="org-matrix-stack">
-              {activeChapter.groups.map((group) => (
-                <div key={group.title} className="org-matrix-frame">
-                  <h3 className="org-matrix-frame__title">{group.title}</h3>
-                  <div className="org-matrix-grid">
-                    {group.members.map((member, index) => (
-                      <article
-                        key={`${activeChapter.id}-${group.title}-${member.id || index}-${member.name}`}
-                        className="org-matrix-card"
-                      >
-                        <ProfileAvatar
-                          name={member.name}
-                          photo={member.photo}
-                        />
-                        <h4 className="org-matrix-card__primary">
-                          {member.name}
-                        </h4>
-                        <p className="org-matrix-card__secondary">
-                          {member.role}
-                        </p>
-                      </article>
+                {activeChapter.groups.length > 0 ? (
+                  <div className="org-matrix-stack">
+                    {activeChapter.groups.map((group) => (
+                      <div key={group.title} className="org-matrix-frame">
+                        <h3 className="org-matrix-frame__title">{group.title}</h3>
+                        <div className="org-matrix-grid">
+                          {group.members.map((member, index) => (
+                            <article
+                              key={`${activeChapter.id}-${group.title}-${member.id || index}-${member.name}`}
+                              className="org-matrix-card"
+                            >
+                              <ProfileAvatar
+                                name={member.name}
+                                photo={member.photo}
+                              />
+                              <h4 className="org-matrix-card__primary">
+                                {member.name}
+                              </h4>
+                              <p className="org-matrix-card__secondary">
+                                {member.role}
+                              </p>
+                            </article>
+                          ))}
+                        </div>
+                      </div>
                     ))}
                   </div>
-                </div>
-              ))}
-            </div>
+                ) : (
+                  <div className="events-empty">
+                    <div className="events-empty__card">
+                      <h2>No Members Added Yet</h2>
+                      <p>Members for {activeChapter.label} will appear here once added.</p>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </section>
       )}

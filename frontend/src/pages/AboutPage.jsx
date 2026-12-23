@@ -112,13 +112,10 @@ export default function AboutPage() {
                   />
                 ) : (
                   <div className="media-placeholder">
-                    <span className="media-placeholder__tag">CAMPUS PHOTO</span>
+                    <span className="media-placeholder__tag">CAMPUS</span>
                     <p className="media-placeholder__text">
-                      Biju Patnaik E-Learning Center
+                      VSSUT Campus, Burla
                     </p>
-                    <span className="media-placeholder__hint">
-                      Add <code>public/images/about-campus.jpg</code>
-                    </span>
                   </div>
                 )}
               </div>

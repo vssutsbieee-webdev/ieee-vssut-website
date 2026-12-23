@@ -6,13 +6,13 @@ import {
   PinIcon,
 } from "./Icons.jsx";
 
-const FALLBACK_SLIDES = [
+const DEFAULT_HERO_SLIDE = [
   {
     eyebrow: "IEEE STUDENT BRANCH / VSSUT BURLA",
     title: "Advancing Technology for Humanity",
     subtitle:
       "A student-led community at Veer Surendra Sai University of Technology, where curiosity becomes practical engineering and lasting connections.",
-    imageUrl: "/images/hero-campus.jpg",
+    imageUrl: "",
     caption: "VSSUT CAMPUS, BURLA",
     ctaLabel: "Explore the branch",
     ctaLink: "/about",
@@ -24,7 +24,7 @@ const FALLBACK_SLIDES = [
 export default function HeroSlider({ slides = [] }) {
   const activeSlides = slides.filter((s) => s.active !== false);
   const displaySlides =
-    activeSlides.length > 0 ? activeSlides : FALLBACK_SLIDES;
+    activeSlides.length > 0 ? activeSlides : DEFAULT_HERO_SLIDE;
 
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);

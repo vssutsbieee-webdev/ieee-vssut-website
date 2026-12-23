@@ -59,9 +59,6 @@ export default function EventsSection() {
                   <p className="media-placeholder__text">
                     VSSUT Gate · YESIST12 2026
                   </p>
-                  <span className="media-placeholder__hint">
-                    Add <code>public/images/event-spotlight.jpg</code>
-                  </span>
                 </div>
               )}
             </div>

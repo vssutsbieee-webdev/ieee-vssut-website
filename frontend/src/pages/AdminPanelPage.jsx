@@ -5,6 +5,72 @@ import { apiRequest, PERMISSION_SECTIONS } from "../services/api.js";
 
 const ROLE_OPTIONS = ["member", "editor", "admin"];
 
+function ImportDefaultsPanel({ onImported }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState({ type: "", text: "" });
+
+  const handleImport = async () => {
+    setBusy(true);
+    setMessage({ type: "", text: "" });
+    try {
+      const res = await apiRequest("/api/admin/import-defaults", {
+        method: "POST",
+      });
+      const s = res?.summary || {};
+      const ecText = s.ecMembersSkipped
+        ? "EC Members skipped (already populated)"
+        : `EC Members inserted: ${s.ecMembersInserted || 0}`;
+      setMessage({
+        type: "success",
+        text: `Import complete — Home: ${s.home}, About: ${s.about}, Contact: ${s.contact}, Societies inserted: ${s.societiesInserted || 0} (${s.societiesExisting || 0} already existed), ${ecText}.`,
+      });
+      if (onImported) onImported();
+    } catch (err) {
+      setMessage({
+        type: "error",
+        text: err.message || "Failed to import default data.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="panel-card">
+      <div>
+        <span className="eyebrow">SUPERADMIN · ONE-CLICK IMPORT</span>
+        <h2 className="panel-card__title">Import Branch Data to MongoDB</h2>
+        <p className="section-subtitle">
+          Safely imports the real 2026–2027 EC Members (51), 6 Societies &amp;
+          AGs, and Home / About / Contact base content. Existing live edits are
+          never overwritten, and no dummy events, gallery photos, or
+          achievements are added.
+        </p>
+      </div>
+
+      {message.text && (
+        <div
+          className={`alert alert--${message.type}`}
+          role={message.type === "error" ? "alert" : "status"}
+        >
+          {message.text}
+        </div>
+      )}
+
+      <div>
+        <button
+          type="button"
+          className="btn btn--primary"
+          disabled={busy}
+          onClick={handleImport}
+        >
+          {busy ? "Importing…" : "Import Default Data"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function ArchiveCleanupPanel({ onDeleted }) {
   const [target, setTarget] = useState("gallery");
   const [filterValue, setFilterValue] = useState("");
@@ -481,7 +547,10 @@ export default function AdminPanelPage() {
           </div>
 
           {currentUser?.role === "superadmin" && (
-            <ArchiveCleanupPanel onDeleted={loadData} />
+            <>
+              <ImportDefaultsPanel onImported={loadData} />
+              <ArchiveCleanupPanel onDeleted={loadData} />
+            </>
           )}
         </div>
       </section>

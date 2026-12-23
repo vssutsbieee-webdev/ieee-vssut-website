@@ -4,36 +4,6 @@ import PageBanner from "../components/PageBanner.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import { apiRequest } from "../services/api.js";
 
-const FALLBACK_GALLERY = [
-  {
-    _id: "sample-1",
-    title: "VSSUT Campus — Siddhi Vihar Gate",
-    imageUrl: "/images/hero-campus.jpg",
-    category: "Campus",
-    eventTag: "VSSUT Burla",
-    date: "2026",
-    caption: "Main entrance gate of Veer Surendra Sai University of Technology, Burla.",
-  },
-  {
-    _id: "sample-2",
-    title: "Biju Patnaik E-Learning Center",
-    imageUrl: "/images/about-campus.jpg",
-    category: "Campus",
-    eventTag: "Infrastructure",
-    date: "2026",
-    caption: "E-Learning Center at VSSUT Burla hosting workshops and seminars.",
-  },
-  {
-    _id: "sample-3",
-    title: "YESIST12 2026 Spotlight",
-    imageUrl: "/images/event-spotlight.jpg",
-    category: "Achievements",
-    eventTag: "YESIST12 2026",
-    date: "2026",
-    caption: "VSSUT IEEE Society representing the branch at Jakarta, Indonesia.",
-  },
-];
-
 function GalleryCard({ item, onClick }) {
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -69,7 +39,8 @@ function GalleryCard({ item, onClick }) {
 }
 
 export default function GalleryPage() {
-  const [items, setItems] = useState(FALLBACK_GALLERY);
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState("All");
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
@@ -77,12 +48,15 @@ export default function GalleryPage() {
     let active = true;
     apiRequest("/api/gallery")
       .then((data) => {
-        if (active && Array.isArray(data.items) && data.items.length > 0) {
+        if (active && Array.isArray(data?.items)) {
           setItems(data.items);
         }
       })
       .catch(() => {
-        // Keep fallback gallery items if backend is unavailable
+        if (active) setItems([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
@@ -164,7 +138,13 @@ export default function GalleryPage() {
 
       <section className="section section--transparent events-grid-section">
         <div className="container">
-          {filtered.length > 0 ? (
+          {loading ? (
+            <div className="events-empty">
+              <div className="events-empty__card">
+                <p className="loading-text">Loading gallery…</p>
+              </div>
+            </div>
+          ) : filtered.length > 0 ? (
             <div className="gallery-grid">
               {filtered.map((item, idx) => (
                 <GalleryCard

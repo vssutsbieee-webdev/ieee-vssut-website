@@ -11,6 +11,7 @@ import Event from "../models/Event.js";
 import GalleryItem from "../models/GalleryItem.js";
 import Society from "../models/Society.js";
 import User from "../models/User.js";
+import { importDefaultData } from "../services/importDefaults.js";
 
 const CLEANUP_TARGETS = {
   events: {
@@ -270,5 +271,18 @@ export async function cleanupArchive(req, res) {
   } catch (err) {
     console.error("cleanupArchive error:", err);
     return res.status(500).json({ error: "Cleanup failed" });
+  }
+}
+
+/**
+ * Superadmin-only one-click import of real branch data (safe / non-destructive).
+ */
+export async function importDefaults(_req, res) {
+  try {
+    const summary = await importDefaultData();
+    return res.json({ ok: true, summary });
+  } catch (err) {
+    console.error("importDefaults error:", err);
+    return res.status(500).json({ error: "Failed to import default data" });
   }
 }
