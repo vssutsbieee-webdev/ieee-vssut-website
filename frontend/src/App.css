@@ -5298,6 +5298,11 @@
   }
 }
 
+.org-tier-1--multi {
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
 /* --------------------------------------------------------------------------
    Dynamic Event Registration, Custom Field Builder & Registrations Table Modal
    -------------------------------------------------------------------------- */

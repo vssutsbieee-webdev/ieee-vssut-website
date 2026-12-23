@@ -99,38 +99,75 @@ export default function CommitteePage() {
           m.section !== "coordinators"
       );
 
-      const chapterAdvisor = advisors.find((a) =>
-        (a.chapter || "").toLowerCase().includes(meta.id === "student-branch" ? "student branch" : meta.label.toLowerCase())
-      );
+      const isAdvisorRole = (role = "") =>
+        /advisor|counsel/i.test(String(role));
 
-      const faculty =
-        chapterAdvisor ||
-        (bc
-          ? {
-              name: bc.name,
-              role: meta.id === "student-branch" ? "Branch Counselor" : "Faculty Advisor",
-              photo: bc.photo || "",
-            }
-          : null);
+      const matchToken =
+        meta.id === "student-branch"
+          ? "student branch"
+          : meta.label.toLowerCase();
 
-      const groupMap = new Map();
-      membersForChapter.forEach((m) => {
-        const gTitle = m.subGroup || `${meta.label} · 2026-2027`;
-        if (!groupMap.has(gTitle)) groupMap.set(gTitle, []);
-        groupMap.get(gTitle).push({
+      const matchingGlobalAdvisors = advisors.filter((a) => {
+        const ch = (a.chapter || "").toLowerCase();
+        return ch.includes(matchToken) || ch.includes(meta.id);
+      });
+
+      const chapterScopedAdvisors = membersForChapter
+        .filter((m) => isAdvisorRole(m.role))
+        .map((m) => ({
           id: m._id,
           name: m.name,
           role: m.role,
+          chapter: m.chapterLabel || meta.label,
           photo: m.photo || "",
+        }));
+
+      const combinedAdvisors = [];
+      const seenAdvisorKeys = new Set();
+      for (const adv of [...matchingGlobalAdvisors, ...chapterScopedAdvisors]) {
+        const key = `${(adv.name || "").toLowerCase()}::${(adv.role || "").toLowerCase()}`;
+        if (!adv.name || seenAdvisorKeys.has(key)) continue;
+        seenAdvisorKeys.add(key);
+        combinedAdvisors.push(adv);
+      }
+
+      const facultyList =
+        combinedAdvisors.length > 0
+          ? combinedAdvisors
+          : bc
+          ? [
+              {
+                id: bc._id,
+                name: bc.name,
+                role:
+                  meta.id === "student-branch"
+                    ? "Branch Counselor"
+                    : "Faculty Advisor",
+                photo: bc.photo || "",
+              },
+            ]
+          : [];
+
+      const groupMap = new Map();
+      membersForChapter
+        .filter((m) => !isAdvisorRole(m.role))
+        .forEach((m) => {
+          const gTitle = m.subGroup || `${meta.label} · 2026-2027`;
+          if (!groupMap.has(gTitle)) groupMap.set(gTitle, []);
+          groupMap.get(gTitle).push({
+            id: m._id,
+            name: m.name,
+            role: m.role,
+            photo: m.photo || "",
+          });
         });
-      });
 
       const groups = Array.from(groupMap.entries()).map(([title, members]) => ({
         title,
         members,
       }));
 
-      return { ...meta, faculty, groups };
+      return { ...meta, facultyList, groups };
     });
 
     const coordMap = new Map();
@@ -354,22 +391,33 @@ export default function CommitteePage() {
               </div>
             ) : (
               <>
-                {activeChapter.faculty && (
-                  <div className="org-tier-1">
-                    <article className="org-card org-card--lead">
-                      <ProfileAvatar
-                        name={activeChapter.faculty.name}
-                        photo={activeChapter.faculty.photo}
-                        large
-                      />
-                      <h3 className="org-card__name org-card__name--lg">
-                        {activeChapter.faculty.role}
-                      </h3>
-                      <p className="org-card__scope">{activeChapter.scopeLabel}</p>
-                      <p className="org-card__faculty-name">
-                        {activeChapter.faculty.name}
-                      </p>
-                    </article>
+                {activeChapter.facultyList?.length > 0 && (
+                  <div
+                    className={`org-tier-1 ${
+                      activeChapter.facultyList.length > 1
+                        ? "org-tier-1--multi"
+                        : ""
+                    }`}
+                  >
+                    {activeChapter.facultyList.map((fac, i) => (
+                      <article
+                        key={fac.id || `${fac.name}-${i}`}
+                        className="org-card org-card--lead"
+                      >
+                        <ProfileAvatar
+                          name={fac.name}
+                          photo={fac.photo}
+                          large
+                        />
+                        <h3 className="org-card__name org-card__name--lg">
+                          {fac.role}
+                        </h3>
+                        <p className="org-card__scope">
+                          {activeChapter.scopeLabel}
+                        </p>
+                        <p className="org-card__faculty-name">{fac.name}</p>
+                      </article>
+                    ))}
                   </div>
                 )}
 

@@ -502,9 +502,106 @@ const SCHEMAS = {
 
 const PAGE_SIZE = 20;
 
+const EC_CHAPTER_FILTERS = [
+  { id: "all", label: "All" },
+  {
+    id: "authorising_body",
+    label: "Authorising Body",
+    defaults: {
+      section: "authorising_body",
+      groupKey: "faculty-advisors",
+      subGroup: "",
+      chapterLabel: "IEEE VSSUT Student Branch",
+      role: "Faculty Advisor",
+    },
+  },
+  {
+    id: "student-branch",
+    label: "Student Branch",
+    defaults: {
+      section: "student_branch",
+      groupKey: "student-branch",
+      subGroup: "Core Office Bearers",
+      chapterLabel: "Student Branch",
+    },
+  },
+  {
+    id: "cass",
+    label: "CASS",
+    defaults: {
+      section: "chapter",
+      groupKey: "cass",
+      subGroup: "IEEE CASS VSSUT Chapter · 2026-2027",
+      chapterLabel: "CASS",
+    },
+  },
+  {
+    id: "cs",
+    label: "CS",
+    defaults: {
+      section: "chapter",
+      groupKey: "cs",
+      subGroup: "IEEE Computer Society VSSUT Chapter · 2026-2027",
+      chapterLabel: "CS",
+    },
+  },
+  {
+    id: "sensors-council",
+    label: "Sensors Council",
+    defaults: {
+      section: "chapter",
+      groupKey: "sensors-council",
+      subGroup: "IEEE Sensors Council VSSUT Chapter · 2026-2027",
+      chapterLabel: "Sensors Council",
+    },
+  },
+  {
+    id: "comsoc",
+    label: "ComSoc",
+    defaults: {
+      section: "chapter",
+      groupKey: "comsoc",
+      subGroup: "IEEE ComSoc VSSUT Chapter · 2026-2027",
+      chapterLabel: "ComSoc",
+    },
+  },
+  {
+    id: "ies",
+    label: "IES",
+    defaults: {
+      section: "chapter",
+      groupKey: "ies",
+      subGroup: "IEEE IES VSSUT Chapter · 2026-2027",
+      chapterLabel: "IES",
+    },
+  },
+  {
+    id: "wie",
+    label: "WIE AG",
+    defaults: {
+      section: "chapter",
+      groupKey: "wie",
+      subGroup: "IEEE WIE VSSUT Chapter · 2026-2027",
+      chapterLabel: "WIE AG",
+    },
+  },
+  {
+    id: "coordinators",
+    label: "Coordinators",
+    defaults: {
+      section: "coordinators",
+      groupKey: "coordinators",
+      subGroup: "Coordinators",
+      chapterLabel: "Student Branch",
+      role: "Coordinator",
+    },
+  },
+];
+
 export default function CollectionEditor({ sectionKey }) {
   const schema = SCHEMAS[sectionKey];
   const [items, setItems] = useState([]);
+  const [ecChapterFilter, setEcChapterFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -584,6 +681,7 @@ export default function CollectionEditor({ sectionKey }) {
 
   useEffect(() => {
     setEditingId(null);
+    setEcChapterFilter("all");
     setSearchQuery("");
     setCurrentPage(1);
     setForm(schema.defaults);
@@ -612,7 +710,26 @@ export default function CollectionEditor({ sectionKey }) {
 
   const resetForm = () => {
     setEditingId(null);
-    setForm(schema.defaults);
+    const activeFilterCfg =
+      sectionKey === "ec_members"
+        ? EC_CHAPTER_FILTERS.find((f) => f.id === ecChapterFilter)
+        : null;
+    setForm({
+      ...schema.defaults,
+      ...(activeFilterCfg?.defaults || {}),
+    });
+  };
+
+  const handleEcChapterSelect = (filterId) => {
+    setEcChapterFilter(filterId);
+    setCurrentPage(1);
+    if (!editingId) {
+      const cfg = EC_CHAPTER_FILTERS.find((f) => f.id === filterId);
+      setForm({
+        ...schema.defaults,
+        ...(cfg?.defaults || {}),
+      });
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -707,6 +824,29 @@ export default function CollectionEditor({ sectionKey }) {
   };
 
   const filteredItems = items.filter((item) => {
+    if (sectionKey === "ec_members" && ecChapterFilter !== "all") {
+      if (ecChapterFilter === "authorising_body") {
+        if (item.section !== "authorising_body") return false;
+      } else if (ecChapterFilter === "coordinators") {
+        if (
+          item.section !== "coordinators" &&
+          item.groupKey !== "coordinators" &&
+          item.groupKey !== "asst-coordinators"
+        ) {
+          return false;
+        }
+      } else {
+        const ch = (item.chapterLabel || "").toLowerCase();
+        const cfg = EC_CHAPTER_FILTERS.find((f) => f.id === ecChapterFilter);
+        const labelToken = (cfg?.label || "").toLowerCase();
+        const matchesDirectGroup = item.groupKey === ecChapterFilter;
+        const matchesChapterAdvisor =
+          item.section === "authorising_body" &&
+          ((labelToken && ch.includes(labelToken)) || ch.includes(ecChapterFilter));
+        if (!matchesDirectGroup && !matchesChapterAdvisor) return false;
+      }
+    }
+
     const q = searchQuery.trim().toLowerCase();
     if (!q) return true;
     const haystack = [
@@ -911,7 +1051,9 @@ export default function CollectionEditor({ sectionKey }) {
               <p className="editor-list-count">
                 Showing {startIdx + 1}–{Math.min(startIdx + PAGE_SIZE, filteredItems.length)} of{" "}
                 {filteredItems.length}
-                {searchQuery.trim() ? ` (filtered from ${items.length})` : ""}
+                {searchQuery.trim() || ecChapterFilter !== "all"
+                  ? ` (filtered from ${items.length})`
+                  : ""}
               </p>
             )}
           </div>
@@ -929,6 +1071,29 @@ export default function CollectionEditor({ sectionKey }) {
             />
           )}
         </div>
+
+        {sectionKey === "ec_members" && (
+          <div
+            className="ec-filter-tabs"
+            role="tablist"
+            aria-label="Filter EC members by chapter"
+          >
+            {EC_CHAPTER_FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                role="tab"
+                aria-selected={ecChapterFilter === f.id}
+                onClick={() => handleEcChapterSelect(f.id)}
+                className={`ec-filter-tab ${
+                  ecChapterFilter === f.id ? "ec-filter-tab--active" : ""
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {loading ? (
           <p className="loading-text">Loading records…</p>
