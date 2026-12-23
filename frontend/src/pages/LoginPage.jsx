@@ -110,7 +110,10 @@ export default function LoginPage() {
           <GoogleSignInButton onCredential={handleGoogle} onError={setError} />
 
           <p className="auth-card__footer">
-            New to the portal? <Link to="/register">Create an account</Link>
+            New to the portal?{" "}
+            <Link to="/register" state={location.state}>
+              Create an account
+            </Link>
           </p>
         </div>
       </div>

@@ -57,13 +57,24 @@ function EventPosterCard({ event, index }) {
         <span className="event-poster-card__rule" aria-hidden="true" />
         <p className="event-poster-card__date">{event.dateRange}</p>
         <h2 className="event-poster-card__title">{event.title}</h2>
-        <Link to={`/events/${eventKey}`} className="event-poster-card__btn">
-          <span className="event-poster-card__btn-left">
-            <ImageIcon size={16} />
-            View Details
-          </span>
-          <ChevronRightIcon size={15} />
-        </Link>
+        <div className="event-poster-card__actions">
+          {event.status !== "past" && event.registrationEnabled !== false && (
+            <Link
+              to={`/events/${eventKey}/register`}
+              className="event-poster-card__btn event-poster-card__btn--primary"
+            >
+              <span>Register Now</span>
+              <ArrowRightIcon size={15} />
+            </Link>
+          )}
+          <Link to={`/events/${eventKey}`} className="event-poster-card__btn">
+            <span className="event-poster-card__btn-left">
+              <ImageIcon size={16} />
+              View Details
+            </span>
+            <ChevronRightIcon size={15} />
+          </Link>
+        </div>
       </div>
     </article>
   );

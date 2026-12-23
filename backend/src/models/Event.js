@@ -1,5 +1,21 @@
 import mongoose from "mongoose";
 
+const customFieldSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true, trim: true },
+    label: { type: String, required: true, trim: true },
+    type: {
+      type: String,
+      enum: ["text", "number", "email", "select", "checkbox", "url"],
+      default: "text",
+    },
+    options: { type: [String], default: [] },
+    required: { type: Boolean, default: false },
+    order: { type: Number, default: 0 },
+  },
+  { _id: false }
+);
+
 const eventSchema = new mongoose.Schema(
   {
     slug: { type: String, required: true, unique: true, trim: true, index: true },
@@ -9,6 +25,13 @@ const eventSchema = new mongoose.Schema(
       enum: ["upcoming", "live", "past"],
       default: "upcoming",
     },
+    mode: {
+      type: String,
+      enum: ["Online", "Offline"],
+      default: "Offline",
+    },
+    registrationEnabled: { type: Boolean, default: true },
+    customFields: { type: [customFieldSchema], default: [] },
     category: { type: String, default: "General" },
     dateRange: { type: String, default: "" },
     displayDate: { type: String, default: "" },

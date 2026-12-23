@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "../../services/api.js";
 import ImageField from "../ImageField.jsx";
+import CustomFieldsBuilder from "./CustomFieldsBuilder.jsx";
+import EventRegistrationsModal from "./EventRegistrationsModal.jsx";
 
 const SCHEMAS = {
   ec_members: {
@@ -58,21 +60,36 @@ const SCHEMAS = {
         type: "select",
         options: ["upcoming", "live", "past"],
       },
+      {
+        key: "mode",
+        label: "Event Mode",
+        type: "select",
+        options: ["Offline", "Online"],
+      },
+      {
+        key: "registrationEnabled",
+        label: "Enable Built-in Registration",
+        type: "checkbox",
+      },
       { key: "dateRange", label: "Date Range", placeholder: "12 Oct 2026" },
       { key: "displayDate", label: "Display Date", placeholder: "12 Oct 2026" },
       { key: "time", label: "Schedule / Time" },
       { key: "venue", label: "Venue" },
       { key: "managedBy", label: "Organised By (comma-separated)", type: "csv" },
       { key: "poster", label: "Poster Image", type: "image", publicIdKey: "posterPublicId" },
-      { key: "registrationUrl", label: "Registration URL" },
+      { key: "registrationUrl", label: "External Registration URL (optional fallback)" },
       { key: "coordinator", label: "Coordinator Info" },
       { key: "description", label: "Description", type: "textarea" },
+      { key: "customFields", label: "Custom Registration Fields", type: "customFields" },
       { key: "order", label: "Display Order", type: "number" },
     ],
     defaults: {
       slug: "",
       title: "",
       status: "upcoming",
+      mode: "Offline",
+      registrationEnabled: true,
+      customFields: [],
       dateRange: "",
       displayDate: "",
       time: "",
@@ -85,7 +102,8 @@ const SCHEMAS = {
       description: "",
       order: 0,
     },
-    summary: (item) => `${item.status.toUpperCase()} · ${item.dateRange || "TBA"}`,
+    summary: (item) =>
+      `${item.status.toUpperCase()} · ${item.mode || "Offline"} · ${item.dateRange || "TBA"}`,
   },
   societies: {
     endpoint: "/api/societies",
@@ -189,6 +207,7 @@ export default function CollectionEditor({ sectionKey }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
+  const [registrationsEvent, setRegistrationsEvent] = useState(null);
   const [form, setForm] = useState(schema.defaults);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState({ type: "", message: "" });
@@ -220,6 +239,8 @@ export default function CollectionEditor({ sectionKey }) {
     schema.fields.forEach((f) => {
       if (f.type === "csv") {
         next[f.key] = Array.isArray(item[f.key]) ? item[f.key].join(", ") : "";
+      } else if (f.type === "customFields") {
+        next[f.key] = Array.isArray(item[f.key]) ? item[f.key] : [];
       } else {
         next[f.key] = item[f.key] ?? schema.defaults[f.key];
       }
@@ -375,6 +396,37 @@ export default function CollectionEditor({ sectionKey }) {
               );
             }
 
+            if (field.type === "customFields") {
+              return (
+                <div key={field.key} className="editor-span-2">
+                  <CustomFieldsBuilder
+                    value={form[field.key] || []}
+                    onChange={(nextFields) =>
+                      setForm({ ...form, [field.key]: nextFields })
+                    }
+                  />
+                </div>
+              );
+            }
+
+            if (field.type === "checkbox") {
+              return (
+                <div key={field.key} className="form-field">
+                  <label className="admin-perm-check">
+                    <input
+                      id={`ed-${sectionKey}-${field.key}`}
+                      type="checkbox"
+                      checked={Boolean(form[field.key])}
+                      onChange={(e) =>
+                        setForm({ ...form, [field.key]: e.target.checked })
+                      }
+                    />
+                    <span>{field.label}</span>
+                  </label>
+                </div>
+              );
+            }
+
             const value =
               field.type === "csv" && Array.isArray(form[field.key])
                 ? form[field.key].join(", ")
@@ -490,6 +542,15 @@ export default function CollectionEditor({ sectionKey }) {
                     <span>{schema.summary(item)}</span>
                   </div>
                   <div className="editor-item-row__actions">
+                    {sectionKey === "events" && (
+                      <button
+                        type="button"
+                        className="ec-filter-tab ec-filter-tab--active"
+                        onClick={() => setRegistrationsEvent(item)}
+                      >
+                        Registrations
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="ec-filter-tab"
@@ -556,6 +617,13 @@ export default function CollectionEditor({ sectionKey }) {
           </>
         )}
       </div>
+
+      {registrationsEvent && (
+        <EventRegistrationsModal
+          event={registrationsEvent}
+          onClose={() => setRegistrationsEvent(null)}
+        />
+      )}
     </div>
   );
 }

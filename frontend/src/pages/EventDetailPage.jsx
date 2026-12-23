@@ -132,6 +132,10 @@ export default function EventDetailPage() {
               <strong className="event-detail__status-val">{event.status}</strong>
             </div>
             <div className="event-detail__side-item">
+              <span className="card-kicker">MODE</span>
+              <strong>{event.mode || "Offline"}</strong>
+            </div>
+            <div className="event-detail__side-item">
               <span className="card-kicker">VENUE</span>
               <strong>{event.venue}</strong>
             </div>
@@ -166,6 +170,25 @@ export default function EventDetailPage() {
                     This event has concluded. Check the Events directory for
                     upcoming workshops, seminars, and competitions.
                   </p>
+                </>
+              ) : event.registrationEnabled !== false ? (
+                <>
+                  <span className="card-kicker">
+                    REGISTRATION OPEN · {(event.mode || "Offline").toUpperCase()}
+                  </span>
+                  <strong>Reserve your spot</strong>
+                  <p>
+                    {event.mode === "Online"
+                      ? "Sign in and register—the meeting link will be emailed to you."
+                      : `Sign in and confirm your attendance for ${event.venue || "VSSUT Campus, Burla"}.`}
+                  </p>
+                  <Link
+                    to={`/events/${event.slug || event._id}/register`}
+                    className="btn btn--primary"
+                  >
+                    Register Now
+                    <ArrowUpRightIcon size={15} />
+                  </Link>
                 </>
               ) : event.registrationUrl ? (
                 <>

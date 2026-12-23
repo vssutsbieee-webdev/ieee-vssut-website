@@ -74,6 +74,40 @@ export async function uploadImageRequest(file, section = "general") {
   return data; // { url, publicId, width, height, bytes }
 }
 
+export async function downloadCsvRequest(path, fallbackFilename = "export.csv") {
+  const token = getStoredToken();
+  const headers = {};
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: "GET",
+    headers,
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || `Export failed (${res.status})`);
+  }
+
+  const disposition = res.headers.get("Content-Disposition") || "";
+  const match = disposition.match(/filename="?([^"]+)"?/i);
+  const filename = match ? match[1] : fallbackFilename;
+
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  return filename;
+}
+
 export const PERMISSION_SECTIONS = [
   { key: "home", label: "Home & Hero Slider" },
   { key: "about", label: "About VSSUT SB" },

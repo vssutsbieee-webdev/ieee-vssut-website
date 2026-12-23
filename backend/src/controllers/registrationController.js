@@ -1,0 +1,314 @@
+import mongoose from "mongoose";
+import Event from "../models/Event.js";
+import EventRegistration from "../models/EventRegistration.js";
+
+async function findEventByParam(param) {
+  let event = null;
+  if (mongoose.Types.ObjectId.isValid(param)) {
+    event = await Event.findById(param);
+  }
+  if (!event) {
+    event = await Event.findOne({ slug: param });
+  }
+  return event;
+}
+
+function escapeCsvCell(value) {
+  if (value === null || value === undefined) return "";
+  let str = typeof value === "boolean" ? (value ? "Yes" : "No") : String(value);
+  // Protect against spreadsheet formula injection
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+  if (/[",\n\r]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+export async function getMyRegistrationStatus(req, res) {
+  try {
+    const event = await findEventByParam(req.params.eventId);
+    if (!event) {
+      return res.status(404).json({ error: "Event not found" });
+    }
+    const existing = await EventRegistration.findOne({
+      eventId: event._id,
+      userId: req.user._id,
+    }).lean();
+
+    return res.json({
+      registered: Boolean(existing),
+      registration: existing || null,
+    });
+  } catch (err) {
+    console.error("getMyRegistrationStatus error:", err);
+    return res.status(500).json({ error: "Failed to check registration status" });
+  }
+}
+
+export async function submitRegistration(req, res) {
+  try {
+    const event = await findEventByParam(req.params.eventId);
+    if (!event) {
+      return res.status(404).json({ error: "Event not found" });
+    }
+    if (event.status === "past") {
+      return res
+        .status(400)
+        .json({ error: "Registration is closed because this event has ended." });
+    }
+    if (event.registrationEnabled === false) {
+      return res
+        .status(400)
+        .json({ error: "Registration is currently disabled for this event." });
+    }
+
+    const already = await EventRegistration.findOne({
+      eventId: event._id,
+      userId: req.user._id,
+    }).lean();
+    if (already) {
+      return res.status(409).json({
+        error: "You are already registered for this event.",
+        registration: already,
+      });
+    }
+
+    const {
+      fullName,
+      email,
+      phone,
+      organization,
+      branchDept = "",
+      yearOrDesignation = "",
+      rollNumber = "",
+      platformHandle = "",
+      sessionPreference = "",
+      attendanceConfirmed = false,
+      idCardAcknowledged = false,
+      logisticsNotes = "",
+      customResponses = {},
+    } = req.body || {};
+
+    if (
+      !String(fullName || "").trim() ||
+      !String(email || "").trim() ||
+      !String(phone || "").trim() ||
+      !String(organization || "").trim()
+    ) {
+      return res.status(400).json({
+        error:
+          "Full Name, Email Address, Phone Number, and College / Organization are required.",
+      });
+    }
+
+    const eventMode = event.mode === "Online" ? "Online" : "Offline";
+    if (eventMode === "Offline" && !attendanceConfirmed) {
+      return res.status(400).json({
+        error: "Please confirm your in-person attendance for this offline event.",
+      });
+    }
+
+    // Validate dynamic custom fields against the event's schema
+    const sanitizedCustom = {};
+    const fields = Array.isArray(event.customFields)
+      ? [...event.customFields].sort((a, b) => (a.order || 0) - (b.order || 0))
+      : [];
+
+    for (const field of fields) {
+      const rawVal = customResponses?.[field.id];
+      if (field.type === "checkbox") {
+        const boolVal = Boolean(rawVal);
+        if (field.required && !boolVal) {
+          return res
+            .status(400)
+            .json({ error: `Please check "${field.label}".` });
+        }
+        sanitizedCustom[field.id] = boolVal;
+        continue;
+      }
+
+      const strVal = rawVal !== undefined && rawVal !== null ? String(rawVal).trim() : "";
+      if (field.required && !strVal) {
+        return res
+          .status(400)
+          .json({ error: `"${field.label}" is required.` });
+      }
+      if (strVal && field.type === "select" && Array.isArray(field.options) && field.options.length > 0) {
+        if (!field.options.includes(strVal)) {
+          return res
+            .status(400)
+            .json({ error: `Invalid option selected for "${field.label}".` });
+        }
+      }
+      if (strVal && field.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(strVal)) {
+        return res
+          .status(400)
+          .json({ error: `Enter a valid email address for "${field.label}".` });
+      }
+      if (strVal && field.type === "number" && Number.isNaN(Number(strVal))) {
+        return res
+          .status(400)
+          .json({ error: `Enter a valid number for "${field.label}".` });
+      }
+      sanitizedCustom[field.id] = strVal;
+    }
+
+    const registration = await EventRegistration.create({
+      eventId: event._id,
+      userId: req.user._id,
+      fullName: String(fullName).trim(),
+      email: String(email).trim().toLowerCase(),
+      phone: String(phone).trim(),
+      organization: String(organization).trim(),
+      branchDept: String(branchDept || "").trim(),
+      yearOrDesignation: String(yearOrDesignation || "").trim(),
+      rollNumber: String(rollNumber || "").trim(),
+      eventMode,
+      platformHandle: eventMode === "Online" ? String(platformHandle || "").trim() : "",
+      sessionPreference: eventMode === "Online" ? String(sessionPreference || "").trim() : "",
+      attendanceConfirmed: eventMode === "Offline" ? Boolean(attendanceConfirmed) : false,
+      idCardAcknowledged: eventMode === "Offline" ? Boolean(idCardAcknowledged) : false,
+      logisticsNotes: eventMode === "Offline" ? String(logisticsNotes || "").trim() : "",
+      customResponses: sanitizedCustom,
+    });
+
+    return res.status(201).json({
+      message: "Registration submitted successfully!",
+      registration,
+    });
+  } catch (err) {
+    if (err.code === 11000) {
+      return res
+        .status(409)
+        .json({ error: "You are already registered for this event." });
+    }
+    console.error("submitRegistration error:", err);
+    return res.status(500).json({ error: err.message || "Registration failed" });
+  }
+}
+
+export async function listEventRegistrations(req, res) {
+  try {
+    const event = await findEventByParam(req.params.eventId);
+    if (!event) {
+      return res.status(404).json({ error: "Event not found" });
+    }
+    const items = await EventRegistration.find({ eventId: event._id })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return res.json({
+      event: {
+        _id: event._id,
+        slug: event.slug,
+        title: event.title,
+        mode: event.mode || "Offline",
+        status: event.status,
+        customFields: event.customFields || [],
+      },
+      total: items.length,
+      items,
+    });
+  } catch (err) {
+    console.error("listEventRegistrations error:", err);
+    return res.status(500).json({ error: "Failed to load registrations" });
+  }
+}
+
+export async function exportEventRegistrationsCsv(req, res) {
+  try {
+    const event = await findEventByParam(req.params.eventId);
+    if (!event) {
+      return res.status(404).json({ error: "Event not found" });
+    }
+    const items = await EventRegistration.find({ eventId: event._id })
+      .sort({ createdAt: 1 })
+      .lean();
+
+    const customFields = Array.isArray(event.customFields)
+      ? [...event.customFields].sort((a, b) => (a.order || 0) - (b.order || 0))
+      : [];
+
+    const headers = [
+      "Registration Timestamp",
+      "Full Name",
+      "Email Address",
+      "Phone / WhatsApp",
+      "College / Organization",
+      "Branch / Department",
+      "Year / Designation",
+      "Roll / Reg Number",
+      "Event Mode",
+      ...(event.mode === "Online"
+        ? ["Platform / Handle", "Session Preference"]
+        : ["Attendance Confirmed", "ID Card Acknowledged", "Logistics / Dietary Notes"]),
+      ...customFields.map((f) => f.label),
+    ];
+
+    const rows = items.map((reg) => [
+      reg.createdAt ? new Date(reg.createdAt).toISOString() : "",
+      reg.fullName,
+      reg.email,
+      reg.phone,
+      reg.organization,
+      reg.branchDept,
+      reg.yearOrDesignation,
+      reg.rollNumber,
+      reg.eventMode || event.mode || "Offline",
+      ...(event.mode === "Online"
+        ? [reg.platformHandle, reg.sessionPreference]
+        : [reg.attendanceConfirmed, reg.idCardAcknowledged, reg.logisticsNotes]),
+      ...customFields.map((f) => reg.customResponses?.[f.id] ?? ""),
+    ]);
+
+    const csv = [
+      headers.map(escapeCsvCell).join(","),
+      ...rows.map((r) => r.map(escapeCsvCell).join(",")),
+    ].join("\r\n");
+
+    const safeSlug = String(event.slug || event._id).replace(/[^a-zA-Z0-9_-]/g, "_");
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${safeSlug}-registrations.csv"`
+    );
+    return res.send(`\uFEFF${csv}`);
+  } catch (err) {
+    console.error("exportEventRegistrationsCsv error:", err);
+    return res.status(500).json({ error: "Failed to export CSV" });
+  }
+}
+
+export async function deleteEventRegistrations(req, res) {
+  try {
+    const event = await findEventByParam(req.params.eventId);
+    if (!event) {
+      return res.status(404).json({ error: "Event not found" });
+    }
+
+    const confirmText = String(req.body?.confirmText || "").trim();
+    const matchesDelete = confirmText === "DELETE";
+    const matchesTitle =
+      confirmText.toLowerCase() === String(event.title || "").trim().toLowerCase();
+
+    if (!matchesDelete && !matchesTitle) {
+      return res.status(400).json({
+        error: `Confirmation mismatch. Type "DELETE" or "${event.title}" exactly.`,
+      });
+    }
+
+    const result = await EventRegistration.deleteMany({ eventId: event._id });
+    return res.json({
+      message: "Registration data deleted successfully. Event record preserved.",
+      deletedCount: result.deletedCount,
+      eventTitle: event.title,
+    });
+  } catch (err) {
+    console.error("deleteEventRegistrations error:", err);
+    return res
+      .status(500)
+      .json({ error: "Failed to delete registration data" });
+  }
+}

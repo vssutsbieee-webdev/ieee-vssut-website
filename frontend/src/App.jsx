@@ -10,6 +10,7 @@ import CommitteePage from "./pages/CommitteePage.jsx";
 import ContactPage from "./pages/ContactPage.jsx";
 import EditorPanelPage from "./pages/EditorPanelPage.jsx";
 import EventDetailPage from "./pages/EventDetailPage.jsx";
+import EventRegistrationPage from "./pages/EventRegistrationPage.jsx";
 import EventsPage from "./pages/EventsPage.jsx";
 import GalleryPage from "./pages/GalleryPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
@@ -44,6 +45,14 @@ function App() {
           <Route path="/ec-members" element={<CommitteePage />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/events/:id" element={<EventDetailPage />} />
+          <Route
+            path="/events/:id/register"
+            element={
+              <ProtectedRoute>
+                <EventRegistrationPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/societies" element={<SocietiesPage />} />
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/contact" element={<ContactPage />} />

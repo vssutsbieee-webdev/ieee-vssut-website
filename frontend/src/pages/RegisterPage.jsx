@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import GoogleSignInButton from "../components/GoogleSignInButton.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
 export default function RegisterPage() {
   const { register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from?.pathname || "/profile";
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -28,7 +30,7 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       await register(name, email, password);
-      navigate("/profile", { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err.message || "Registration failed");
     } finally {
@@ -41,7 +43,7 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       await loginWithGoogle(credential);
-      navigate("/profile", { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err.message || "Google sign-in failed");
     } finally {
@@ -145,7 +147,10 @@ export default function RegisterPage() {
           <GoogleSignInButton onCredential={handleGoogle} onError={setError} />
 
           <p className="auth-card__footer">
-            Already have an account? <Link to="/login">Sign in</Link>
+            Already have an account?{" "}
+            <Link to="/login" state={location.state}>
+              Sign in
+            </Link>
           </p>
         </div>
       </div>
