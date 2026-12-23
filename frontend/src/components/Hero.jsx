@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { ArrowRightIcon, PinIcon } from "./Icons.jsx";
 
 export default function Hero() {
@@ -33,10 +34,10 @@ export default function Hero() {
             lasting connections.
           </p>
           <div className="hero__actions">
-            <a href="#about" className="btn btn--white">
+            <Link to="/about" className="btn btn--white">
               Explore the branch
               <ArrowRightIcon size={15} />
-            </a>
+            </Link>
             <a href="#membership" className="btn btn--outline-light">
               Join IEEE
               <ArrowRightIcon size={15} />

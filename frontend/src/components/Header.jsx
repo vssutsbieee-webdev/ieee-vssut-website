@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   ArrowUpRightIcon,
   CircuitPattern,
@@ -22,58 +23,54 @@ const UTILITY_LINKS = [
 ];
 
 const NAV_ITEMS = [
-  { id: "home", label: "HOME", href: "#home" },
-  { id: "about", label: "ABOUT VSSUT SB", href: "#about" },
-  { id: "ec-members", label: "EC MEMBERS", href: "#ec-members" },
-  { id: "events", label: "EVENTS", href: "#events" },
-  { id: "societies", label: "SOCIETIES & AFFINITY GROUPS", href: "#societies" },
-  { id: "contact", label: "CONTACT", href: "#contact" },
+  { to: "/", label: "HOME", end: true },
+  { to: "/about", label: "ABOUT VSSUT SB" },
+  { to: "/ec-members", label: "EC MEMBERS" },
+  { to: "/events", label: "EVENTS" },
+  { to: "/societies", label: "SOCIETIES & AFFINITY GROUPS" },
+  { to: "/contact", label: "CONTACT" },
 ];
 
-export default function Header({ activeSection = "home", onNavigate }) {
+export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const handleNavClick = (id) => {
-    setMobileMenuOpen(false);
-    if (onNavigate) onNavigate(id);
-  };
+  const navigate = useNavigate();
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const q = searchQuery.trim().toLowerCase();
     if (!q) return;
 
-    let targetId = "about";
+    let targetPath = "/about";
     if (q.includes("event") || q.includes("workshop") || q.includes("yesist")) {
-      targetId = "events";
+      targetPath = "/events";
     } else if (
       q.includes("societ") ||
       q.includes("wie") ||
       q.includes("women") ||
       q.includes("young") ||
-      q.includes("community")
+      q.includes("cass") ||
+      q.includes("comsoc") ||
+      q.includes("sensor")
     ) {
-      targetId = "societies";
+      targetPath = "/societies";
     } else if (
       q.includes("ec") ||
       q.includes("committee") ||
       q.includes("chair") ||
       q.includes("counsellor")
     ) {
-      targetId = "ec-members";
+      targetPath = "/ec-members";
     } else if (q.includes("contact") || q.includes("address") || q.includes("burla")) {
-      targetId = "contact";
-    } else if (q.includes("member") || q.includes("join")) {
-      targetId = "membership";
+      targetPath = "/contact";
+    } else if (q.includes("home")) {
+      targetPath = "/";
     }
 
-    const el = document.getElementById(targetId);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-      setSearchOpen(false);
-    }
+    navigate(targetPath);
+    setSearchOpen(false);
+    setSearchQuery("");
   };
 
   return (
@@ -108,7 +105,11 @@ export default function Header({ activeSection = "home", onNavigate }) {
       <div className="masthead">
         <CircuitPattern className="masthead__circuit" />
         <div className="container masthead__inner">
-          <a href="#home" className="masthead__brand" onClick={() => handleNavClick("home")}>
+          <Link
+            to="/"
+            className="masthead__brand"
+            onClick={() => setMobileMenuOpen(false)}
+          >
             <VssutBranchCrest className="masthead__crest" />
             <div className="masthead__titles">
               <span className="masthead__title">IEEE VSSUT STUDENT BRANCH</span>
@@ -116,7 +117,7 @@ export default function Header({ activeSection = "home", onNavigate }) {
                 Veer Surendra Sai University of Technology · Burla, Odisha
               </span>
             </div>
-          </a>
+          </Link>
 
           <div className="masthead__right">
             <button
@@ -155,7 +156,7 @@ export default function Header({ activeSection = "home", onNavigate }) {
             <form className="container masthead__search-form" onSubmit={handleSearchSubmit}>
               <SearchIcon size={17} />
               <label htmlFor="site-search" className="sr-only">
-                Search sections
+                Search pages
               </label>
               <input
                 id="site-search"
@@ -179,22 +180,21 @@ export default function Header({ activeSection = "home", onNavigate }) {
         className={`primary-nav ${mobileMenuOpen ? "primary-nav--open" : ""}`}
       >
         <div className="container primary-nav__inner">
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeSection === item.id;
-            return (
-              <a
-                key={item.id}
-                href={item.href}
-                onClick={() => handleNavClick(item.id)}
-                className={`primary-nav__link ${
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              onClick={() => setMobileMenuOpen(false)}
+              className={({ isActive }) =>
+                `primary-nav__link ${
                   isActive ? "primary-nav__link--active" : ""
-                }`}
-                aria-current={isActive ? "page" : undefined}
-              >
-                {item.label}
-              </a>
-            );
-          })}
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
         </div>
       </nav>
     </header>

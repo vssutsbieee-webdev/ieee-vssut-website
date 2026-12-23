@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { ArrowRightIcon } from "./Icons.jsx";
 
 const COMMITTEE_ROLES = [
@@ -41,10 +42,10 @@ export default function CommitteeSection() {
             leadership to plan branch activities, support members, and
             coordinate with IEEE.
           </p>
-          <a href="#contact" className="text-link committee__link">
+          <Link to="/contact" className="text-link committee__link">
             Contact the branch
             <ArrowRightIcon size={15} />
-          </a>
+          </Link>
         </div>
 
         <div className="committee-table" role="table" aria-label="Executive committee roles">

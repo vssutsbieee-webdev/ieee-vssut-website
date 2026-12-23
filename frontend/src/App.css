@@ -312,6 +312,18 @@
   border-color: var(--color-utility-bg);
 }
 
+.btn--primary {
+  background-color: var(--color-ieee-blue);
+  color: var(--color-white);
+  border: 1px solid var(--color-ieee-blue);
+  flex-shrink: 0;
+}
+
+.btn--primary:hover {
+  background-color: var(--color-ieee-blue-hover);
+  border-color: var(--color-ieee-blue-hover);
+}
+
 .btn--outline-light {
   background-color: transparent;
   color: var(--color-white);
@@ -1136,5 +1148,267 @@
   .site-footer__bottom {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Subpages (About, EC Members, Events, Societies & AGs, Contact)
+   -------------------------------------------------------------------------- */
+.page-banner {
+  background-color: var(--color-surface-tint);
+  border-bottom: 1px solid var(--color-border);
+  padding-top: 56px;
+  padding-bottom: 56px;
+}
+
+.page-banner__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.75fr);
+  align-items: center;
+  gap: 48px;
+}
+
+.page-banner__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.page-banner__title {
+  font-size: clamp(2.15rem, 3.4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+  color: var(--color-navy-deep);
+}
+
+.page-banner__desc {
+  max-width: 600px;
+  font-size: 16px;
+  line-height: 1.56;
+  color: var(--color-slate-body);
+}
+
+.page-banner__card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+}
+
+.page-banner__card-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-navy-deep);
+}
+
+.page-banner__card-text {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--color-slate-body);
+}
+
+.action-strip {
+  background-color: var(--color-surface-tint);
+  border-top: 1px solid var(--color-border);
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+
+.action-strip__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.action-strip__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 660px;
+}
+
+.action-strip__title {
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-navy-deep);
+}
+
+.action-strip__desc {
+  font-size: 15px;
+  color: var(--color-slate-body);
+}
+
+.pillar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+}
+
+.pillar-card + .pillar-card {
+  border-left: 1px solid var(--color-border);
+}
+
+.pillar-card__title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-navy-deep);
+}
+
+.pillar-card__desc {
+  font-size: 13.5px;
+  line-height: 1.52;
+  color: var(--color-slate-body);
+}
+
+.committee-page__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.85fr);
+  align-items: start;
+  gap: 48px;
+}
+
+.committee-table__row--wide {
+  align-items: start;
+  padding: 22px 24px;
+}
+
+.committee-page__aside {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 8px;
+}
+
+.info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+  background-color: var(--color-surface-tint);
+  border: 1px solid var(--color-border);
+}
+
+.info-card__title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-navy-deep);
+}
+
+.info-card__desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-slate-body);
+}
+
+.spotlight-card--navy {
+  background-color: var(--color-navy-hero);
+  border-color: var(--color-navy-hero);
+  justify-content: center;
+}
+
+.spotlight-card__navy-body {
+  padding: 40px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.spotlight-card__navy-title {
+  font-size: clamp(1.65rem, 2.4vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--color-white);
+}
+
+.spotlight-card__navy-desc {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-hero-body);
+}
+
+.spotlight-card__meta {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-sky-soft);
+}
+
+.chapters-block {
+  margin-top: 56px;
+}
+
+.chapters-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.chapter-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 22px;
+  background-color: var(--color-surface-tint);
+  border: 1px solid var(--color-border);
+}
+
+.chapter-card__title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-navy-deep);
+}
+
+.contact-address {
+  margin-top: 18px;
+  font-style: normal;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--color-navy-deep);
+}
+
+@media (max-width: 1024px) {
+  .page-banner__inner,
+  .committee-page__grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .chapters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pillar-card + .pillar-card {
+    border-left: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .action-strip__inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-banner {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .chapters-grid {
+    grid-template-columns: 1fr;
   }
 }

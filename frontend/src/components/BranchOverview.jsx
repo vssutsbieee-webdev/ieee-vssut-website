@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { ArrowRightIcon, ArrowUpRightIcon, PinIcon } from "./Icons.jsx";
 
 const QUICK_LINKS = [
@@ -6,19 +7,19 @@ const QUICK_LINKS = [
     number: "01",
     title: "Events & activities",
     description: "Find ways to learn by doing.",
-    href: "#events",
+    to: "/events",
   },
   {
     number: "02",
     title: "Societies & affinity groups",
     description: "Find a community around your interests.",
-    href: "#societies",
+    to: "/societies",
   },
   {
     number: "03",
     title: "Executive committee",
     description: "See how the branch is organised.",
-    href: "#ec-members",
+    to: "/ec-members",
   },
 ];
 
@@ -84,9 +85,9 @@ export default function BranchOverview() {
 
         <div className="quick-links" role="list">
           {QUICK_LINKS.map((item) => (
-            <a
+            <Link
               key={item.number}
-              href={item.href}
+              to={item.to}
               className="quick-links__item"
               role="listitem"
             >
@@ -98,7 +99,7 @@ export default function BranchOverview() {
               <span className="quick-links__arrow" aria-hidden="true">
                 <ArrowRightIcon size={16} />
               </span>
-            </a>
+            </Link>
           ))}
         </div>
       </div>

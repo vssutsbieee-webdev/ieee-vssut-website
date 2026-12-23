@@ -1,59 +1,39 @@
-import { useEffect, useState } from "react";
-import BranchOverview from "./components/BranchOverview.jsx";
-import CommitteeSection from "./components/CommitteeSection.jsx";
-import EventsSection from "./components/EventsSection.jsx";
+import { useEffect } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Footer from "./components/Footer.jsx";
 import Header from "./components/Header.jsx";
-import Hero from "./components/Hero.jsx";
 import MembershipBand from "./components/MembershipBand.jsx";
-import SocietiesSection from "./components/SocietiesSection.jsx";
+import AboutPage from "./pages/AboutPage.jsx";
+import CommitteePage from "./pages/CommitteePage.jsx";
+import ContactPage from "./pages/ContactPage.jsx";
+import EventsPage from "./pages/EventsPage.jsx";
+import HomePage from "./pages/HomePage.jsx";
+import SocietiesPage from "./pages/SocietiesPage.jsx";
 import "./App.css";
 
-const SECTION_IDS = [
-  "home",
-  "about",
-  "events",
-  "societies",
-  "ec-members",
-  "contact",
-];
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
 
 function App() {
-  const [activeSection, setActiveSection] = useState("home");
-
-  useEffect(() => {
-    const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(
-      Boolean
-    );
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length > 0) {
-          setActiveSection(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: "-25% 0px -55% 0px",
-        threshold: [0.1, 0.35, 0.6],
-      }
-    );
-
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <div className="page">
-      <Header activeSection={activeSection} onNavigate={setActiveSection} />
+      <ScrollToTop />
+      <Header />
       <main>
-        <Hero />
-        <BranchOverview />
-        <EventsSection />
-        <SocietiesSection />
-        <CommitteeSection />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/ec-members" element={<CommitteePage />} />
+          <Route path="/events" element={<EventsPage />} />
+          <Route path="/societies" element={<SocietiesPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
         <MembershipBand />
       </main>
       <Footer />

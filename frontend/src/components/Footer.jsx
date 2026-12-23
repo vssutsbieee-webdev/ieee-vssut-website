@@ -1,10 +1,12 @@
+import { Link } from "react-router-dom";
 import { ArrowUpIcon, ArrowUpRightIcon } from "./Icons.jsx";
 
 const SITE_LINKS = [
-  { label: "About the branch", href: "#about" },
-  { label: "Executive committee", href: "#ec-members" },
-  { label: "Events & activities", href: "#events" },
-  { label: "Societies & affinity groups", href: "#societies" },
+  { label: "About the branch", to: "/about" },
+  { label: "Executive committee", to: "/ec-members" },
+  { label: "Events & activities", to: "/events" },
+  { label: "Societies & affinity groups", to: "/societies" },
+  { label: "Contact", to: "/contact" },
 ];
 
 const IEEE_RESOURCES = [
@@ -49,9 +51,9 @@ export default function Footer() {
             <ul className="site-footer__list">
               {SITE_LINKS.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className="site-footer__link">
+                  <Link to={link.to} className="site-footer__link">
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
