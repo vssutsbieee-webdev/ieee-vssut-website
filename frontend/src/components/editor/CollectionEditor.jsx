@@ -836,14 +836,7 @@ export default function CollectionEditor({ sectionKey }) {
           return false;
         }
       } else {
-        const ch = (item.chapterLabel || "").toLowerCase();
-        const cfg = EC_CHAPTER_FILTERS.find((f) => f.id === ecChapterFilter);
-        const labelToken = (cfg?.label || "").toLowerCase();
-        const matchesDirectGroup = item.groupKey === ecChapterFilter;
-        const matchesChapterAdvisor =
-          item.section === "authorising_body" &&
-          ((labelToken && ch.includes(labelToken)) || ch.includes(ecChapterFilter));
-        if (!matchesDirectGroup && !matchesChapterAdvisor) return false;
+        if (item.groupKey !== ecChapterFilter) return false;
       }
     }
 

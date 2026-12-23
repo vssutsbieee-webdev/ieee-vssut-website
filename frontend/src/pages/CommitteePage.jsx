@@ -102,17 +102,7 @@ export default function CommitteePage() {
       const isAdvisorRole = (role = "") =>
         /advisor|counsel/i.test(String(role));
 
-      const matchToken =
-        meta.id === "student-branch"
-          ? "student branch"
-          : meta.label.toLowerCase();
-
-      const matchingGlobalAdvisors = advisors.filter((a) => {
-        const ch = (a.chapter || "").toLowerCase();
-        return ch.includes(matchToken) || ch.includes(meta.id);
-      });
-
-      const chapterScopedAdvisors = membersForChapter
+      const facultyList = membersForChapter
         .filter((m) => isAdvisorRole(m.role))
         .map((m) => ({
           id: m._id,
@@ -121,32 +111,6 @@ export default function CommitteePage() {
           chapter: m.chapterLabel || meta.label,
           photo: m.photo || "",
         }));
-
-      const combinedAdvisors = [];
-      const seenAdvisorKeys = new Set();
-      for (const adv of [...matchingGlobalAdvisors, ...chapterScopedAdvisors]) {
-        const key = `${(adv.name || "").toLowerCase()}::${(adv.role || "").toLowerCase()}`;
-        if (!adv.name || seenAdvisorKeys.has(key)) continue;
-        seenAdvisorKeys.add(key);
-        combinedAdvisors.push(adv);
-      }
-
-      const facultyList =
-        combinedAdvisors.length > 0
-          ? combinedAdvisors
-          : bc
-          ? [
-              {
-                id: bc._id,
-                name: bc.name,
-                role:
-                  meta.id === "student-branch"
-                    ? "Branch Counselor"
-                    : "Faculty Advisor",
-                photo: bc.photo || "",
-              },
-            ]
-          : [];
 
       const groupMap = new Map();
       membersForChapter
