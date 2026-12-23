@@ -73,7 +73,7 @@ export default function CommitteePage() {
     };
   }, []);
 
-  const { branchCounsellor, facultyAdvisors, chapterCommittees } = useMemo(() => {
+  const { branchCounsellor, facultyAdvisors, chapterCommittees, coordinatorGroups } = useMemo(() => {
     const bc =
       dbMembers.find(
         (m) => m.section === "authorising_body" && m.groupKey === "branch-counsellor"
@@ -93,7 +93,10 @@ export default function CommitteePage() {
 
     const chapters = CHAPTER_META.map((meta) => {
       const membersForChapter = dbMembers.filter(
-        (m) => m.groupKey === meta.id && m.section !== "authorising_body"
+        (m) =>
+          m.groupKey === meta.id &&
+          m.section !== "authorising_body" &&
+          m.section !== "coordinators"
       );
 
       const chapterAdvisor = advisors.find((a) =>
@@ -130,6 +133,35 @@ export default function CommitteePage() {
       return { ...meta, faculty, groups };
     });
 
+    const coordMap = new Map();
+    dbMembers
+      .filter(
+        (m) =>
+          m.section === "coordinators" ||
+          m.groupKey === "coordinators" ||
+          m.groupKey === "asst-coordinators"
+      )
+      .forEach((m) => {
+        const gTitle =
+          m.subGroup ||
+          (m.groupKey === "asst-coordinators"
+            ? "Assistant Coordinators"
+            : "Coordinators");
+        if (!coordMap.has(gTitle)) coordMap.set(gTitle, []);
+        coordMap.get(gTitle).push({
+          id: m._id,
+          name: m.name,
+          role: m.role,
+          chapter: m.chapterLabel || "",
+          photo: m.photo || "",
+        });
+      });
+
+    const coordinators = Array.from(coordMap.entries()).map(([title, members]) => ({
+      title,
+      members,
+    }));
+
     return {
       branchCounsellor: bc
         ? {
@@ -139,6 +171,7 @@ export default function CommitteePage() {
         : null,
       facultyAdvisors: advisors,
       chapterCommittees: chapters,
+      coordinatorGroups: coordinators,
     };
   }, [dbMembers]);
 
@@ -189,6 +222,19 @@ export default function CommitteePage() {
             }`}
           >
             Student Branch &amp; Other Chapters
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-coordinators"
+            aria-selected={activeTab === "coordinators"}
+            aria-controls="panel-coordinators"
+            onClick={() => setActiveTab("coordinators")}
+            className={`events-filter-pill org-tab-btn ${
+              activeTab === "coordinators" ? "events-filter-pill--active org-tab-btn--active" : ""
+            }`}
+          >
+            Coordinators &amp; Asst. Coordinators
           </button>
         </div>
       </div>
@@ -363,6 +409,75 @@ export default function CommitteePage() {
                   </div>
                 )}
               </>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* TAB 3: Coordinators & Asst. Coordinators */}
+      {activeTab === "coordinators" && (
+        <section
+          id="panel-coordinators"
+          role="tabpanel"
+          aria-labelledby="tab-coordinators"
+          className="section section--transparent org-section"
+        >
+          <div className="container">
+            <div className="org-heading-wrap">
+              <h2 className="org-heading">
+                Coordinators &amp; Asst. Coordinators
+              </h2>
+              <span className="org-heading__line" aria-hidden="true" />
+            </div>
+
+            {loading ? (
+              <div className="events-empty">
+                <div className="events-empty__card">
+                  <p className="loading-text">Loading coordinators…</p>
+                </div>
+              </div>
+            ) : coordinatorGroups.length > 0 ? (
+              <div className="org-matrix-stack">
+                {coordinatorGroups.map((group) => (
+                  <div key={group.title} className="org-matrix-frame">
+                    <h3 className="org-matrix-frame__title">{group.title}</h3>
+                    <div className="org-matrix-grid">
+                      {group.members.map((member, index) => (
+                        <article
+                          key={`coord-${group.title}-${member.id || index}-${member.name}`}
+                          className="org-matrix-card"
+                        >
+                          <ProfileAvatar
+                            name={member.name}
+                            photo={member.photo}
+                          />
+                          <h4 className="org-matrix-card__primary">
+                            {member.name}
+                          </h4>
+                          <p className="org-matrix-card__secondary">
+                            {member.role}
+                          </p>
+                          {member.chapter && (
+                            <span className="org-card__chapter">
+                              {member.chapter}
+                            </span>
+                          )}
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="events-empty">
+                <div className="events-empty__card">
+                  <h2>No Coordinators Added Yet</h2>
+                  <p>
+                    Add Coordinators or Assistant Coordinators from the Editor
+                    Panel → EC Members (Section: coordinators).
+                  </p>
+                </div>
+              </div>
             )}
           </div>
         </section>

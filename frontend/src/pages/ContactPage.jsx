@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRightIcon, ArrowUpRightIcon, PinIcon } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import PageTicker from "../components/PageTicker.jsx";
+import ReachUsSection from "../components/ReachUsSection.jsx";
 import { apiRequest } from "../services/api.js";
 
 const DEFAULT_CONTACT = {
@@ -340,6 +341,12 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+
+      <ReachUsSection
+        contact={contact}
+        showContactLink={false}
+        sectionId="reach-us-contact"
+      />
 
       <PageTicker label="Contact & Location" />
     </div>

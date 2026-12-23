@@ -7,7 +7,6 @@ import {
   ArrowUpRightIcon,
   CircuitPattern,
   CloseIcon,
-  IeeeLogo,
   MenuIcon,
   SearchIcon,
 } from "./Icons.jsx";
@@ -262,9 +261,13 @@ export default function Header() {
               target="_blank"
               rel="noreferrer"
               className="masthead__ieee-link"
-              aria-label="IEEE.org"
+              aria-label="IEEE — Advancing Technology for Humanity"
             >
-              <IeeeLogo className="masthead__ieee-logo" />
+              <img
+                src="/images/ieee-logo.png"
+                alt="IEEE — Advancing Technology for Humanity"
+                className="masthead__ieee-logo"
+              />
             </a>
             <button
               type="button"

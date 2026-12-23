@@ -1,0 +1,121 @@
+import { Link } from "react-router-dom";
+import { ArrowRightIcon, ArrowUpRightIcon, PinIcon } from "./Icons.jsx";
+
+const DEFAULT_MAP_EMBED_URL =
+  "https://maps.google.com/maps?q=Veer+Surendra+Sai+University+of+Technology,+Burla,+Odisha+768018&t=&z=15&ie=UTF8&iwloc=&output=embed";
+
+const DEFAULT_DIRECTIONS_URL =
+  "https://www.google.com/maps/search/?api=1&query=Veer+Surendra+Sai+University+of+Technology,+Burla,+Odisha+768018";
+
+const DEFAULT_ADDRESS = [
+  "Veer Surendra Sai University of Technology",
+  "Siddhi Vihar, Burla",
+  "Sambalpur, Odisha 768018, India",
+];
+
+export default function ReachUsSection({
+  contact = null,
+  showContactLink = true,
+  sectionId = "reach-us",
+}) {
+  const mapSrc = contact?.mapEmbedUrl?.trim() || DEFAULT_MAP_EMBED_URL;
+  const addressLines =
+    Array.isArray(contact?.addressLines) && contact.addressLines.length > 0
+      ? contact.addressLines
+      : DEFAULT_ADDRESS;
+  const emails =
+    Array.isArray(contact?.emails) && contact.emails.length > 0
+      ? contact.emails
+      : ["vssutsbieee@gmail.com"];
+
+  return (
+    <section
+      id={sectionId}
+      className="section section--tint reach-us"
+      aria-labelledby={`${sectionId}-heading`}
+    >
+      <div className="container">
+        <div className="reach-us__grid">
+          <div className="reach-us__copy">
+            <span className="eyebrow">REACH US</span>
+            <h2 id={`${sectionId}-heading`} className="section-heading">
+              Visit VSSUT, Burla
+            </h2>
+            <p className="section-subtitle">
+              Find our university campus in Siddhi Vihar, Burla, Sambalpur,
+              Odisha — open the interactive map for live directions.
+            </p>
+
+            <div className="reach-us__details">
+              <div className="reach-us__detail-card">
+                <span className="card-kicker">CAMPUS ADDRESS</span>
+                <address className="reach-us__address">
+                  {addressLines.map((line, i) => (
+                    <span key={i}>
+                      {line}
+                      {i < addressLines.length - 1 && <br />}
+                    </span>
+                  ))}
+                </address>
+              </div>
+
+              <div className="reach-us__detail-card">
+                <span className="card-kicker">BRANCH EMAIL</span>
+                <div className="reach-us__emails">
+                  {emails.map((email) => (
+                    <a
+                      key={email}
+                      href={`mailto:${email}`}
+                      className="text-link"
+                    >
+                      {email}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="reach-us__actions">
+              <a
+                href={DEFAULT_DIRECTIONS_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn--primary"
+              >
+                <PinIcon size={15} />
+                Get Directions
+                <ArrowUpRightIcon size={15} />
+              </a>
+              {showContactLink && (
+                <Link to="/contact" className="btn btn--secondary">
+                  Contact Us
+                  <ArrowRightIcon size={15} />
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <div className="reach-us__map-card">
+            <div className="reach-us__map-frame">
+              <iframe
+                title="VSSUT Burla Campus Google Map"
+                src={mapSrc}
+                className="reach-us__iframe"
+                loading="lazy"
+                allowFullScreen
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+            <div className="reach-us__map-caption">
+              <PinIcon size={13} />
+              <span>
+                {contact?.campusCaption ||
+                  "Veer Surendra Sai University of Technology, Burla, Odisha 768018"}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -6,7 +6,7 @@ const ecMemberSchema = new mongoose.Schema(
     role: { type: String, required: true, trim: true },
     section: {
       type: String,
-      enum: ["authorising_body", "student_branch", "chapter"],
+      enum: ["authorising_body", "student_branch", "chapter", "coordinators"],
       required: true,
     },
     groupKey: {

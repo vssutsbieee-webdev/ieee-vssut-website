@@ -5,6 +5,7 @@ import EventsSection from "../components/EventsSection.jsx";
 import GalleryPreviewSection from "../components/GalleryPreviewSection.jsx";
 import HeroSlider from "../components/HeroSlider.jsx";
 import PageTicker from "../components/PageTicker.jsx";
+import ReachUsSection from "../components/ReachUsSection.jsx";
 import { apiRequest } from "../services/api.js";
 
 export default function HomePage() {
@@ -12,6 +13,7 @@ export default function HomePage() {
   const [events, setEvents] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [achievements, setAchievements] = useState([]);
+  const [contact, setContact] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -20,7 +22,8 @@ export default function HomePage() {
       apiRequest("/api/events"),
       apiRequest("/api/gallery"),
       apiRequest("/api/achievements"),
-    ]).then(([homeRes, eventsRes, galleryRes, achRes]) => {
+      apiRequest("/api/contact"),
+    ]).then(([homeRes, eventsRes, galleryRes, achRes, contactRes]) => {
       if (!active) return;
       if (homeRes.status === "fulfilled" && homeRes.value?.data) {
         setHomeContent(homeRes.value.data);
@@ -43,6 +46,9 @@ export default function HomePage() {
       ) {
         setAchievements(achRes.value.items);
       }
+      if (contactRes.status === "fulfilled" && contactRes.value?.data) {
+        setContact(contactRes.value.data);
+      }
     });
     return () => {
       active = false;
@@ -56,6 +62,7 @@ export default function HomePage() {
       <EventsSection events={events} />
       <GalleryPreviewSection items={gallery} />
       <AchievementsSection items={achievements} />
+      <ReachUsSection contact={contact} />
       <PageTicker label="Innovation & Excellence" />
     </div>
   );
