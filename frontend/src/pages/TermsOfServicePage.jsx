@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRightIcon } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
+import PageTicker from "../components/PageTicker.jsx";
 
 const LAST_UPDATED = "December 23, 2026";
 
@@ -20,7 +21,7 @@ const SECTIONS = [
 
 export default function TermsOfServicePage() {
   return (
-    <>
+    <div className="events-page">
       <PageBanner
         eyebrow="LEGAL"
         title="Terms of Service"
@@ -30,7 +31,7 @@ export default function TermsOfServicePage() {
         cardText="By accessing or using this website, you agree to these terms."
       />
 
-      <section className="section section--white">
+      <section className="section section--transparent">
         <div className="container legal-layout">
           <aside className="legal-toc" aria-label="On this page">
             <p className="legal-toc__heading">ON THIS PAGE</p>
@@ -234,6 +235,8 @@ export default function TermsOfServicePage() {
           </article>
         </div>
       </section>
-    </>
+
+      <PageTicker label="Terms of Service" />
+    </div>
   );
 }

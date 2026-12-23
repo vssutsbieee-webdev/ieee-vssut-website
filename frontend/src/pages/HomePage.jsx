@@ -4,6 +4,7 @@ import BranchOverview from "../components/BranchOverview.jsx";
 import EventsSection from "../components/EventsSection.jsx";
 import GalleryPreviewSection from "../components/GalleryPreviewSection.jsx";
 import HeroSlider from "../components/HeroSlider.jsx";
+import PageTicker from "../components/PageTicker.jsx";
 import { apiRequest } from "../services/api.js";
 
 const FALLBACK_GALLERY = [
@@ -97,12 +98,13 @@ export default function HomePage() {
   }, []);
 
   return (
-    <>
+    <div className="events-page home-page">
       <HeroSlider slides={homeContent?.slides || []} />
       <BranchOverview content={homeContent} />
       <EventsSection />
       <GalleryPreviewSection items={gallery} />
       <AchievementsSection items={achievements} />
-    </>
+      <PageTicker label="Innovation & Excellence" />
+    </div>
   );
 }

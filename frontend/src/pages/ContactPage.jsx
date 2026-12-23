@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRightIcon, ArrowUpRightIcon, PinIcon } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
+import PageTicker from "../components/PageTicker.jsx";
 import { apiRequest } from "../services/api.js";
 
 const DEFAULT_CONTACT = {
@@ -69,7 +70,7 @@ export default function ContactPage() {
   }, []);
 
   return (
-    <>
+    <div className="events-page">
       <PageBanner
         eyebrow="CONTACT"
         title="Contact the branch"
@@ -79,7 +80,7 @@ export default function ContactPage() {
         cardText="Veer Surendra Sai University of Technology, Odisha 768018, India."
       />
 
-      <section className="section section--white">
+      <section className="section section--transparent">
         <div className="container overview__grid">
           <div className="overview__copy">
             <span className="eyebrow">INSTITUTIONAL ADDRESS</span>
@@ -177,7 +178,7 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="section section--tint">
+      <section className="section section--transparent">
         <div className="container">
           <div className="societies__grid">
             {CONTACT_CARDS.map((card) => (
@@ -206,6 +207,8 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
-    </>
+
+      <PageTicker label="Contact & Location" />
+    </div>
   );
 }

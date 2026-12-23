@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
+import PageTicker from "../components/PageTicker.jsx";
 import { apiRequest } from "../services/api.js";
 
 const FALLBACK_GALLERY = [
@@ -125,7 +126,7 @@ export default function GalleryPage() {
     lightboxIndex !== null ? filtered[lightboxIndex] : null;
 
   return (
-    <>
+    <div className="events-page">
       <PageBanner
         eyebrow="GALLERY"
         title="Branch gallery"
@@ -135,32 +136,34 @@ export default function GalleryPage() {
         cardText="Filter by category or click any photograph for full preview."
       />
 
-      <section className="section section--white">
-        <div className="container">
-          <div
-            className="ec-filter-tabs ec-filter-tabs--centered"
-            role="tablist"
-            aria-label="Filter gallery by category"
-          >
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={activeCategory === cat}
-                onClick={() => {
-                  setActiveCategory(cat);
-                  setLightboxIndex(null);
-                }}
-                className={`ec-filter-tab ${
-                  activeCategory === cat ? "ec-filter-tab--active" : ""
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+      <div className="events-filter-bar">
+        <div
+          className="container events-filter-bar__inner"
+          role="tablist"
+          aria-label="Filter gallery by category"
+        >
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === cat}
+              onClick={() => {
+                setActiveCategory(cat);
+                setLightboxIndex(null);
+              }}
+              className={`events-filter-pill ${
+                activeCategory === cat ? "events-filter-pill--active" : ""
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
 
+      <section className="section section--transparent events-grid-section">
+        <div className="container">
           {filtered.length > 0 ? (
             <div className="gallery-grid">
               {filtered.map((item, idx) => (
@@ -249,6 +252,8 @@ export default function GalleryPage() {
           </div>
         </div>
       )}
-    </>
+
+      <PageTicker label="Branch Gallery" />
+    </div>
   );
 }

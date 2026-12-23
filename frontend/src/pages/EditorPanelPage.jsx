@@ -21,7 +21,7 @@ export default function EditorPanelPage() {
     : allowedTabs[0]?.key || "";
 
   return (
-    <>
+    <div className="events-page">
       <PageBanner
         eyebrow="EDITOR PANEL"
         title="Content Editor"
@@ -31,29 +31,31 @@ export default function EditorPanelPage() {
         cardText={`${user?.email || ""} (${user?.role || ""})`}
       />
 
-      <section className="section section--tint">
-        <div className="container">
-          <div
-            className="ec-filter-tabs"
-            role="tablist"
-            aria-label="Editable website sections"
-          >
-            {allowedTabs.map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                aria-selected={currentKey === tab.key}
-                onClick={() => setActiveKey(tab.key)}
-                className={`ec-filter-tab ${
-                  currentKey === tab.key ? "ec-filter-tab--active" : ""
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+      <div className="events-filter-bar">
+        <div
+          className="container events-filter-bar__inner"
+          role="tablist"
+          aria-label="Editable website sections"
+        >
+          {allowedTabs.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={currentKey === tab.key}
+              onClick={() => setActiveKey(tab.key)}
+              className={`events-filter-pill ${
+                currentKey === tab.key ? "events-filter-pill--active" : ""
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
+      <section className="section section--transparent">
+        <div className="container">
           {currentKey &&
             (SINGLETON_KEYS.has(currentKey) ? (
               <SingletonEditor key={currentKey} sectionKey={currentKey} />
@@ -62,6 +64,6 @@ export default function EditorPanelPage() {
             ))}
         </div>
       </section>
-    </>
+    </div>
   );
 }

@@ -7,6 +7,7 @@ import {
   UsersIcon,
 } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
+import PageTicker from "../components/PageTicker.jsx";
 import { apiRequest } from "../services/api.js";
 
 const COMMUNITIES = [
@@ -68,7 +69,7 @@ export default function SocietiesPage() {
   }, []);
 
   return (
-    <>
+    <div className="events-page">
       <PageBanner
         eyebrow="SOCIETIES & AFFINITY GROUPS"
         title="Societies & affinity groups"
@@ -78,7 +79,7 @@ export default function SocietiesPage() {
         cardText="CASS, Computer Society, Sensors Council, ComSoc, IES, and Women in Engineering (WIE AG)."
       />
 
-      <section className="section section--white">
+      <section className="section section--transparent">
         <div className="container">
           <div className="section-head">
             <span className="eyebrow">GLOBAL NETWORK</span>
@@ -167,6 +168,8 @@ export default function SocietiesPage() {
         ctaLabel="Become an IEEE member"
         href="https://www.ieee.org/membership/join/index.html"
       />
-    </>
+
+      <PageTicker label="Societies & Affinity Groups" />
+    </div>
   );
 }

@@ -50,11 +50,20 @@ export default function RegisterPage() {
   };
 
   return (
-    <section className="section section--tint auth-section">
-      <div className="container auth-container">
-        <div className="auth-card">
-          <span className="eyebrow">CREATE ACCOUNT</span>
-          <h1 className="auth-card__title">Join the IEEE VSSUT Portal</h1>
+    <div className="events-page">
+      <section className="events-hero auth-section">
+        <div
+          className="events-hero__orb events-hero__orb--left"
+          aria-hidden="true"
+        />
+        <div
+          className="events-hero__orb events-hero__orb--right"
+          aria-hidden="true"
+        />
+        <div className="container auth-container">
+          <div className="auth-card">
+            <span className="events-hero__pill auth-card__pill">CREATE ACCOUNT</span>
+            <h1 className="auth-card__title">Join the <span>IEEE VSSUT</span> Portal</h1>
           <p className="auth-card__subtitle">
             Register as a member to manage your profile and stay connected with
             branch events and initiatives.
@@ -141,5 +150,6 @@ export default function RegisterPage() {
         </div>
       </div>
     </section>
+    </div>
   );
 }

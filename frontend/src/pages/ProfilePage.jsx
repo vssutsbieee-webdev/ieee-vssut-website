@@ -52,7 +52,7 @@ export default function ProfilePage() {
       : PERMISSION_SECTIONS.filter((s) => Boolean(user?.permissions?.[s.key]));
 
   return (
-    <>
+    <div className="events-page">
       <PageBanner
         eyebrow="USER PROFILE"
         title={user?.name || "My Profile"}
@@ -66,7 +66,7 @@ export default function ProfilePage() {
         }
       />
 
-      <section className="section section--white">
+      <section className="section section--transparent">
         <div className="container profile-grid">
           <form className="panel-card auth-form" onSubmit={handleSubmit}>
             <span className="eyebrow">EDIT PROFILE</span>
@@ -183,6 +183,6 @@ export default function ProfilePage() {
           </aside>
         </div>
       </section>
-    </>
+    </div>
   );
 }

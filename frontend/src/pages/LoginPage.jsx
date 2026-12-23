@@ -42,11 +42,20 @@ export default function LoginPage() {
   };
 
   return (
-    <section className="section section--tint auth-section">
-      <div className="container auth-container">
-        <div className="auth-card">
-          <span className="eyebrow">MEMBER ACCESS</span>
-          <h1 className="auth-card__title">Sign in to IEEE VSSUT</h1>
+    <div className="events-page">
+      <section className="events-hero auth-section">
+        <div
+          className="events-hero__orb events-hero__orb--left"
+          aria-hidden="true"
+        />
+        <div
+          className="events-hero__orb events-hero__orb--right"
+          aria-hidden="true"
+        />
+        <div className="container auth-container">
+          <div className="auth-card">
+            <span className="events-hero__pill auth-card__pill">MEMBER ACCESS</span>
+            <h1 className="auth-card__title">Sign in to <span>IEEE VSSUT</span></h1>
           <p className="auth-card__subtitle">
             Access your member profile, or open the Editor / Admin Panel if your
             account has assigned permissions.
@@ -106,5 +115,6 @@ export default function LoginPage() {
         </div>
       </div>
     </section>
+    </div>
   );
 }

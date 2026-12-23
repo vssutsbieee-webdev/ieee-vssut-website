@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import ActionStrip from "../components/ActionStrip.jsx";
 import PageBanner from "../components/PageBanner.jsx";
+import PageTicker from "../components/PageTicker.jsx";
 import {
   BRANCH_COUNSELLOR as FALLBACK_COUNSELLOR,
   CHAPTER_COMMITTEES as FALLBACK_CHAPTERS,
@@ -148,7 +149,7 @@ export default function CommitteePage() {
     chapterCommittees[0];
 
   return (
-    <>
+    <div className="events-page">
       <PageBanner
         eyebrow="EC MEMBERS · 2026-2027"
         title="Executive committee"
@@ -159,9 +160,9 @@ export default function CommitteePage() {
       />
 
       {/* Main 2-Tab Switcher */}
-      <div className="org-tabs-bar">
+      <div className="events-filter-bar org-tabs-bar">
         <div
-          className="container org-tabs-bar__inner"
+          className="container events-filter-bar__inner org-tabs-bar__inner"
           role="tablist"
           aria-label="Team views"
         >
@@ -172,8 +173,8 @@ export default function CommitteePage() {
             aria-selected={activeTab === "authorising"}
             aria-controls="panel-authorising"
             onClick={() => setActiveTab("authorising")}
-            className={`org-tab-btn ${
-              activeTab === "authorising" ? "org-tab-btn--active" : ""
+            className={`events-filter-pill org-tab-btn ${
+              activeTab === "authorising" ? "events-filter-pill--active org-tab-btn--active" : ""
             }`}
           >
             Authorising Body
@@ -185,8 +186,8 @@ export default function CommitteePage() {
             aria-selected={activeTab === "committees"}
             aria-controls="panel-committees"
             onClick={() => setActiveTab("committees")}
-            className={`org-tab-btn ${
-              activeTab === "committees" ? "org-tab-btn--active" : ""
+            className={`events-filter-pill org-tab-btn ${
+              activeTab === "committees" ? "events-filter-pill--active org-tab-btn--active" : ""
             }`}
           >
             Student Branch &amp; Other Chapters
@@ -200,7 +201,7 @@ export default function CommitteePage() {
           id="panel-authorising"
           role="tabpanel"
           aria-labelledby="tab-authorising"
-          className="section section--white org-section"
+          className="section section--transparent org-section"
         >
           <div className="container">
             <div className="org-heading-wrap">
@@ -247,7 +248,7 @@ export default function CommitteePage() {
           id="panel-committees"
           role="tabpanel"
           aria-labelledby="tab-committees"
-          className="section section--white org-section"
+          className="section section--transparent org-section"
         >
           <div className="container">
             <div className="org-heading-wrap">
@@ -334,6 +335,8 @@ export default function CommitteePage() {
         ctaLabel="Contact the branch"
         to="/contact"
       />
-    </>
+
+      <PageTicker label="Executive Committee" />
+    </div>
   );
 }

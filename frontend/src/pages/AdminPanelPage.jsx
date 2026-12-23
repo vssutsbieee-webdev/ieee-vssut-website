@@ -285,7 +285,7 @@ export default function AdminPanelPage() {
   };
 
   return (
-    <>
+    <div className="events-page">
       <PageBanner
         eyebrow="ADMIN PANEL"
         title="Access & User Management"
@@ -295,7 +295,7 @@ export default function AdminPanelPage() {
         cardText={currentUser?.email || ""}
       />
 
-      <section className="section section--white">
+      <section className="section section--transparent">
         <div className="container admin-stack">
           {stats && (
             <div className="stats-strip stats-strip--6">
@@ -485,6 +485,6 @@ export default function AdminPanelPage() {
           )}
         </div>
       </section>
-    </>
+    </div>
   );
 }

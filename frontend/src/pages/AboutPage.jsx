@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import ActionStrip from "../components/ActionStrip.jsx";
 import { ArrowUpRightIcon, PinIcon } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
+import PageTicker from "../components/PageTicker.jsx";
 import { apiRequest } from "../services/api.js";
 
 const DEFAULT_ABOUT = {
@@ -66,7 +67,7 @@ export default function AboutPage() {
   }, []);
 
   return (
-    <>
+    <div className="events-page">
       <PageBanner
         eyebrow={about.bannerEyebrow}
         title={about.bannerTitle}
@@ -76,7 +77,7 @@ export default function AboutPage() {
         cardText={about.cardText}
       />
 
-      <section className="section section--white">
+      <section className="section section--transparent">
         <div className="container">
           <div className="overview__grid">
             <div className="overview__copy">
@@ -164,6 +165,8 @@ export default function AboutPage() {
         ctaLabel="Explore events"
         to="/events"
       />
-    </>
+
+      <PageTicker label="About & Mission" />
+    </div>
   );
 }

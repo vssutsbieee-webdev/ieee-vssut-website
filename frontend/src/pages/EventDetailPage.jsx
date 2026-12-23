@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeftIcon, ArrowUpRightIcon } from "../components/Icons.jsx";
+import PageTicker from "../components/PageTicker.jsx";
 import { EVENTS as FALLBACK_EVENTS } from "../data/events.js";
 import { apiRequest } from "../services/api.js";
 
@@ -64,7 +65,7 @@ export default function EventDetailPage() {
   const showImage = Boolean(event.poster) && !imgFailed;
 
   return (
-    <div className="event-detail">
+    <div className="events-page event-detail">
       <div className="event-detail__strip" aria-hidden="true">
         <div className="container event-detail__strip-inner">
           <span>{event.status === "past" ? "ARCHIVE ENTRY" : "EVENT BRIEFING"}</span>
@@ -76,7 +77,15 @@ export default function EventDetailPage() {
       </div>
 
       <section className="event-detail__hero">
-        <div className="container">
+        <div
+          className="events-hero__orb events-hero__orb--left"
+          aria-hidden="true"
+        />
+        <div
+          className="events-hero__orb events-hero__orb--right"
+          aria-hidden="true"
+        />
+        <div className="container event-detail__hero-container">
           <Link to="/events" className="event-detail__back">
             <ArrowLeftIcon size={14} />
             DIRECTORY
@@ -189,6 +198,8 @@ export default function EventDetailPage() {
           </div>
         </div>
       </section>
+
+      <PageTicker label={event.shortLabel || "Event Briefing"} />
     </div>
   );
 }
