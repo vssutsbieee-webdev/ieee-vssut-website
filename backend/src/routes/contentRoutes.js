@@ -29,6 +29,9 @@ router.put("/home", verifyAuth, requirePermission("home"), homeCtrl.upsert);
 
 const aboutCtrl = createSingletonController(AboutContent, {
   mediaFields: [{ urlKey: "imageUrl", publicIdKey: "imagePublicId" }],
+  arrayMediaFields: [
+    { arrayKey: "messages", urlKey: "photo", publicIdKey: "photoPublicId" },
+  ],
 });
 router.get("/about", aboutCtrl.get);
 router.put("/about", verifyAuth, requirePermission("about"), aboutCtrl.upsert);

@@ -5188,6 +5188,117 @@
 }
 
 /* --------------------------------------------------------------------------
+   About Page — Leadership Messages Section
+   -------------------------------------------------------------------------- */
+.leader-messages__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.leader-msg-card {
+  padding: 28px;
+  border-radius: 16px;
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(9, 36, 59, 0.09);
+  box-shadow: 0 14px 34px rgba(9, 36, 59, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.leader-msg-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 44px rgba(9, 36, 59, 0.14);
+  border-color: rgba(0, 98, 155, 0.25);
+}
+
+.leader-msg-card__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.leader-msg-card__avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #dceef8 0%, #eff6fa 100%);
+  border: 2px solid var(--color-ieee-blue);
+  box-shadow: 0 8px 20px rgba(0, 98, 155, 0.16);
+}
+
+.leader-msg-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.leader-msg-card__initials {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-ieee-blue);
+}
+
+.leader-msg-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.leader-msg-card__role {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: var(--color-utility-bg);
+  border: 1px solid var(--color-border-strong);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ieee-blue);
+}
+
+.leader-msg-card__name {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-navy-deep);
+}
+
+.leader-msg-card__org {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-slate-muted);
+}
+
+.leader-msg-card__quote {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #eff6fa 0%, #ffffff 100%);
+  border-left: 3px solid var(--color-ieee-blue);
+  font-size: 14.5px;
+  line-height: 1.68;
+  color: var(--color-slate-body);
+  white-space: pre-line;
+}
+
+@media (max-width: 820px) {
+  .leader-messages__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------------------------
    Dynamic Event Registration, Custom Field Builder & Registrations Table Modal
    -------------------------------------------------------------------------- */
 .event-poster-card__actions {

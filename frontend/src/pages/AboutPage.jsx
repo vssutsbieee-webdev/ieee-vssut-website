@@ -44,7 +44,41 @@ const DEFAULT_ABOUT = {
     },
   ],
   stats: [],
+  messages: [],
 };
+
+function getInitials(name) {
+  if (!name) return "";
+  return name
+    .replace(/^(Prof\.|Dr\.|Mrs\.|Mr\.|Ms\.)\s+/i, "")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join("");
+}
+
+function LeaderAvatar({ name, photo }) {
+  const [failed, setFailed] = useState(false);
+  const showImg = Boolean(photo) && !failed;
+  return (
+    <div className="leader-msg-card__avatar">
+      {showImg ? (
+        <img
+          src={photo}
+          alt={name || "Leadership portrait"}
+          className="leader-msg-card__img"
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <span className="leader-msg-card__initials" aria-hidden="true">
+          {getInitials(name)}
+        </span>
+      )}
+    </div>
+  );
+}
 
 export default function AboutPage() {
   const [about, setAbout] = useState(DEFAULT_ABOUT);
@@ -155,6 +189,46 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      {Array.isArray(about.messages) && about.messages.length > 0 && (
+        <section className="section section--transparent leader-messages">
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow">LEADERSHIP MESSAGES</span>
+              <h2 className="section-heading">Words from our mentors &amp; leads</h2>
+              <p className="section-subtitle">
+                Perspectives from the Branch Counselor, Faculty Advisors, and
+                student leaders guiding IEEE VSSUT Student Branch.
+              </p>
+            </div>
+
+            <div className="leader-messages__grid">
+              {about.messages.map((msg, idx) => (
+                <article
+                  key={msg._id || `${msg.name}-${idx}`}
+                  className="leader-msg-card"
+                >
+                  <div className="leader-msg-card__head">
+                    <LeaderAvatar name={msg.name} photo={msg.photo} />
+                    <div className="leader-msg-card__meta">
+                      {msg.role && (
+                        <span className="leader-msg-card__role">{msg.role}</span>
+                      )}
+                      <h3 className="leader-msg-card__name">{msg.name}</h3>
+                      {msg.organization && (
+                        <p className="leader-msg-card__org">{msg.organization}</p>
+                      )}
+                    </div>
+                  </div>
+                  <blockquote className="leader-msg-card__quote">
+                    {msg.message}
+                  </blockquote>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <ActionStrip
         eyebrow="GET INVOLVED"

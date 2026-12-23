@@ -17,6 +17,19 @@ const statSchema = new mongoose.Schema(
   { _id: true }
 );
 
+const leadershipMessageSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    role: { type: String, default: "", trim: true },
+    organization: { type: String, default: "", trim: true },
+    photo: { type: String, default: "" },
+    photoPublicId: { type: String, default: "" },
+    message: { type: String, required: true },
+    order: { type: Number, default: 0 },
+  },
+  { _id: true }
+);
+
 const aboutContentSchema = new mongoose.Schema(
   {
     key: { type: String, default: "main", unique: true },
@@ -41,6 +54,7 @@ const aboutContentSchema = new mongoose.Schema(
     universityUrl: { type: String, default: "https://www.vssut.ac.in" },
     pillars: { type: [pillarSchema], default: [] },
     stats: { type: [statSchema], default: [] },
+    messages: { type: [leadershipMessageSchema], default: [] },
   },
   { timestamps: true }
 );

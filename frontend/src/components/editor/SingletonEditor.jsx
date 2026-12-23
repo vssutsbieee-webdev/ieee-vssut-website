@@ -40,6 +40,26 @@ const CTA_LINK_PRESETS = [
   "/contact",
   "#membership",
 ];
+
+const MESSAGE_ROLE_PRESETS = [
+  "Branch Counselor",
+  "Faculty Advisor",
+  "Chair",
+  "Vice Chair",
+  "Secretary",
+  "Coordinator",
+  "Assistant Coordinator",
+];
+
+const MESSAGE_ORG_PRESETS = [
+  "IEEE VSSUT Student Branch",
+  "IEEE VSSUT WIE AG",
+  "IEEE VSSUT CASS",
+  "IEEE VSSUT CS",
+  "IEEE VSSUT Sensors Council",
+  "IEEE VSSUT ComSoc",
+  "IEEE VSSUT IES",
+];
 import ContactInboxPanel from "./ContactInboxPanel.jsx";
 
 function linesToArray(text) {
@@ -155,6 +175,7 @@ function getDefaults(sectionKey) {
       universityUrl: "https://www.vssut.ac.in",
       pillars: [],
       stats: [],
+      messages: [],
     };
   }
   return {
@@ -405,6 +426,52 @@ function HomeForm({ data, setData, onSave, saving }) {
 }
 
 function AboutForm({ data, setData, onSave, saving }) {
+  const [ecNames, setEcNames] = useState([]);
+  const messages = data.messages || [];
+
+  useEffect(() => {
+    let active = true;
+    apiRequest("/api/ec-members")
+      .then((res) => {
+        if (active && Array.isArray(res?.items)) {
+          setEcNames(res.items.map((m) => m.name).filter(Boolean));
+        }
+      })
+      .catch(() => {
+        // Ignore if offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const updateMessage = (idx, patch) => {
+    const next = messages.map((m, i) => (i === idx ? { ...m, ...patch } : m));
+    setData({ ...data, messages: next });
+  };
+
+  const addMessage = () => {
+    setData({
+      ...data,
+      messages: [
+        ...messages,
+        {
+          name: "",
+          role: "Branch Counselor",
+          organization: "IEEE VSSUT Student Branch",
+          photo: "",
+          photoPublicId: "",
+          message: "",
+          order: messages.length + 1,
+        },
+      ],
+    });
+  };
+
+  const removeMessage = (idx) => {
+    setData({ ...data, messages: messages.filter((_, i) => i !== idx) });
+  };
+
   return (
     <form
       className="auth-form"
@@ -469,6 +536,99 @@ function AboutForm({ data, setData, onSave, saving }) {
           />
         </div>
       </div>
+
+      <div className="editor-subhead">
+        <div className="editor-section-head">
+          <h3>Messages from Leadership ({messages.length})</h3>
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={addMessage}
+          >
+            + Add Message
+          </button>
+        </div>
+      </div>
+
+      {messages.map((msg, idx) => (
+        <div key={msg._id || idx} className="editor-subcard">
+          <div className="editor-section-head">
+            <strong>Message {idx + 1}</strong>
+            <button
+              type="button"
+              className="btn-danger-link"
+              onClick={() => removeMessage(idx)}
+            >
+              Delete
+            </button>
+          </div>
+          <div className="editor-grid-2">
+            <div className="form-field">
+              <label htmlFor={`about-msg-name-${idx}`}>Name *</label>
+              <CreatableSelect
+                id={`about-msg-name-${idx}`}
+                required
+                value={msg.name || ""}
+                options={ecNames}
+                allowEmpty
+                emptyLabel="— Select or add name —"
+                placeholder="Enter name…"
+                addLabel="+ Add new name…"
+                onChange={(val) => updateMessage(idx, { name: val })}
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor={`about-msg-role-${idx}`}>Role / Designation</label>
+              <CreatableSelect
+                id={`about-msg-role-${idx}`}
+                value={msg.role || ""}
+                options={MESSAGE_ROLE_PRESETS}
+                allowEmpty
+                emptyLabel="— Select role —"
+                placeholder="Enter role…"
+                addLabel="+ Add new role…"
+                onChange={(val) => updateMessage(idx, { role: val })}
+              />
+            </div>
+            <div className="form-field editor-span-2">
+              <label htmlFor={`about-msg-org-${idx}`}>Chapter / Unit</label>
+              <CreatableSelect
+                id={`about-msg-org-${idx}`}
+                value={msg.organization || ""}
+                options={MESSAGE_ORG_PRESETS}
+                allowEmpty
+                emptyLabel="— Select chapter / unit —"
+                placeholder="Enter chapter or unit…"
+                addLabel="+ Add new chapter / unit…"
+                onChange={(val) => updateMessage(idx, { organization: val })}
+              />
+            </div>
+            <div className="editor-span-2">
+              <ImageField
+                id={`about-msg-photo-${idx}`}
+                label="Portrait Photo (optional)"
+                value={msg.photo || ""}
+                publicId={msg.photoPublicId || ""}
+                section="about"
+                onChange={({ url, publicId }) =>
+                  updateMessage(idx, { photo: url, photoPublicId: publicId })
+                }
+              />
+            </div>
+            <div className="form-field editor-span-2">
+              <label htmlFor={`about-msg-text-${idx}`}>Message *</label>
+              <textarea
+                id={`about-msg-text-${idx}`}
+                rows={4}
+                required
+                placeholder="Write the message from the Counsellor, Advisor, or Chair…"
+                value={msg.message || ""}
+                onChange={(e) => updateMessage(idx, { message: e.target.value })}
+              />
+            </div>
+          </div>
+        </div>
+      ))}
 
       <button type="submit" className="btn btn--primary" disabled={saving}>
         {saving ? "Saving…" : "Save About Content"}
