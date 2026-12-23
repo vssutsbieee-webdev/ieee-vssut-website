@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpIcon, ArrowUpRightIcon } from "./Icons.jsx";
 
@@ -23,7 +24,29 @@ const IEEE_RESOURCES = [
   },
 ];
 
+function formatIstClock(date) {
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  }).format(date);
+}
+
 export default function Footer() {
+  const [istTime, setIstTime] = useState(() => formatIstClock(new Date()));
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setIstTime(formatIstClock(new Date()));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -133,14 +156,21 @@ export default function Footer() {
               </a>
             </nav>
           </div>
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="site-footer__top-btn"
-          >
-            Back to top
-            <ArrowUpIcon size={14} />
-          </button>
+
+          <div className="site-footer__bottom-right">
+            <div className="site-footer__clock" aria-label="Current Indian Standard Time">
+              <span className="site-footer__clock-dot" aria-hidden="true" />
+              <span>IST · {istTime}</span>
+            </div>
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className="site-footer__top-btn"
+            >
+              Back to top
+              <ArrowUpIcon size={14} />
+            </button>
+          </div>
         </div>
       </div>
     </footer>

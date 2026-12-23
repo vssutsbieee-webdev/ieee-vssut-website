@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Event from "../models/Event.js";
 import EventRegistration from "../models/EventRegistration.js";
 import { sendRegistrationReceipt } from "../services/emailService.js";
+import { getRegistrationWindow } from "../utils/eventTiming.js";
 
 async function findEventByParam(param, includePrivate = false) {
   let event = null;
@@ -58,15 +59,9 @@ export async function submitRegistration(req, res) {
     if (!event) {
       return res.status(404).json({ error: "Event not found" });
     }
-    if (event.status === "past") {
-      return res
-        .status(400)
-        .json({ error: "Registration is closed because this event has ended." });
-    }
-    if (event.registrationEnabled === false) {
-      return res
-        .status(400)
-        .json({ error: "Registration is currently disabled for this event." });
+    const regWindow = getRegistrationWindow(event);
+    if (regWindow.closed) {
+      return res.status(400).json({ error: regWindow.reason });
     }
 
     const already = await EventRegistration.findOne({

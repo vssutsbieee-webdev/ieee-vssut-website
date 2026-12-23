@@ -3,6 +3,11 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeftIcon, ArrowUpRightIcon } from "../components/Icons.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import { apiRequest } from "../services/api.js";
+import {
+  computeEventStatus,
+  formatIstDeadline,
+  isRegistrationClosed,
+} from "../utils/eventTiming.js";
 
 export default function EventDetailPage() {
   const { id } = useParams();
@@ -60,12 +65,15 @@ export default function EventDetailPage() {
   }
 
   const showImage = Boolean(event.poster) && !imgFailed;
+  const effectiveStatus = computeEventStatus(event);
+  const regClosed = isRegistrationClosed(event);
+  const deadlineLabel = formatIstDeadline(event.registrationDeadline);
 
   return (
     <div className="events-page event-detail">
       <div className="event-detail__strip" aria-hidden="true">
         <div className="container event-detail__strip-inner">
-          <span>{event.status === "past" ? "ARCHIVE ENTRY" : "EVENT BRIEFING"}</span>
+          <span>{effectiveStatus === "past" ? "ARCHIVE ENTRY" : "EVENT BRIEFING"}</span>
           <span>◆</span>
           <span>IEEE VSSUT STUDENT BRANCH</span>
           <span>◆</span>
@@ -129,7 +137,7 @@ export default function EventDetailPage() {
           <aside className="event-detail__sidebar">
             <div className="event-detail__side-item">
               <span className="card-kicker">EVENT STATUS</span>
-              <strong className="event-detail__status-val">{event.status}</strong>
+              <strong className="event-detail__status-val">{effectiveStatus}</strong>
             </div>
             <div className="event-detail__side-item">
               <span className="card-kicker">MODE</span>
@@ -162,7 +170,7 @@ export default function EventDetailPage() {
             <p className="event-detail__desc">{event.description}</p>
 
             <div className="event-detail__reg-box">
-              {event.status === "past" ? (
+              {effectiveStatus === "past" ? (
                 <>
                   <span className="card-kicker">REGISTRATION STATUS</span>
                   <strong>Event Completed · Archive Entry</strong>
@@ -171,12 +179,27 @@ export default function EventDetailPage() {
                     upcoming workshops, seminars, and competitions.
                   </p>
                 </>
+              ) : regClosed ? (
+                <>
+                  <span className="card-kicker">REGISTRATION CLOSED</span>
+                  <strong>Registration Window Closed</strong>
+                  <p>
+                    {deadlineLabel
+                      ? `Registration closed on ${deadlineLabel}.`
+                      : "Registration is currently closed for this event."}
+                  </p>
+                </>
               ) : event.registrationEnabled !== false ? (
                 <>
                   <span className="card-kicker">
                     REGISTRATION OPEN · {(event.mode || "Offline").toUpperCase()}
                   </span>
                   <strong>Reserve your spot</strong>
+                  {deadlineLabel && (
+                    <p>
+                      Registration closes: <strong>{deadlineLabel}</strong>
+                    </p>
+                  )}
                   <p>
                     {event.mode === "Online"
                       ? "Sign in and register—the meeting link will be emailed to you."

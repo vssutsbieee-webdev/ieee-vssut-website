@@ -1,20 +1,8 @@
 import { useEffect, useState } from "react";
 import { ArrowLeftIcon, ArrowRightIcon, PinIcon } from "./Icons.jsx";
 
-const DEFAULT_HERO_SLIDE = [
-  {
-    eyebrow: "IEEE STUDENT BRANCH / VSSUT BURLA",
-    title: "Advancing Technology for Humanity",
-    subtitle: "",
-    imageUrl: "",
-    caption: "VSSUT CAMPUS, BURLA",
-  },
-];
-
 export default function HeroSlider({ slides = [] }) {
-  const activeSlides = slides.filter((s) => s.active !== false);
-  const displaySlides =
-    activeSlides.length > 0 ? activeSlides : DEFAULT_HERO_SLIDE;
+  const displaySlides = slides.filter((s) => s.active !== false);
 
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -31,6 +19,8 @@ export default function HeroSlider({ slides = [] }) {
     }, 6000);
     return () => clearInterval(timer);
   }, [paused, displaySlides.length]);
+
+  if (displaySlides.length === 0) return null;
 
   const current = displaySlides[index] || displaySlides[0];
   const imgSrc = current.imageUrl || "";

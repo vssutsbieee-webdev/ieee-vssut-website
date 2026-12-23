@@ -25,6 +25,11 @@ const eventSchema = new mongoose.Schema(
       enum: ["upcoming", "live", "past"],
       default: "upcoming",
     },
+    eventDate: { type: String, default: "", trim: true }, // YYYY-MM-DD (IST)
+    eventEndDate: { type: String, default: "", trim: true }, // optional YYYY-MM-DD (IST)
+    startTime: { type: String, default: "", trim: true }, // HH:mm (24h IST)
+    endTime: { type: String, default: "", trim: true }, // HH:mm (24h IST)
+    registrationDeadline: { type: String, default: "", trim: true }, // YYYY-MM-DDTHH:mm (IST)
     mode: {
       type: String,
       enum: ["Online", "Offline"],

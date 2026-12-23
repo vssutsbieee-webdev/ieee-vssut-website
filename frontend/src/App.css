@@ -5533,3 +5533,57 @@
     display: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Footer IST Live Clock & Event Deadline Badges
+   -------------------------------------------------------------------------- */
+.site-footer__bottom-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.site-footer__clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(157, 218, 252, 0.25);
+  color: var(--color-footer-text);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.site-footer__clock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
+  flex-shrink: 0;
+}
+
+.event-poster-card__deadline {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-sky-soft);
+  margin-bottom: 4px;
+}
+
+.event-poster-card__btn--closed {
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.68);
+  cursor: default;
+}
+
+.event-poster-card__btn--closed:hover {
+  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(255, 255, 255, 0.16);
+}

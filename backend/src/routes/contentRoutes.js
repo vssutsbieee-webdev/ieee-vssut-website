@@ -13,6 +13,7 @@ import GalleryItem from "../models/GalleryItem.js";
 import HomeContent from "../models/HomeContent.js";
 import Notice from "../models/Notice.js";
 import Society from "../models/Society.js";
+import { enrichEventWithTiming } from "../utils/eventTiming.js";
 
 const router = Router();
 
@@ -71,6 +72,7 @@ mountCollection("/events", Event, "events", {
   sortBy: { order: 1, createdAt: -1 },
   societyField: "managedBy",
   mediaFields: [{ urlKey: "poster", publicIdKey: "posterPublicId" }],
+  transformDoc: enrichEventWithTiming,
 });
 mountCollection("/societies", Society, "societies", {
   sortBy: { order: 1, name: 1 },

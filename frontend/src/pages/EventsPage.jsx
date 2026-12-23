@@ -7,12 +7,20 @@ import {
 } from "../components/Icons.jsx";
 import { EVENT_STATUS_FILTERS } from "../data/events.js";
 import { apiRequest } from "../services/api.js";
+import {
+  computeEventStatus,
+  formatIstDeadline,
+  isRegistrationClosed,
+} from "../utils/eventTiming.js";
 
 function EventPosterCard({ event, index }) {
   const [imgFailed, setImgFailed] = useState(false);
   const showImage = Boolean(event.poster) && !imgFailed;
   const displayIndex = String(index + 1).padStart(2, "0");
   const eventKey = event.slug || event.id || event._id;
+  const effectiveStatus = computeEventStatus(event);
+  const regClosed = isRegistrationClosed(event);
+  const deadlineLabel = formatIstDeadline(event.registrationDeadline);
 
   return (
     <article
@@ -41,8 +49,8 @@ function EventPosterCard({ event, index }) {
       </span>
 
       <div className="event-poster-card__top">
-        <span className={`event-status-pill event-status-pill--${event.status}`}>
-          {event.status}
+        <span className={`event-status-pill event-status-pill--${effectiveStatus}`}>
+          {effectiveStatus}
         </span>
         <Link
           to={`/events/${eventKey}`}
@@ -57,8 +65,11 @@ function EventPosterCard({ event, index }) {
         <span className="event-poster-card__rule" aria-hidden="true" />
         <p className="event-poster-card__date">{event.dateRange}</p>
         <h2 className="event-poster-card__title">{event.title}</h2>
+        {!regClosed && deadlineLabel && (
+          <p className="event-poster-card__deadline">Closes: {deadlineLabel}</p>
+        )}
         <div className="event-poster-card__actions">
-          {event.status !== "past" && event.registrationEnabled !== false && (
+          {!regClosed ? (
             <Link
               to={`/events/${eventKey}/register`}
               className="event-poster-card__btn event-poster-card__btn--primary"
@@ -66,7 +77,11 @@ function EventPosterCard({ event, index }) {
               <span>Register Now</span>
               <ArrowRightIcon size={15} />
             </Link>
-          )}
+          ) : effectiveStatus !== "past" ? (
+            <span className="event-poster-card__btn event-poster-card__btn--closed">
+              Registration Closed
+            </span>
+          ) : null}
           <Link to={`/events/${eventKey}`} className="event-poster-card__btn">
             <span className="event-poster-card__btn-left">
               <ImageIcon size={16} />
@@ -120,7 +135,7 @@ export default function EventsPage() {
   const filteredEvents =
     activeFilter === "all"
       ? events
-      : events.filter((event) => event.status === activeFilter);
+      : events.filter((event) => computeEventStatus(event) === activeFilter);
 
   const filterLabel =
     EVENT_STATUS_FILTERS.find((f) => f.id === activeFilter)?.label || "All";

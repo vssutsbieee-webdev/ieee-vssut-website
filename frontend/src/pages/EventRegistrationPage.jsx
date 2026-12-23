@@ -4,6 +4,10 @@ import { ArrowLeftIcon, PinIcon } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { apiRequest } from "../services/api.js";
+import {
+  formatIstDeadline,
+  isRegistrationClosed,
+} from "../utils/eventTiming.js";
 
 export default function EventRegistrationPage() {
   const { id } = useParams();
@@ -148,7 +152,8 @@ export default function EventRegistrationPage() {
     : [];
 
   const confirmed = submittedReg || existingReg;
-  const closed = event.status === "past" || event.registrationEnabled === false;
+  const closed = isRegistrationClosed(event);
+  const deadlineLabel = formatIstDeadline(event.registrationDeadline);
 
   return (
     <div className="events-page">
@@ -229,7 +234,9 @@ export default function EventRegistrationPage() {
             <div className="panel-card reg-confirm-card">
               <span className="eyebrow">REGISTRATION CLOSED</span>
               <h2 className="panel-card__title">
-                Registration is no longer open for this event.
+                {deadlineLabel
+                  ? `Registration closed on ${deadlineLabel}.`
+                  : "Registration is no longer open for this event."}
               </h2>
               <p className="section-subtitle">
                 Check out upcoming and live events from IEEE VSSUT Student Branch.

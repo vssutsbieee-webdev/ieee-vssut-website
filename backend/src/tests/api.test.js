@@ -11,6 +11,10 @@ import Event from "../models/Event.js";
 import EventRegistration from "../models/EventRegistration.js";
 import { app } from "../server.js";
 import { sendEmail } from "../services/emailService.js";
+import {
+  computeEventStatus,
+  getRegistrationWindow,
+} from "../utils/eventTiming.js";
 
 function createMockRes() {
   return {
@@ -238,5 +242,48 @@ describe("CSV escaping, schema integrity & email fallback", () => {
 
     if (prevResend) process.env.RESEND_API_KEY = prevResend;
     if (prevHost) process.env.SMTP_HOST = prevHost;
+  });
+
+  test("computeEventStatus switches upcoming -> live -> past using IST dates & times", () => {
+    const ev = {
+      status: "upcoming",
+      eventDate: "2026-12-24",
+      startTime: "10:00",
+      endTime: "17:00",
+    };
+    // Before 10:00 IST on 24 Dec 2026
+    assert.equal(
+      computeEventStatus(ev, new Date("2026-12-24T09:59:00+05:30")),
+      "upcoming"
+    );
+    // During event (10:30 IST on 24 Dec 2026) -> automatically "live"
+    assert.equal(
+      computeEventStatus(ev, new Date("2026-12-24T10:30:00+05:30")),
+      "live"
+    );
+    // After 17:00 IST on 24 Dec 2026 -> "past"
+    assert.equal(
+      computeEventStatus(ev, new Date("2026-12-24T17:05:00+05:30")),
+      "past"
+    );
+  });
+
+  test("getRegistrationWindow closes automatically after IST registrationDeadline", () => {
+    const ev = {
+      status: "upcoming",
+      eventDate: "2026-12-30",
+      registrationEnabled: true,
+      registrationDeadline: "2026-12-28T18:00",
+    };
+    // Before deadline (28 Dec 17:59 IST)
+    assert.equal(
+      getRegistrationWindow(ev, new Date("2026-12-28T17:59:00+05:30")).closed,
+      false
+    );
+    // After deadline (28 Dec 18:01 IST)
+    assert.equal(
+      getRegistrationWindow(ev, new Date("2026-12-28T18:01:00+05:30")).closed,
+      true
+    );
   });
 });

@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiRequest } from "../../services/api.js";
+import {
+  computeEventStatus,
+  formatIstDateLabel,
+  formatTime12h,
+} from "../../utils/eventTiming.js";
 import ImageField from "../ImageField.jsx";
 import { CreatableMultiSelect, CreatableSelect } from "./CreatableField.jsx";
 import CustomFieldsBuilder from "./CustomFieldsBuilder.jsx";
@@ -136,9 +141,18 @@ const SCHEMAS = {
       { key: "title", label: "Event Title", required: true },
       {
         key: "status",
-        label: "Status",
+        label: "Fallback Status (auto-computed if Event Date is set)",
         type: "select",
         options: ["upcoming", "live", "past"],
+      },
+      { key: "eventDate", label: "Event Start Date (IST)", type: "date" },
+      { key: "eventEndDate", label: "Event End Date (optional, IST)", type: "date" },
+      { key: "startTime", label: "Start Time (IST)", type: "time" },
+      { key: "endTime", label: "End Time (IST)", type: "time" },
+      {
+        key: "registrationDeadline",
+        label: "Registration Closes At (IST)",
+        type: "datetime-local",
       },
       {
         key: "mode",
@@ -218,6 +232,11 @@ const SCHEMAS = {
       slug: "",
       title: "",
       status: "upcoming",
+      eventDate: "",
+      eventEndDate: "",
+      startTime: "",
+      endTime: "",
+      registrationDeadline: "",
       mode: "Offline",
       registrationEnabled: true,
       customFields: [],
@@ -602,6 +621,27 @@ export default function CollectionEditor({ sectionKey }) {
     setFeedback({ type: "", message: "" });
 
     const payload = { ...form };
+    if (sectionKey === "events") {
+      if (payload.eventDate) {
+        payload.status = computeEventStatus(payload);
+        const startLbl = formatIstDateLabel(payload.eventDate);
+        const endLbl = payload.eventEndDate
+          ? formatIstDateLabel(payload.eventEndDate)
+          : "";
+        if (!payload.displayDate) {
+          payload.displayDate = startLbl;
+        }
+        if (!payload.dateRange) {
+          payload.dateRange =
+            endLbl && endLbl !== startLbl ? `${startLbl} — ${endLbl}` : startLbl;
+        }
+      }
+      if (!payload.time && (payload.startTime || payload.endTime)) {
+        const s = formatTime12h(payload.startTime);
+        const eT = formatTime12h(payload.endTime);
+        payload.time = s && eT ? `${s} – ${eT} IST` : `${s || eT} IST`;
+      }
+    }
     schema.fields.forEach((f) => {
       if (f.type === "csv" || f.type === "creatableMulti") {
         payload[f.key] = Array.isArray(payload[f.key])
@@ -836,7 +876,13 @@ export default function CollectionEditor({ sectionKey }) {
                 ) : (
                   <input
                     id={`ed-${sectionKey}-${field.key}`}
-                    type={field.type === "number" ? "number" : "text"}
+                    type={
+                      ["number", "date", "time", "datetime-local"].includes(
+                        field.type
+                      )
+                        ? field.type
+                        : "text"
+                    }
                     required={field.required}
                     value={value}
                     placeholder={field.placeholder || ""}

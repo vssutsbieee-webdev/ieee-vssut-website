@@ -93,17 +93,23 @@ export function createCollectionController(Model, options = {}) {
     sortBy = { order: 1, createdAt: -1 },
     societyField = null,
     mediaFields = [],
+    transformDoc = null,
   } = options;
 
   return {
     list: async (req, res) => {
       try {
         const filter = {};
-        if (req.query.status) filter.status = req.query.status;
         if (req.query.category) filter.category = req.query.category;
         if (req.query.section) filter.section = req.query.section;
         if (req.query.groupKey) filter.groupKey = req.query.groupKey;
-        const items = await Model.find(filter).sort(sortBy).lean();
+        let items = await Model.find(filter).sort(sortBy).lean();
+        if (transformDoc) {
+          items = items.map((doc) => transformDoc(doc));
+        }
+        if (req.query.status) {
+          items = items.filter((doc) => doc.status === req.query.status);
+        }
         return res.json({ items });
       } catch (err) {
         console.error(`${Model.modelName}.list error:`, err);
@@ -123,6 +129,9 @@ export function createCollectionController(Model, options = {}) {
         }
         if (!item) {
           return res.status(404).json({ error: "Record not found" });
+        }
+        if (transformDoc) {
+          item = transformDoc(item);
         }
         return res.json({ item });
       } catch (err) {

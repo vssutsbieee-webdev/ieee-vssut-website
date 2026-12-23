@@ -26,19 +26,17 @@ const QUICK_LINKS = [
 export default function BranchOverview({ content = null }) {
   const [imgFailed, setImgFailed] = useState(false);
 
-  const eyebrow = content?.overviewEyebrow || "ABOUT VSSUT SB";
-  const heading = content?.overviewHeading || "Welcome to IEEE VSSUT";
-  const para1 =
-    content?.overviewPara1 ||
-    "We bring students together to learn by doing, exchange ideas across disciplines, and take their first steps into the global IEEE community.";
-  const para2 =
-    content?.overviewPara2 ||
-    "Based in Burla, Odisha, our branch connects campus learning with hands-on projects, technical talks, and professional development.";
-  const imageUrl = content?.overviewImageUrl || "/images/about-campus.jpg";
-  const caption =
-    content?.overviewCaption ||
-    "Veer Surendra Sai University of Technology, Burla";
-  const universityUrl = content?.universityUrl || "https://www.vssut.ac.in";
+  const eyebrow = content?.overviewEyebrow || "";
+  const heading = content?.overviewHeading || "";
+  const para1 = content?.overviewPara1 || "";
+  const para2 = content?.overviewPara2 || "";
+  const imageUrl = content?.overviewImageUrl || "";
+  const caption = content?.overviewCaption || "";
+  const universityUrl = content?.universityUrl || "";
+
+  if (!heading && !para1 && !para2 && !imageUrl) {
+    return null;
+  }
 
   return (
     <section
@@ -49,47 +47,46 @@ export default function BranchOverview({ content = null }) {
       <div className="container">
         <div className="overview__grid">
           <div className="overview__copy">
-            <span className="eyebrow">{eyebrow}</span>
-            <h2 id="about-heading" className="section-heading overview__heading">
-              {heading}
-            </h2>
-            <p className="overview__para">{para1}</p>
-            <p className="overview__para">{para2}</p>
-            <a
-              href={universityUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="text-link overview__link"
-            >
-              Visit the university
-              <ArrowUpRightIcon size={14} />
-            </a>
+            {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+            {heading && (
+              <h2 id="about-heading" className="section-heading overview__heading">
+                {heading}
+              </h2>
+            )}
+            {para1 && <p className="overview__para">{para1}</p>}
+            {para2 && <p className="overview__para">{para2}</p>}
+            {universityUrl && (
+              <a
+                href={universityUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-link overview__link"
+              >
+                Visit the university
+                <ArrowUpRightIcon size={14} />
+              </a>
+            )}
           </div>
 
-          <figure className="overview__media">
-            <div className="overview__photo-frame">
-              {imageUrl && !imgFailed ? (
+          {imageUrl && !imgFailed && (
+            <figure className="overview__media">
+              <div className="overview__photo-frame">
                 <img
                   src={imageUrl}
-                  alt={caption}
+                  alt={caption || heading || "IEEE VSSUT Student Branch"}
                   className="overview__img"
                   loading="lazy"
                   onError={() => setImgFailed(true)}
                 />
-              ) : (
-                <div className="media-placeholder">
-                  <span className="media-placeholder__tag">CAMPUS</span>
-                  <p className="media-placeholder__text">
-                    VSSUT Campus, Burla
-                  </p>
-                </div>
+              </div>
+              {caption && (
+                <figcaption className="overview__caption">
+                  <PinIcon size={13} />
+                  {caption}
+                </figcaption>
               )}
-            </div>
-            <figcaption className="overview__caption">
-              <PinIcon size={13} />
-              {caption}
-            </figcaption>
-          </figure>
+            </figure>
+          )}
         </div>
 
         <div className="quick-links" role="list">
