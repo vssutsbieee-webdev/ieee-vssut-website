@@ -18,9 +18,34 @@ const heroSlideSchema = new mongoose.Schema(
   { _id: true }
 );
 
+const introHeroSchema = new mongoose.Schema(
+  {
+    enabled: { type: Boolean, default: true },
+    pill: { type: String, default: "IEEE STUDENT BRANCH · VSSUT BURLA" },
+    title: { type: String, default: "Engineering tomorrow," },
+    titleHighlight: { type: String, default: "together" },
+    subtitle: {
+      type: String,
+      default:
+        "A student-led technical community at Veer Surendra Sai University of Technology connecting classroom theory with hands-on research, hackathons, and the global IEEE network.",
+    },
+    primaryCtaLabel: { type: String, default: "Explore Events" },
+    primaryCtaLink: { type: String, default: "/events" },
+    secondaryCtaLabel: { type: String, default: "Join IEEE" },
+    secondaryCtaLink: {
+      type: String,
+      default: "https://www.ieee.org/membership/join/index.html",
+    },
+    badgeCoord: { type: String, default: "21.49°N, 83.90°E" },
+    badgeLabel: { type: String, default: "VSSUT Burla · Region 10" },
+  },
+  { _id: false }
+);
+
 const homeContentSchema = new mongoose.Schema(
   {
     key: { type: String, default: "main", unique: true },
+    introHero: { type: introHeroSchema, default: () => ({}) },
     slides: { type: [heroSlideSchema], default: [] },
     overviewEyebrow: { type: String, default: "ABOUT VSSUT SB" },
     overviewHeading: { type: String, default: "Welcome to IEEE VSSUT" },

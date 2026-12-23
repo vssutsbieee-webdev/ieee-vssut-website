@@ -5491,6 +5491,33 @@
   border-bottom: 1px solid rgba(157, 218, 252, 0.18);
 }
 
+.intro-hero--slide {
+  width: 100%;
+  min-height: inherit;
+  display: flex;
+  align-items: center;
+  border-bottom: 0;
+  padding-top: 54px;
+  padding-bottom: 60px;
+}
+
+.intro-hero__globe-fallback {
+  width: min(320px, 75vw);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 35%, #0ea5e9 0%, #00629b 42%, #051827 88%);
+  border: 1px solid rgba(157, 218, 252, 0.35);
+  box-shadow: 0 0 60px rgba(2, 132, 199, 0.35);
+  color: var(--color-white);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .intro-hero__grid-bg {
   position: absolute;
   inset: 0;
@@ -5888,11 +5915,53 @@
 /* --------------------------------------------------------------------------
    Clean Full-Bleed Hero Banner Slider (Unobstructed Image + Compact Bottom Text)
    -------------------------------------------------------------------------- */
+.hero--unified {
+  min-height: clamp(460px, 46vw, 560px);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero--globe {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background-color: #051827;
+}
+
 .hero--banner {
-  min-height: clamp(320px, 40vw, 520px);
+  min-height: clamp(460px, 46vw, 560px);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+}
+
+.hero__slide-actions {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn--sm {
+  height: 38px;
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 13px;
+  gap: 7px;
+}
+
+.field-hint {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--color-slate-muted);
+}
+
+.field-hint code {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--color-surface-tint);
+  color: var(--color-ieee-blue);
+  font-size: 11.5px;
 }
 
 .hero__bg-img--clean {
@@ -5997,12 +6066,13 @@
 }
 
 @media (max-width: 768px) {
+  .hero--unified,
   .hero--banner {
-    min-height: 260px;
+    min-height: 360px;
   }
 
   .hero__bottom-bar {
-    padding-bottom: 28px;
+    padding-bottom: 34px;
   }
 
   .hero__bottom-inner {

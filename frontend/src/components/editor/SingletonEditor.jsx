@@ -39,6 +39,7 @@ const CTA_LINK_PRESETS = [
   "/gallery",
   "/contact",
   "#membership",
+  "https://www.ieee.org/membership/join/index.html",
 ];
 
 const MESSAGE_ROLE_PRESETS = [
@@ -151,6 +152,20 @@ export default function SingletonEditor({ sectionKey }) {
 function getDefaults(sectionKey) {
   if (sectionKey === "home") {
     return {
+      introHero: {
+        enabled: true,
+        pill: "IEEE STUDENT BRANCH · VSSUT BURLA",
+        title: "Engineering tomorrow,",
+        titleHighlight: "together",
+        subtitle:
+          "A student-led technical community at Veer Surendra Sai University of Technology connecting classroom theory with hands-on research, hackathons, and the global IEEE network.",
+        primaryCtaLabel: "Explore Events",
+        primaryCtaLink: "/events",
+        secondaryCtaLabel: "Join IEEE",
+        secondaryCtaLink: "https://www.ieee.org/membership/join/index.html",
+        badgeCoord: "21.49°N, 83.90°E",
+        badgeLabel: "VSSUT Burla · Region 10",
+      },
       slides: [],
       overviewEyebrow: "ABOUT VSSUT SB",
       overviewHeading: "Welcome to IEEE VSSUT",
@@ -194,6 +209,25 @@ function getDefaults(sectionKey) {
 
 function HomeForm({ data, setData, onSave, saving }) {
   const slides = data.slides || [];
+  const introHero = {
+    enabled: true,
+    pill: "IEEE STUDENT BRANCH · VSSUT BURLA",
+    title: "Engineering tomorrow,",
+    titleHighlight: "together",
+    subtitle:
+      "A student-led technical community at Veer Surendra Sai University of Technology connecting classroom theory with hands-on research, hackathons, and the global IEEE network.",
+    primaryCtaLabel: "Explore Events",
+    primaryCtaLink: "/events",
+    secondaryCtaLabel: "Join IEEE",
+    secondaryCtaLink: "https://www.ieee.org/membership/join/index.html",
+    badgeCoord: "21.49°N, 83.90°E",
+    badgeLabel: "VSSUT Burla · Region 10",
+    ...(data.introHero || {}),
+  };
+
+  const updateIntroHero = (patch) => {
+    setData({ ...data, introHero: { ...introHero, ...patch } });
+  };
 
   const updateSlide = (idx, patch) => {
     const next = slides.map((s, i) => (i === idx ? { ...s, ...patch } : s));
@@ -235,8 +269,131 @@ function HomeForm({ data, setData, onSave, saving }) {
         onSave(data);
       }}
     >
+      <div className="editor-subcard">
+        <div className="editor-section-head">
+          <div>
+            <strong>Primary 3D Globe Slide (Slide 1)</strong>
+            <p className="field-hint">
+              Shown first in the hero slider before sliding to the banner slides below.
+            </p>
+          </div>
+          <label className="admin-perm-check">
+            <input
+              type="checkbox"
+              checked={introHero.enabled !== false}
+              onChange={(e) => updateIntroHero({ enabled: e.target.checked })}
+            />
+            <span>Active</span>
+          </label>
+        </div>
+        <div className="editor-grid-2">
+          <div className="form-field editor-span-2">
+            <label>Top Pill Text</label>
+            <input
+              value={introHero.pill || ""}
+              onChange={(e) => updateIntroHero({ pill: e.target.value })}
+            />
+          </div>
+          <div className="form-field">
+            <label>Headline</label>
+            <input
+              value={introHero.title || ""}
+              onChange={(e) => updateIntroHero({ title: e.target.value })}
+            />
+          </div>
+          <div className="form-field">
+            <label>Highlighted Word (blue)</label>
+            <input
+              value={introHero.titleHighlight || ""}
+              onChange={(e) =>
+                updateIntroHero({ titleHighlight: e.target.value })
+              }
+            />
+          </div>
+          <div className="form-field editor-span-2">
+            <label>Subtitle</label>
+            <textarea
+              rows={2}
+              value={introHero.subtitle || ""}
+              onChange={(e) => updateIntroHero({ subtitle: e.target.value })}
+            />
+          </div>
+          <div className="form-field">
+            <label>Primary Button Label</label>
+            <CreatableSelect
+              id="intro-primary-label"
+              value={introHero.primaryCtaLabel || ""}
+              options={CTA_LABEL_PRESETS}
+              allowEmpty
+              emptyLabel="— None —"
+              placeholder="e.g. Explore Events"
+              addLabel="+ Add new label…"
+              onChange={(val) => updateIntroHero({ primaryCtaLabel: val })}
+            />
+          </div>
+          <div className="form-field">
+            <label>Primary Button Link</label>
+            <CreatableSelect
+              id="intro-primary-link"
+              value={introHero.primaryCtaLink || ""}
+              options={CTA_LINK_PRESETS}
+              allowEmpty
+              emptyLabel="— None —"
+              placeholder="/events, #membership, or https://…"
+              addLabel="+ Add new link…"
+              onChange={(val) => updateIntroHero({ primaryCtaLink: val })}
+            />
+          </div>
+          <div className="form-field">
+            <label>Secondary Button Label</label>
+            <CreatableSelect
+              id="intro-secondary-label"
+              value={introHero.secondaryCtaLabel || ""}
+              options={CTA_LABEL_PRESETS}
+              allowEmpty
+              emptyLabel="— None —"
+              placeholder="e.g. Join IEEE"
+              addLabel="+ Add new label…"
+              onChange={(val) => updateIntroHero({ secondaryCtaLabel: val })}
+            />
+          </div>
+          <div className="form-field">
+            <label>Secondary Button Link</label>
+            <CreatableSelect
+              id="intro-secondary-link"
+              value={introHero.secondaryCtaLink || ""}
+              options={CTA_LINK_PRESETS}
+              allowEmpty
+              emptyLabel="— None —"
+              placeholder="/events, #membership, or https://…"
+              addLabel="+ Add new link…"
+              onChange={(val) => updateIntroHero({ secondaryCtaLink: val })}
+            />
+          </div>
+          <div className="form-field">
+            <label>Globe Badge Coordinates</label>
+            <input
+              value={introHero.badgeCoord || ""}
+              onChange={(e) => updateIntroHero({ badgeCoord: e.target.value })}
+            />
+          </div>
+          <div className="form-field">
+            <label>Globe Badge Label</label>
+            <input
+              value={introHero.badgeLabel || ""}
+              onChange={(e) => updateIntroHero({ badgeLabel: e.target.value })}
+            />
+          </div>
+        </div>
+        <p className="field-hint">
+          Link formats supported: internal routes (<code>/events</code>), page
+          sections (<code>#membership</code>), or external URLs (
+          <code>https://...</code>).
+        </p>
+      </div>
+
       <div className="editor-section-head">
-        <h3>Hero Slider Slides ({slides.length})</h3>
+        <h3>Additional Hero Banner Slides ({slides.length})</h3>
         <button type="button" className="btn btn--secondary" onClick={addSlide}>
           + Add Slide
         </button>

@@ -1,228 +1,245 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import createGlobe from "cobe";
 import { Link } from "react-router-dom";
 import { ArrowRightIcon, ArrowUpRightIcon } from "./Icons.jsx";
 
-// Coordinates in radians for Burla, Odisha (21.49°N, 83.90°E) and global IEEE hubs
-const BURLA_LAT = (21.49 * Math.PI) / 180;
-const BURLA_LON = (83.9 * Math.PI) / 180;
-
+// Burla, Odisha (VSSUT) and global IEEE hub coordinates [lat, lon] in degrees
+const BURLA = [21.49, 83.9];
 const GLOBAL_HUBS = [
   [40.71, -74.0], // Piscataway / NY (IEEE HQ)
   [51.5, -0.12], // London
   [35.67, 139.65], // Tokyo
-  [-6.2, 106.84], // Jakarta (YESIST12)
+  [-6.2, 106.84], // Jakarta
   [1.35, 103.82], // Singapore
   [12.97, 77.59], // Bengaluru
-].map(([lat, lon]) => [(lat * Math.PI) / 180, (lon * Math.PI) / 180]);
+];
 
-function latLonToVec(lat, lon) {
-  const cosLat = Math.cos(lat);
-  return [
-    cosLat * Math.sin(lon),
-    Math.sin(lat),
-    cosLat * Math.cos(lon),
-  ];
-}
+// Align initial longitude so India / Burla faces the viewer
+const BURLA_PHI = -((BURLA[1] * Math.PI) / 180) + Math.PI * 0.52;
+const INITIAL_THETA = 0.28;
 
-function buildFibonacciSphere(count = 300) {
-  const pts = [];
-  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < count; i += 1) {
-    const y = 1 - (i / (count - 1)) * 2;
-    const radius = Math.sqrt(1 - y * y);
-    const theta = goldenAngle * i;
-    pts.push([Math.cos(theta) * radius, y, Math.sin(theta) * radius]);
+export const DEFAULT_INTRO_HERO = {
+  enabled: true,
+  pill: "IEEE STUDENT BRANCH · VSSUT BURLA",
+  title: "Engineering tomorrow,",
+  titleHighlight: "together",
+  subtitle:
+    "A student-led technical community at Veer Surendra Sai University of Technology connecting classroom theory with hands-on research, hackathons, and the global IEEE network.",
+  primaryCtaLabel: "Explore Events",
+  primaryCtaLink: "/events",
+  secondaryCtaLabel: "Join IEEE",
+  secondaryCtaLink: "https://www.ieee.org/membership/join/index.html",
+  badgeCoord: "21.49°N, 83.90°E",
+  badgeLabel: "VSSUT Burla · Region 10",
+};
+
+export function normalizeHeroHref(rawLink) {
+  const link = String(rawLink || "").trim();
+  if (!link) return { kind: "none", href: "" };
+  if (link.startsWith("#")) return { kind: "hash", href: link };
+  if (link.startsWith("/")) return { kind: "internal", href: link };
+  if (/^(https?:|mailto:|tel:)/i.test(link)) {
+    return {
+      kind: /^https?:/i.test(link) ? "external" : "protocol",
+      href: link,
+    };
   }
-  return pts;
+  if (/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(link)) {
+    return { kind: "external", href: `https://${link}` };
+  }
+  return { kind: "internal", href: `/${link.replace(/^\/+/, "")}` };
 }
 
-function rotatePoint([x, y, z], rotY, rotX) {
-  // Rotate around Y
-  const cy = Math.cos(rotY);
-  const sy = Math.sin(rotY);
-  const x1 = x * cy + z * sy;
-  const z1 = -x * sy + z * cy;
-  // Rotate around X
-  const cx = Math.cos(rotX);
-  const sx = Math.sin(rotX);
-  const y2 = y * cx - z1 * sx;
-  const z2 = y * sx + z1 * cx;
-  return [x1, y2, z2];
+export function HeroCtaButton({ label, link, className, children }) {
+  const text = String(label || "").trim();
+  const parsed = normalizeHeroHref(link);
+  if (!text || parsed.kind === "none") return null;
+
+  if (parsed.kind === "hash") {
+    const id = parsed.href.slice(1);
+    return (
+      <a
+        href={parsed.href}
+        className={className}
+        onClick={(e) => {
+          const target = id ? document.getElementById(id) : null;
+          if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: "smooth" });
+          }
+        }}
+      >
+        {text}
+        {children}
+      </a>
+    );
+  }
+
+  if (parsed.kind === "internal") {
+    return (
+      <Link to={parsed.href} className={className}>
+        {text}
+        {children}
+      </Link>
+    );
+  }
+
+  if (parsed.kind === "protocol") {
+    return (
+      <a href={parsed.href} className={className}>
+        {text}
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <a
+      href={parsed.href}
+      target="_blank"
+      rel="noreferrer"
+      className={className}
+    >
+      {text}
+      {children}
+    </a>
+  );
 }
 
-function IeeeGlobeCanvas() {
+function RealEarthGlobe({ onDragChange }) {
   const canvasRef = useRef(null);
+  const [fallback, setFallback] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return undefined;
 
     const prefersReduced =
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || false;
 
-    const spherePoints = buildFibonacciSphere(310);
-    const burlaVec = latLonToVec(BURLA_LAT, BURLA_LON);
-    const hubVecs = GLOBAL_HUBS.map(([la, lo]) => latLonToVec(la, lo));
-
-    let rotY = -BURLA_LON + 0.35;
-    let rotX = 0.28;
-    let targetTiltX = 0.28;
-    let dragVelocity = 0;
+    let phi = BURLA_PHI;
+    let theta = INITIAL_THETA;
+    let targetTheta = INITIAL_THETA;
+    let velocity = 0;
     let isDragging = false;
-    let lastX = 0;
+    let pointerX = 0;
     let rafId = 0;
-    let width = 0;
-    let height = 0;
+    let globe = null;
 
-    const resize = () => {
+    const getSize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = rect.width || 420;
-      height = rect.height || 420;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return Math.max(220, Math.round(Math.min(rect.width || 420, 520)));
     };
 
-    resize();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let currentSize = getSize();
+
+    try {
+      globe = createGlobe(canvas, {
+        devicePixelRatio: dpr,
+        width: currentSize * dpr,
+        height: currentSize * dpr,
+        phi,
+        theta,
+        dark: 1,
+        diffuse: 1.45,
+        scale: 1.04,
+        mapSamples: 18000,
+        mapBrightness: 7.5,
+        mapBaseBrightness: 0.08,
+        baseColor: [0.05, 0.22, 0.38],
+        markerColor: [0.42, 0.85, 1.0],
+        glowColor: [0.16, 0.56, 0.86],
+        arcColor: [0.38, 0.82, 1.0],
+        arcWidth: 0.55,
+        arcHeight: 0.32,
+        markerElevation: 0.02,
+        markers: [
+          { location: BURLA, size: 0.095, color: [1, 1, 1], id: "burla" },
+          ...GLOBAL_HUBS.map((location, i) => ({
+            location,
+            size: 0.042,
+            color: [0.4, 0.82, 1],
+            id: `hub-${i}`,
+          })),
+        ],
+        arcs: GLOBAL_HUBS.map((to, i) => ({
+          from: BURLA,
+          to,
+          id: `arc-${i}`,
+        })),
+      });
+    } catch {
+      setFallback(true);
+      return undefined;
+    }
+
+    const resize = () => {
+      if (!globe) return;
+      const next = getSize();
+      if (Math.abs(next - currentSize) < 4) return;
+      currentSize = next;
+      globe.update({
+        width: currentSize * dpr,
+        height: currentSize * dpr,
+      });
+    };
+
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
     const onPointerDown = (e) => {
       isDragging = true;
-      lastX = e.clientX;
+      pointerX = e.clientX;
       canvas.style.cursor = "grabbing";
+      onDragChange?.(true);
     };
+
     const onPointerMove = (e) => {
+      if (isDragging) {
+        const dx = e.clientX - pointerX;
+        pointerX = e.clientX;
+        phi += dx * 0.0085;
+        velocity = dx * 0.0028;
+      }
       const rect = canvas.getBoundingClientRect();
-      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.45;
-      targetTiltX = 0.28 + ny;
-      if (!isDragging) return;
-      const dx = e.clientX - lastX;
-      lastX = e.clientX;
-      rotY += dx * 0.008;
-      dragVelocity = dx * 0.003;
+      if (rect.height > 0 && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 0.35;
+        targetTheta = INITIAL_THETA + ny;
+      }
     };
+
     const onPointerUp = () => {
+      if (!isDragging) return;
       isDragging = false;
       canvas.style.cursor = "grab";
+      onDragChange?.(false);
     };
 
     canvas.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
 
-    const draw = (time) => {
+    const renderFrame = () => {
       if (!prefersReduced) {
         if (!isDragging) {
-          rotY += 0.0032 + dragVelocity;
-          dragVelocity *= 0.94;
+          phi += 0.0038 + velocity;
+          velocity *= 0.94;
         }
-        rotX += (targetTiltX - rotX) * 0.06;
+        theta += (targetTheta - theta) * 0.06;
       }
-
-      ctx.clearRect(0, 0, width, height);
-      const cx = width / 2;
-      const cy = height / 2;
-      const R = Math.min(width, height) * 0.39;
-
-      // Ambient outer glow
-      const glow = ctx.createRadialGradient(cx, cy, R * 0.25, cx, cy, R * 1.32);
-      glow.addColorStop(0, "rgba(0, 98, 155, 0.32)");
-      glow.addColorStop(0.65, "rgba(101, 193, 250, 0.12)");
-      glow.addColorStop(1, "rgba(8, 40, 64, 0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R * 1.32, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Subtle globe rim
-      ctx.strokeStyle = "rgba(157, 218, 252, 0.22)";
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Rotating Fibonacci lattice points
-      for (let i = 0; i < spherePoints.length; i += 1) {
-        const [rx, ry, rz] = rotatePoint(spherePoints[i], rotY, rotX);
-        const depth = (rz + 1) / 2; // 0 (back) -> 1 (front)
-        const px = cx + rx * R;
-        const py = cy - ry * R;
-        const alpha = 0.1 + depth * 0.72;
-        const dotR = 1 + depth * 1.55;
-        ctx.fillStyle =
-          depth > 0.65
-            ? `rgba(157, 218, 252, ${alpha.toFixed(3)})`
-            : `rgba(101, 193, 250, ${(alpha * 0.75).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(px, py, dotR, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Network arcs from Burla to global hubs
-      const bRot = rotatePoint(burlaVec, rotY, rotX);
-      const bx = cx + bRot[0] * R;
-      const by = cy - bRot[1] * R;
-
-      hubVecs.forEach((hub) => {
-        const hRot = rotatePoint(hub, rotY, rotX);
-        if (bRot[2] < -0.15 && hRot[2] < -0.15) return;
-        const hx = cx + hRot[0] * R;
-        const hy = cy - hRot[1] * R;
-        const mx = (bx + hx) / 2;
-        const my = (by + hy) / 2;
-        // Pull midpoint outward for arched connection
-        const dx = mx - cx;
-        const dy = my - cy;
-        const dist = Math.hypot(dx, dy) || 1;
-        const lift = R * 0.28;
-        const cpx = mx + (dx / dist) * lift;
-        const cpy = my + (dy / dist) * lift;
-
-        const avgDepth = Math.max(0.12, ((bRot[2] + hRot[2]) / 2 + 1) / 2);
-        ctx.strokeStyle = `rgba(101, 193, 250, ${(avgDepth * 0.42).toFixed(3)})`;
-        ctx.lineWidth = 1.15;
-        ctx.beginPath();
-        ctx.moveTo(bx, by);
-        ctx.quadraticCurveTo(cpx, cpy, hx, hy);
-        ctx.stroke();
-
-        if (hRot[2] > 0) {
-          ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
-          ctx.beginPath();
-          ctx.arc(hx, hy, 2.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      });
-
-      // Pulsing Burla beacon when facing front
-      if (bRot[2] > -0.1) {
-        const pulse = prefersReduced ? 0.5 : (Math.sin(time * 0.004) + 1) / 2;
-        ctx.strokeStyle = `rgba(101, 193, 250, ${(0.85 - pulse * 0.6).toFixed(3)})`;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(bx, by, 6 + pulse * 10, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(bx, by, 4, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.font = "700 10.5px Inter, system-ui, sans-serif";
-        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-        ctx.fillText("BURLA · VSSUT", bx + 10, by + 3);
-      }
-
+      globe?.update({ phi, theta });
       if (!prefersReduced) {
-        rafId = requestAnimationFrame(draw);
+        rafId = requestAnimationFrame(renderFrame);
       }
     };
 
-    rafId = requestAnimationFrame(draw);
+    if (prefersReduced) {
+      globe.update({ phi, theta });
+    } else {
+      rafId = requestAnimationFrame(renderFrame);
+    }
 
     return () => {
       cancelAnimationFrame(rafId);
@@ -230,54 +247,81 @@ function IeeeGlobeCanvas() {
       canvas.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      globe?.destroy();
     };
-  }, []);
+  }, [onDragChange]);
+
+  if (fallback) {
+    return (
+      <div
+        className="intro-hero__globe-fallback"
+        role="img"
+        aria-label="Global IEEE network centered on VSSUT Burla"
+      >
+        <span>VSSUT · Region 10</span>
+      </div>
+    );
+  }
 
   return (
     <canvas
       ref={canvasRef}
       className="intro-hero__canvas"
-      aria-label="Interactive 3D IEEE global network globe centered on Burla, Odisha"
+      aria-label="Interactive real 3D Earth globe showing IEEE VSSUT Burla and global IEEE hubs"
     />
   );
 }
 
 export default function IntroHero3D({
+  config,
   eventsCount = 0,
   societiesCount = 6,
   membersCount = 0,
+  onInteractChange,
+  embedded = false,
 }) {
-  return (
-    <section className="intro-hero" aria-labelledby="intro-hero-heading">
+  const hero = { ...DEFAULT_INTRO_HERO, ...(config || {}) };
+  const primaryParsed = normalizeHeroHref(hero.primaryCtaLink);
+  const secondaryParsed = normalizeHeroHref(hero.secondaryCtaLink);
+
+  const content = (
+    <>
       <div className="intro-hero__grid-bg" aria-hidden="true" />
       <div className="container intro-hero__inner">
         <div className="intro-hero__copy">
-          <span className="intro-hero__pill">
-            IEEE STUDENT BRANCH · VSSUT BURLA
-          </span>
-          <h1 id="intro-hero-heading" className="intro-hero__title">
-            Engineering tomorrow, <span>together</span>
+          {hero.pill && <span className="intro-hero__pill">{hero.pill}</span>}
+          <h1 id="hero-heading" className="intro-hero__title">
+            {hero.title}{" "}
+            {hero.titleHighlight && <span>{hero.titleHighlight}</span>}
           </h1>
-          <p className="intro-hero__subtitle">
-            A student-led technical community at Veer Surendra Sai University of
-            Technology connecting classroom theory with hands-on research,
-            hackathons, and the global IEEE network.
-          </p>
+          {hero.subtitle && (
+            <p className="intro-hero__subtitle">{hero.subtitle}</p>
+          )}
 
           <div className="intro-hero__actions">
-            <Link to="/events" className="btn btn--white">
-              Explore Events
-              <ArrowRightIcon size={15} />
-            </Link>
-            <a
-              href="https://www.ieee.org/membership/join/index.html"
-              target="_blank"
-              rel="noreferrer"
+            <HeroCtaButton
+              label={hero.primaryCtaLabel}
+              link={hero.primaryCtaLink}
+              className="btn btn--white"
+            >
+              {primaryParsed.kind === "external" ? (
+                <ArrowUpRightIcon size={15} />
+              ) : (
+                <ArrowRightIcon size={15} />
+              )}
+            </HeroCtaButton>
+            <HeroCtaButton
+              label={hero.secondaryCtaLabel}
+              link={hero.secondaryCtaLink}
               className="btn btn--outline-light"
             >
-              Join IEEE
-              <ArrowUpRightIcon size={15} />
-            </a>
+              {secondaryParsed.kind === "external" ? (
+                <ArrowUpRightIcon size={15} />
+              ) : (
+                <ArrowRightIcon size={15} />
+              )}
+            </HeroCtaButton>
           </div>
 
           <div className="intro-hero__stats" aria-label="Branch highlights">
@@ -290,20 +334,34 @@ export default function IntroHero3D({
               <span>Branch Events</span>
             </div>
             <div className="intro-hero__stat">
-              <strong>{membersCount > 0 ? `${membersCount}+` : "2026–27"}</strong>
+              <strong>
+                {membersCount > 0 ? `${membersCount}+` : "2026–27"}
+              </strong>
               <span>{membersCount > 0 ? "EC & Leads" : "Active Session"}</span>
             </div>
           </div>
         </div>
 
         <div className="intro-hero__visual">
-          <IeeeGlobeCanvas />
-          <div className="intro-hero__badge">
-            <span>21.49°N, 83.90°E</span>
-            <strong>VSSUT Burla · Region 10</strong>
-          </div>
+          <RealEarthGlobe onDragChange={onInteractChange} />
+          {(hero.badgeCoord || hero.badgeLabel) && (
+            <div className="intro-hero__badge">
+              {hero.badgeCoord && <span>{hero.badgeCoord}</span>}
+              {hero.badgeLabel && <strong>{hero.badgeLabel}</strong>}
+            </div>
+          )}
         </div>
       </div>
+    </>
+  );
+
+  if (embedded) {
+    return <div className="intro-hero intro-hero--slide">{content}</div>;
+  }
+
+  return (
+    <section className="intro-hero" aria-labelledby="hero-heading">
+      {content}
     </section>
   );
 }
