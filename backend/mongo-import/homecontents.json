@@ -1,0 +1,29 @@
+[
+  {
+    "key": "main",
+    "slides": [
+      {
+        "eyebrow": "IEEE STUDENT BRANCH / VSSUT BURLA",
+        "title": "Advancing Technology for Humanity",
+        "subtitle": "A student-led community at Veer Surendra Sai University of Technology, where curiosity becomes practical engineering and lasting connections.",
+        "imageUrl": "/images/about-campus.jpg",
+        "imagePublicId": "",
+        "caption": "VSSUT CAMPUS, BURLA",
+        "ctaLabel": "Explore the branch",
+        "ctaLink": "/about",
+        "secondaryCtaLabel": "Join IEEE",
+        "secondaryCtaLink": "#membership",
+        "order": 1,
+        "active": true
+      }
+    ],
+    "overviewEyebrow": "ABOUT VSSUT SB",
+    "overviewHeading": "Welcome to IEEE VSSUT",
+    "overviewPara1": "We bring students together to learn by doing, exchange ideas across disciplines, and take their first steps into the global IEEE community.",
+    "overviewPara2": "Based in Burla, Odisha, our branch connects campus learning with hands-on projects, technical talks, and professional development.",
+    "overviewImageUrl": "/images/about-campus.jpg",
+    "overviewImagePublicId": "",
+    "overviewCaption": "Veer Surendra Sai University of Technology, Burla",
+    "universityUrl": "https://www.vssut.ac.in"
+  }
+]

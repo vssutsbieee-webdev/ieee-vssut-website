@@ -1,0 +1,52 @@
+[
+  {
+    "key": "main",
+    "bannerEyebrow": "ABOUT VSSUT SB",
+    "bannerTitle": "Welcome to IEEE VSSUT",
+    "bannerDescription": "A student-led technical community at Veer Surendra Sai University of Technology, Burla, connecting classroom fundamentals with practical engineering.",
+    "cardLabel": "AT A GLANCE",
+    "cardTitle": "VSSUT, Burla · Odisha",
+    "cardText": "Student-run IEEE Student Branch promoting hands-on learning, technical chapters, and professional development.",
+    "sectionEyebrow": "WHO WE ARE",
+    "sectionHeading": "Engineering beyond the classroom",
+    "paragraphs": [
+      "IEEE VSSUT Student Branch brings together students across disciplines to learn by building, exchange technical ideas, and take their first steps into the global IEEE professional community.",
+      "Through workshops, guest lectures, student-led projects, and chapter activities, members gain practical experience while contributing to an active campus culture of innovation."
+    ],
+    "imageUrl": "/images/about-campus.jpg",
+    "imagePublicId": "",
+    "imageCaption": "Veer Surendra Sai University of Technology, Burla",
+    "universityUrl": "https://www.vssut.ac.in",
+    "pillars": [
+      {
+        "number": "01",
+        "title": "Vision",
+        "description": "Foster a collaborative student engineering community rooted in curiosity, ethics, and real-world problem solving."
+      },
+      {
+        "number": "02",
+        "title": "Mission",
+        "description": "Connect VSSUT students with practical workshops, research exposure, mentorship, and the global IEEE network."
+      },
+      {
+        "number": "03",
+        "title": "Affiliation",
+        "description": "Student Branch at Veer Surendra Sai University of Technology (VSSUT), Burla, Sambalpur, Odisha."
+      }
+    ],
+    "stats": [
+      {
+        "label": "Societies & Councils",
+        "value": "5"
+      },
+      {
+        "label": "Affinity Groups",
+        "value": "1 (WIE)"
+      },
+      {
+        "label": "Active Session",
+        "value": "2026-27"
+      }
+    ]
+  }
+]

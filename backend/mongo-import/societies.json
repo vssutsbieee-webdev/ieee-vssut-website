@@ -1,0 +1,92 @@
+[
+  {
+    "slug": "cass",
+    "code": "CASS",
+    "name": "Circuits and Systems Society",
+    "type": "Society",
+    "logo": "",
+    "logoPublicId": "",
+    "description": "Focusing on theory, analysis, design, and implementation of circuits and complex systems.",
+    "facultyAdvisor": "Prof. Harish Kumar Sahoo",
+    "leads": [
+      "Aditya Sudhanshu Sahu"
+    ],
+    "link": "",
+    "order": 1
+  },
+  {
+    "slug": "cs",
+    "code": "CS",
+    "name": "Computer Society",
+    "type": "Society",
+    "logo": "",
+    "logoPublicId": "",
+    "description": "Advancing software engineering, computing, AI, algorithms, and developer communities on campus.",
+    "facultyAdvisor": "Prof. Harish Kumar Sahoo",
+    "leads": [
+      "Sabyasachee Sahoo"
+    ],
+    "link": "",
+    "order": 2
+  },
+  {
+    "slug": "sensors-council",
+    "code": "Sensors Council",
+    "name": "IEEE Sensors Council",
+    "type": "Council",
+    "logo": "",
+    "logoPublicId": "",
+    "description": "Exploring sensing technologies, instrumentation, IoT hardware, and embedded systems.",
+    "facultyAdvisor": "Prof. Harish Kumar Sahoo",
+    "leads": [
+      "Abhijeet Barua"
+    ],
+    "link": "",
+    "order": 3
+  },
+  {
+    "slug": "comsoc",
+    "code": "ComSoc",
+    "name": "Communications Society",
+    "type": "Society",
+    "logo": "",
+    "logoPublicId": "",
+    "description": "Dedicated to telecommunications, networking, wireless systems, and signal transmission.",
+    "facultyAdvisor": "Prof. Harish Kumar Sahoo",
+    "leads": [
+      "B Kishan Dora"
+    ],
+    "link": "",
+    "order": 4
+  },
+  {
+    "slug": "ies",
+    "code": "IES",
+    "name": "Industrial Electronics Society",
+    "type": "Society",
+    "logo": "",
+    "logoPublicId": "",
+    "description": "Bridging power electronics, industrial automation, robotics, and control systems.",
+    "facultyAdvisor": "Dr. Raseswari Pradhan",
+    "leads": [
+      "Kanheiya Kumar Dakua"
+    ],
+    "link": "",
+    "order": 5
+  },
+  {
+    "slug": "wie",
+    "code": "WIE AG",
+    "name": "Women in Engineering Affinity Group",
+    "type": "Affinity Group",
+    "logo": "",
+    "logoPublicId": "",
+    "description": "Supporting, mentoring, and inspiring women in engineering and technology at VSSUT.",
+    "facultyAdvisor": "Dr. Sarmila Garnaik",
+    "leads": [
+      "Aditi Saraph"
+    ],
+    "link": "",
+    "order": 6
+  }
+]

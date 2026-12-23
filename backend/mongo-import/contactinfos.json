@@ -1,0 +1,30 @@
+[
+  {
+    "key": "main",
+    "organizationName": "IEEE VSSUT Student Branch",
+    "addressLines": [
+      "Veer Surendra Sai University of Technology",
+      "Siddhi Vihar, Burla",
+      "Sambalpur, Odisha 768018, India"
+    ],
+    "emails": [
+      "vssutsbieee@gmail.com"
+    ],
+    "phones": [],
+    "universityContactUrl": "https://www.vssut.ac.in/contact-us.php",
+    "mapEmbedUrl": "",
+    "campusImageUrl": "/images/about-campus.jpg",
+    "campusImagePublicId": "",
+    "campusCaption": "Veer Surendra Sai University of Technology, Burla, Odisha 768018",
+    "socialLinks": [
+      {
+        "label": "IEEE.org",
+        "url": "https://www.ieee.org"
+      },
+      {
+        "label": "VSSUT",
+        "url": "https://www.vssut.ac.in"
+      }
+    ]
+  }
+]
