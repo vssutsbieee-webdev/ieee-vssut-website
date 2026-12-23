@@ -14,9 +14,11 @@ import EventsPage from "./pages/EventsPage.jsx";
 import GalleryPage from "./pages/GalleryPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import PrivacyPolicyPage from "./pages/PrivacyPolicyPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import SocietiesPage from "./pages/SocietiesPage.jsx";
+import TermsOfServicePage from "./pages/TermsOfServicePage.jsx";
 import "./App.css";
 
 function ScrollToTop() {
@@ -42,6 +44,8 @@ function App() {
           <Route path="/societies" element={<SocietiesPage />} />
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms-of-service" element={<TermsOfServicePage />} />
 
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />

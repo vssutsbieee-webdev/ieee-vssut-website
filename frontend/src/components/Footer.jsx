@@ -80,9 +80,22 @@ export default function Footer() {
         </div>
 
         <div className="site-footer__bottom">
-          <p className="site-footer__copy">
-            IEEE VSSUT Student Branch · Burla, Odisha
-          </p>
+          <div className="site-footer__bottom-left">
+            <p className="site-footer__copy">
+              IEEE VSSUT Student Branch · Burla, Odisha
+            </p>
+            <nav aria-label="Legal links" className="site-footer__legal">
+              <Link to="/privacy-policy" className="site-footer__legal-link">
+                Privacy Policy
+              </Link>
+              <span className="site-footer__legal-sep" aria-hidden="true">
+                ·
+              </span>
+              <Link to="/terms-of-service" className="site-footer__legal-link">
+                Terms of Service
+              </Link>
+            </nav>
+          </div>
           <button
             type="button"
             onClick={scrollToTop}
