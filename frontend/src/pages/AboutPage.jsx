@@ -1,64 +1,96 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ActionStrip from "../components/ActionStrip.jsx";
 import { ArrowUpRightIcon, PinIcon } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
+import { apiRequest } from "../services/api.js";
 
-const PILLARS = [
-  {
-    number: "01",
-    title: "Vision",
-    description:
-      "Foster a collaborative student engineering community rooted in curiosity, ethics, and real-world problem solving.",
-  },
-  {
-    number: "02",
-    title: "Mission",
-    description:
-      "Connect VSSUT students with practical workshops, research exposure, mentorship, and the global IEEE network.",
-  },
-  {
-    number: "03",
-    title: "Affiliation",
-    description:
-      "Student Branch at Veer Surendra Sai University of Technology (VSSUT), Burla, Sambalpur, Odisha.",
-  },
-];
+const DEFAULT_ABOUT = {
+  bannerEyebrow: "ABOUT VSSUT SB",
+  bannerTitle: "Welcome to IEEE VSSUT",
+  bannerDescription:
+    "A student-led technical community at Veer Surendra Sai University of Technology, Burla, connecting classroom fundamentals with practical engineering.",
+  cardLabel: "AT A GLANCE",
+  cardTitle: "VSSUT, Burla · Odisha",
+  cardText:
+    "Student-run IEEE Student Branch promoting hands-on learning, technical chapters, and professional development.",
+  sectionEyebrow: "WHO WE ARE",
+  sectionHeading: "Engineering beyond the classroom",
+  paragraphs: [
+    "IEEE VSSUT Student Branch brings together students across disciplines to learn by building, exchange technical ideas, and take their first steps into the global IEEE professional community.",
+    "Through workshops, guest lectures, student-led projects, and chapter activities, members gain practical experience while contributing to an active campus culture of innovation.",
+  ],
+  imageUrl: "/images/about-campus.jpg",
+  imageCaption: "Veer Surendra Sai University of Technology, Burla",
+  universityUrl: "https://www.vssut.ac.in",
+  pillars: [
+    {
+      number: "01",
+      title: "Vision",
+      description:
+        "Foster a collaborative student engineering community rooted in curiosity, ethics, and real-world problem solving.",
+    },
+    {
+      number: "02",
+      title: "Mission",
+      description:
+        "Connect VSSUT students with practical workshops, research exposure, mentorship, and the global IEEE network.",
+    },
+    {
+      number: "03",
+      title: "Affiliation",
+      description:
+        "Student Branch at Veer Surendra Sai University of Technology (VSSUT), Burla, Sambalpur, Odisha.",
+    },
+  ],
+  stats: [],
+};
 
 export default function AboutPage() {
+  const [about, setAbout] = useState(DEFAULT_ABOUT);
   const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest("/api/about")
+      .then((res) => {
+        if (active && res?.data) {
+          setAbout({ ...DEFAULT_ABOUT, ...res.data });
+        }
+      })
+      .catch(() => {
+        // Keep defaults when API is unavailable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <>
       <PageBanner
-        eyebrow="ABOUT VSSUT SB"
-        title="Welcome to IEEE VSSUT"
-        description="A student-led technical community at Veer Surendra Sai University of Technology, Burla, connecting classroom fundamentals with practical engineering."
-        cardLabel="AT A GLANCE"
-        cardTitle="VSSUT, Burla · Odisha"
-        cardText="Student-run IEEE Student Branch promoting hands-on learning, technical chapters, and professional development."
+        eyebrow={about.bannerEyebrow}
+        title={about.bannerTitle}
+        description={about.bannerDescription}
+        cardLabel={about.cardLabel}
+        cardTitle={about.cardTitle}
+        cardText={about.cardText}
       />
 
       <section className="section section--white">
         <div className="container">
           <div className="overview__grid">
             <div className="overview__copy">
-              <span className="eyebrow">WHO WE ARE</span>
+              <span className="eyebrow">{about.sectionEyebrow}</span>
               <h2 className="section-heading overview__heading">
-                Engineering beyond the classroom
+                {about.sectionHeading}
               </h2>
-              <p className="overview__para">
-                IEEE VSSUT Student Branch brings together students across
-                disciplines to learn by building, exchange technical ideas, and
-                take their first steps into the global IEEE professional
-                community.
-              </p>
-              <p className="overview__para">
-                Through workshops, guest lectures, student-led projects, and
-                chapter activities, members gain practical experience while
-                contributing to an active campus culture of innovation.
-              </p>
+              {(about.paragraphs || []).map((p, i) => (
+                <p key={i} className="overview__para">
+                  {p}
+                </p>
+              ))}
               <a
-                href="https://www.vssut.ac.in"
+                href={about.universityUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="text-link overview__link"
@@ -70,10 +102,10 @@ export default function AboutPage() {
 
             <figure className="overview__media">
               <div className="overview__photo-frame">
-                {!imgFailed ? (
+                {about.imageUrl && !imgFailed ? (
                   <img
-                    src="/images/about-campus.jpg"
-                    alt="Biju Patnaik E-Learning Center at VSSUT Burla"
+                    src={about.imageUrl}
+                    alt={about.imageCaption}
                     className="overview__img"
                     onError={() => setImgFailed(true)}
                   />
@@ -91,15 +123,32 @@ export default function AboutPage() {
               </div>
               <figcaption className="overview__caption">
                 <PinIcon size={13} />
-                Veer Surendra Sai University of Technology, Burla
+                {about.imageCaption}
               </figcaption>
             </figure>
           </div>
 
+          {Array.isArray(about.stats) && about.stats.length > 0 && (
+            <div className="stats-strip">
+              {about.stats.map((st, idx) => (
+                <div key={st._id || idx} className="stat-box">
+                  <strong>{st.value}</strong>
+                  <span>{st.label}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="quick-links" role="list">
-            {PILLARS.map((item) => (
-              <article key={item.number} className="pillar-card" role="listitem">
-                <span className="quick-links__num">{item.number}</span>
+            {(about.pillars || []).map((item, idx) => (
+              <article
+                key={item._id || item.title || idx}
+                className="pillar-card"
+                role="listitem"
+              >
+                <span className="quick-links__num">
+                  {item.number || String(idx + 1).padStart(2, "0")}
+                </span>
                 <h3 className="pillar-card__title">{item.title}</h3>
                 <p className="pillar-card__desc">{item.description}</p>
               </article>

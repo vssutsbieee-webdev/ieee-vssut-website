@@ -6,6 +6,7 @@ const SITE_LINKS = [
   { label: "Executive committee", to: "/ec-members" },
   { label: "Events & activities", to: "/events" },
   { label: "Societies & affinity groups", to: "/societies" },
+  { label: "Gallery", to: "/gallery" },
   { label: "Contact", to: "/contact" },
 ];
 

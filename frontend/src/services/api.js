@@ -1,0 +1,59 @@
+const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+const TOKEN_KEY = "ieee_vssut_token";
+
+export function getStoredToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+export function setStoredToken(token) {
+  try {
+    if (token) {
+      localStorage.setItem(TOKEN_KEY, token);
+    } else {
+      localStorage.removeItem(TOKEN_KEY);
+    }
+  } catch {
+    // Ignore storage errors (private mode, etc.)
+  }
+}
+
+export async function apiRequest(path, options = {}) {
+  const token = getStoredToken();
+  const headers = {
+    "Content-Type": "application/json",
+    ...(options.headers || {}),
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers,
+    credentials: "include",
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = new Error(data.error || `Request failed (${res.status})`);
+    error.status = res.status;
+    error.data = data;
+    throw error;
+  }
+  return data;
+}
+
+export const PERMISSION_SECTIONS = [
+  { key: "home", label: "Home & Hero Slider" },
+  { key: "about", label: "About VSSUT SB" },
+  { key: "ec_members", label: "EC Members" },
+  { key: "events", label: "Events" },
+  { key: "societies", label: "Societies & AGs" },
+  { key: "contact", label: "Contact Details" },
+  { key: "gallery", label: "Gallery" },
+  { key: "achievements", label: "Achievements" },
+];

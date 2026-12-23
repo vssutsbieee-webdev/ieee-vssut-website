@@ -1,13 +1,48 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeftIcon, ArrowUpRightIcon } from "../components/Icons.jsx";
-import { EVENTS } from "../data/events.js";
+import { EVENTS as FALLBACK_EVENTS } from "../data/events.js";
+import { apiRequest } from "../services/api.js";
 
 export default function EventDetailPage() {
   const { id } = useParams();
+  const [event, setEvent] = useState(
+    () => FALLBACK_EVENTS.find((item) => item.id === id) || null
+  );
+  const [loading, setLoading] = useState(true);
   const [imgFailed, setImgFailed] = useState(false);
 
-  const event = EVENTS.find((item) => item.id === id);
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    apiRequest(`/api/events/${encodeURIComponent(id)}`)
+      .then((res) => {
+        if (active && res?.item) {
+          setEvent(res.item);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setEvent(FALLBACK_EVENTS.find((item) => item.id === id) || null);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  if (!event && loading) {
+    return (
+      <section className="section section--white">
+        <div className="container">
+          <p className="loading-text">Loading event details…</p>
+        </div>
+      </section>
+    );
+  }
 
   if (!event) {
     return (
@@ -30,18 +65,16 @@ export default function EventDetailPage() {
 
   return (
     <div className="event-detail">
-      {/* Top archive strip */}
       <div className="event-detail__strip" aria-hidden="true">
         <div className="container event-detail__strip-inner">
           <span>{event.status === "past" ? "ARCHIVE ENTRY" : "EVENT BRIEFING"}</span>
           <span>◆</span>
           <span>IEEE VSSUT STUDENT BRANCH</span>
           <span>◆</span>
-          <span>{event.displayDate}</span>
+          <span>{event.displayDate || event.dateRange}</span>
         </div>
       </div>
 
-      {/* Hero split */}
       <section className="event-detail__hero">
         <div className="container">
           <Link to="/events" className="event-detail__back">
@@ -55,11 +88,11 @@ export default function EventDetailPage() {
               <div className="event-detail__date-boxes">
                 <div className="event-detail__meta-box event-detail__meta-box--solid">
                   <span>EVENT DATE</span>
-                  <strong>{event.displayDate}</strong>
+                  <strong>{event.displayDate || event.dateRange}</strong>
                 </div>
                 <div className="event-detail__meta-box event-detail__meta-box--outline">
                   <span>SCHEDULE</span>
-                  <strong>{event.time}</strong>
+                  <strong>{event.time || "TBA"}</strong>
                 </div>
               </div>
             </div>
@@ -73,7 +106,9 @@ export default function EventDetailPage() {
                   onError={() => setImgFailed(true)}
                 />
               ) : (
-                <div className={`event-detail__poster-placeholder event-poster-card--${event.theme || "navy"}`}>
+                <div
+                  className={`event-detail__poster-placeholder event-poster-card--${event.theme || "navy"}`}
+                >
                   <span>{event.shortLabel || "IEEE VSSUT SB"}</span>
                   <strong>{event.title}</strong>
                 </div>
@@ -83,7 +118,6 @@ export default function EventDetailPage() {
         </div>
       </section>
 
-      {/* Body split */}
       <section className="event-detail__body">
         <div className="container event-detail__body-grid">
           <aside className="event-detail__sidebar">
@@ -98,17 +132,19 @@ export default function EventDetailPage() {
             <div className="event-detail__side-item">
               <span className="card-kicker">ORGANISED BY</span>
               <div className="event-detail__badges">
-                {event.managedBy.map((group) => (
+                {(event.managedBy || []).map((group) => (
                   <span key={group} className="event-detail__badge">
                     {group}
                   </span>
                 ))}
               </div>
             </div>
-            <div className="event-detail__side-item">
-              <span className="card-kicker">CONTACT</span>
-              <strong>{event.contact}</strong>
-            </div>
+            {(event.coordinator || event.contact) && (
+              <div className="event-detail__side-item">
+                <span className="card-kicker">CONTACT</span>
+                <strong>{event.coordinator || event.contact}</strong>
+              </div>
+            )}
           </aside>
 
           <div className="event-detail__briefing">
@@ -143,7 +179,10 @@ export default function EventDetailPage() {
                 <>
                   <span className="card-kicker">REGISTRATION</span>
                   <strong>Registration link coming soon</strong>
-                  <p>Follow IEEE VSSUT Student Branch updates for registration details.</p>
+                  <p>
+                    Follow IEEE VSSUT Student Branch updates for registration
+                    details.
+                  </p>
                 </>
               )}
             </div>

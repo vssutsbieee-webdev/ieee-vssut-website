@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import ActionStrip from "../components/ActionStrip.jsx";
 import {
   ArrowUpRightIcon,
@@ -6,6 +7,7 @@ import {
   UsersIcon,
 } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
+import { apiRequest } from "../services/api.js";
 
 const COMMUNITIES = [
   {
@@ -37,16 +39,34 @@ const COMMUNITIES = [
   },
 ];
 
-const CHAPTERS = [
-  { code: "CASS", name: "Circuits and Systems Society" },
-  { code: "CS", name: "Computer Society" },
-  { code: "SENSORS", name: "Sensors Council" },
-  { code: "COMSOC", name: "Communications Society" },
-  { code: "IES", name: "Industrial Electronics Society" },
-  { code: "WIE AG", name: "Women in Engineering Affinity Group" },
+const FALLBACK_CHAPTERS = [
+  { code: "CASS", name: "Circuits and Systems Society", type: "Society" },
+  { code: "CS", name: "Computer Society", type: "Society" },
+  { code: "Sensors Council", name: "IEEE Sensors Council", type: "Council" },
+  { code: "ComSoc", name: "Communications Society", type: "Society" },
+  { code: "IES", name: "Industrial Electronics Society", type: "Society" },
+  { code: "WIE AG", name: "Women in Engineering Affinity Group", type: "Affinity Group" },
 ];
 
 export default function SocietiesPage() {
+  const [chapters, setChapters] = useState(FALLBACK_CHAPTERS);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest("/api/societies")
+      .then((res) => {
+        if (active && Array.isArray(res?.items) && res.items.length > 0) {
+          setChapters(res.items);
+        }
+      })
+      .catch(() => {
+        // Keep defaults when API is offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <>
       <PageBanner
@@ -54,7 +74,7 @@ export default function SocietiesPage() {
         title="Societies & affinity groups"
         description="Explore specialist IEEE societies, technical chapters, and affinity groups open to students at VSSUT Burla."
         cardLabel="NETWORK"
-        cardTitle="6 Chapters & Affinity Groups"
+        cardTitle={`${chapters.length} Chapters & Affinity Groups`}
         cardText="CASS, Computer Society, Sensors Council, ComSoc, IES, and Women in Engineering (WIE AG)."
       />
 
@@ -97,10 +117,42 @@ export default function SocietiesPage() {
               <h2 className="section-heading">Branch chapters &amp; AGs</h2>
             </div>
             <div className="chapters-grid">
-              {CHAPTERS.map((chapter) => (
-                <article key={chapter.code} className="chapter-card">
-                  <span className="card-kicker">{chapter.code}</span>
+              {chapters.map((chapter) => (
+                <article
+                  key={chapter._id || chapter.code}
+                  className="chapter-card"
+                >
+                  {chapter.logo && (
+                    <img
+                      src={chapter.logo}
+                      alt={chapter.name}
+                      className="chapter-card__logo"
+                    />
+                  )}
+                  <span className="card-kicker">
+                    {chapter.code}
+                    {chapter.type ? ` · ${chapter.type}` : ""}
+                  </span>
                   <h3 className="chapter-card__title">{chapter.name}</h3>
+                  {chapter.description && (
+                    <p className="chapter-card__desc">{chapter.description}</p>
+                  )}
+                  {chapter.facultyAdvisor && (
+                    <p className="chapter-card__meta">
+                      Advisor: <strong>{chapter.facultyAdvisor}</strong>
+                    </p>
+                  )}
+                  {chapter.link && (
+                    <a
+                      href={chapter.link}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-link"
+                    >
+                      Learn more
+                      <ArrowUpRightIcon size={13} />
+                    </a>
+                  )}
                 </article>
               ))}
             </div>

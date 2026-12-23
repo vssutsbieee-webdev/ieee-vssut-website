@@ -3,12 +3,19 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Footer from "./components/Footer.jsx";
 import Header from "./components/Header.jsx";
 import MembershipBand from "./components/MembershipBand.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
+import AdminPanelPage from "./pages/AdminPanelPage.jsx";
 import CommitteePage from "./pages/CommitteePage.jsx";
 import ContactPage from "./pages/ContactPage.jsx";
+import EditorPanelPage from "./pages/EditorPanelPage.jsx";
 import EventDetailPage from "./pages/EventDetailPage.jsx";
 import EventsPage from "./pages/EventsPage.jsx";
+import GalleryPage from "./pages/GalleryPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import ProfilePage from "./pages/ProfilePage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
 import SocietiesPage from "./pages/SocietiesPage.jsx";
 import "./App.css";
 
@@ -33,7 +40,36 @@ function App() {
           <Route path="/events" element={<EventsPage />} />
           <Route path="/events/:id" element={<EventDetailPage />} />
           <Route path="/societies" element={<SocietiesPage />} />
+          <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/contact" element={<ContactPage />} />
+
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/editor"
+            element={
+              <ProtectedRoute requireEditor>
+                <EditorPanelPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute requireAdmin>
+                <AdminPanelPage />
+              </ProtectedRoute>
+            }
+          />
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <MembershipBand />

@@ -1,0 +1,185 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import PageBanner from "../components/PageBanner.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
+import { PERMISSION_SECTIONS } from "../services/api.js";
+
+export default function ProfilePage() {
+  const { user, updateProfile, logout, canEditAny, isAdmin } = useAuth();
+  const [form, setForm] = useState({
+    name: "",
+    avatar: "",
+    ieeeMemberId: "",
+    bio: "",
+  });
+  const [status, setStatus] = useState({ type: "", message: "" });
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setForm({
+        name: user.name || "",
+        avatar: user.avatar || "",
+        ieeeMemberId: user.ieeeMemberId || "",
+        bio: user.bio || "",
+      });
+    }
+  }, [user]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setStatus({ type: "", message: "" });
+    try {
+      await updateProfile(form);
+      setStatus({ type: "success", message: "Profile saved successfully." });
+    } catch (err) {
+      setStatus({
+        type: "error",
+        message: err.message || "Failed to update profile.",
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const grantedPermissions =
+    user?.role === "superadmin"
+      ? PERMISSION_SECTIONS
+      : PERMISSION_SECTIONS.filter((s) => Boolean(user?.permissions?.[s.key]));
+
+  return (
+    <>
+      <PageBanner
+        eyebrow="USER PROFILE"
+        title={user?.name || "My Profile"}
+        description={user?.email || ""}
+        cardLabel="ACCOUNT ROLE"
+        cardTitle={(user?.role || "member").toUpperCase()}
+        cardText={
+          grantedPermissions.length > 0
+            ? `Can edit ${grantedPermissions.length} website section(s).`
+            : "Standard member access."
+        }
+      />
+
+      <section className="section section--white">
+        <div className="container profile-grid">
+          <form className="panel-card auth-form" onSubmit={handleSubmit}>
+            <span className="eyebrow">EDIT PROFILE</span>
+            <h2 className="panel-card__title">Account Details</h2>
+
+            {status.message && (
+              <div
+                className={`alert alert--${status.type}`}
+                role={status.type === "error" ? "alert" : "status"}
+              >
+                {status.message}
+              </div>
+            )}
+
+            <div className="form-field">
+              <label htmlFor="prof-name">Full Name</label>
+              <input
+                id="prof-name"
+                type="text"
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="prof-member-id">IEEE Member ID (optional)</label>
+              <input
+                id="prof-member-id"
+                type="text"
+                placeholder="e.g. 99123456"
+                value={form.ieeeMemberId}
+                onChange={(e) =>
+                  setForm({ ...form, ieeeMemberId: e.target.value })
+                }
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="prof-avatar">Profile Photo URL (optional)</label>
+              <input
+                id="prof-avatar"
+                type="url"
+                placeholder="https://..."
+                value={form.avatar}
+                onChange={(e) => setForm({ ...form, avatar: e.target.value })}
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="prof-bio">Short Bio</label>
+              <textarea
+                id="prof-bio"
+                rows={3}
+                maxLength={400}
+                placeholder="Branch, year, or IEEE interests"
+                value={form.bio}
+                onChange={(e) => setForm({ ...form, bio: e.target.value })}
+              />
+            </div>
+
+            <div className="form-actions">
+              <button
+                type="submit"
+                className="btn btn--primary"
+                disabled={saving}
+              >
+                {saving ? "Saving…" : "Save Changes"}
+              </button>
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={logout}
+              >
+                Log out
+              </button>
+            </div>
+          </form>
+
+          <aside className="profile-aside">
+            <div className="panel-card">
+              <span className="card-kicker">PERMISSIONS</span>
+              <h3 className="info-card__title">Assigned Access</h3>
+              {grantedPermissions.length > 0 ? (
+                <div className="perm-pill-list">
+                  {grantedPermissions.map((p) => (
+                    <span key={p.key} className="perm-pill">
+                      {p.label}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="info-card__desc">
+                  You have standard member access. Contact a branch superadmin
+                  to request editing permissions.
+                </p>
+              )}
+
+              {(canEditAny || isAdmin) && (
+                <div className="profile-quick-actions">
+                  {canEditAny && (
+                    <Link to="/editor" className="btn btn--primary">
+                      Open Editor Panel
+                    </Link>
+                  )}
+                  {isAdmin && (
+                    <Link to="/admin" className="btn btn--secondary">
+                      Open Admin Panel
+                    </Link>
+                  )}
+                </div>
+              )}
+            </div>
+          </aside>
+        </div>
+      </section>
+    </>
+  );
+}

@@ -1,7 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRightIcon, ArrowUpRightIcon, PinIcon } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
+import { apiRequest } from "../services/api.js";
+
+const DEFAULT_CONTACT = {
+  organizationName: "IEEE VSSUT Student Branch",
+  addressLines: [
+    "Veer Surendra Sai University of Technology",
+    "Siddhi Vihar, Burla",
+    "Sambalpur, Odisha 768018, India",
+  ],
+  emails: ["vssutsbieee@gmail.com"],
+  phones: [],
+  universityContactUrl: "https://www.vssut.ac.in/contact-us.php",
+  mapEmbedUrl: "",
+  campusImageUrl: "/images/about-campus.jpg",
+  campusCaption:
+    "Veer Surendra Sai University of Technology, Burla, Odisha 768018",
+  socialLinks: [],
+};
 
 const CONTACT_CARDS = [
   {
@@ -16,7 +34,7 @@ const CONTACT_CARDS = [
     kicker: "LEADERSHIP",
     title: "Executive committee",
     description:
-      "Learn about the faculty counsellor and student officer roles guiding branch activities.",
+      "Learn about the faculty counselor and student officer roles guiding branch activities.",
     linkLabel: "View EC members",
     to: "/ec-members",
   },
@@ -31,7 +49,24 @@ const CONTACT_CARDS = [
 ];
 
 export default function ContactPage() {
+  const [contact, setContact] = useState(DEFAULT_CONTACT);
   const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest("/api/contact")
+      .then((res) => {
+        if (active && res?.data) {
+          setContact({ ...DEFAULT_CONTACT, ...res.data });
+        }
+      })
+      .catch(() => {
+        // Keep defaults when API is offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <>
@@ -49,21 +84,55 @@ export default function ContactPage() {
           <div className="overview__copy">
             <span className="eyebrow">INSTITUTIONAL ADDRESS</span>
             <h2 className="section-heading overview__heading">
-              IEEE VSSUT Student Branch
+              {contact.organizationName}
             </h2>
             <address className="contact-address">
-              Veer Surendra Sai University of Technology
-              <br />
-              Siddhi Vihar, Burla
-              <br />
-              Sambalpur, Odisha 768018, India
+              {(contact.addressLines || []).map((line, i) => (
+                <span key={i}>
+                  {line}
+                  {i < contact.addressLines.length - 1 && <br />}
+                </span>
+              ))}
             </address>
-            <p className="overview__para">
-              For official university directories and department contacts, visit
-              the VSSUT contact portal below.
-            </p>
+
+            {Array.isArray(contact.emails) && contact.emails.length > 0 && (
+              <p className="overview__para">
+                <strong>Email:</strong>{" "}
+                {contact.emails.map((email, idx) => (
+                  <span key={email}>
+                    {idx > 0 && ", "}
+                    <a href={`mailto:${email}`} className="text-link">
+                      {email}
+                    </a>
+                  </span>
+                ))}
+              </p>
+            )}
+
+            {Array.isArray(contact.phones) && contact.phones.length > 0 && (
+              <p className="overview__para">
+                <strong>Phone:</strong> {contact.phones.join(", ")}
+              </p>
+            )}
+
+            {contact.socialLinks?.length > 0 && (
+              <div className="contact-socials">
+                {contact.socialLinks.map((soc) => (
+                  <a
+                    key={soc.label}
+                    href={soc.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="ec-group-tag"
+                  >
+                    {soc.label} ↗
+                  </a>
+                ))}
+              </div>
+            )}
+
             <a
-              href="https://www.vssut.ac.in/contact-us.php"
+              href={contact.universityContactUrl}
               target="_blank"
               rel="noreferrer"
               className="text-link overview__link"
@@ -75,19 +144,25 @@ export default function ContactPage() {
 
           <figure className="overview__media">
             <div className="overview__photo-frame">
-              {!imgFailed ? (
+              {contact.mapEmbedUrl ? (
+                <iframe
+                  title="VSSUT Campus Map"
+                  src={contact.mapEmbedUrl}
+                  className="contact-map"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              ) : contact.campusImageUrl && !imgFailed ? (
                 <img
-                  src="/images/about-campus.jpg"
-                  alt="Veer Surendra Sai University of Technology campus in Burla"
+                  src={contact.campusImageUrl}
+                  alt={contact.campusCaption}
                   className="overview__img"
                   onError={() => setImgFailed(true)}
                 />
               ) : (
                 <div className="media-placeholder">
                   <span className="media-placeholder__tag">CAMPUS PHOTO</span>
-                  <p className="media-placeholder__text">
-                    VSSUT Campus, Burla
-                  </p>
+                  <p className="media-placeholder__text">VSSUT Campus, Burla</p>
                   <span className="media-placeholder__hint">
                     Add <code>public/images/about-campus.jpg</code>
                   </span>
@@ -96,7 +171,7 @@ export default function ContactPage() {
             </div>
             <figcaption className="overview__caption">
               <PinIcon size={13} />
-              Veer Surendra Sai University of Technology, Burla, Odisha 768018
+              {contact.campusCaption}
             </figcaption>
           </figure>
         </div>

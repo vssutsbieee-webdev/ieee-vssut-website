@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext.jsx";
 import {
   ArrowUpRightIcon,
   CircuitPattern,
@@ -26,15 +27,25 @@ const NAV_ITEMS = [
   { to: "/about", label: "ABOUT VSSUT SB" },
   { to: "/ec-members", label: "EC MEMBERS" },
   { to: "/events", label: "EVENTS" },
-  { to: "/societies", label: "SOCIETIES & AFFINITY GROUPS" },
+  { to: "/societies", label: "SOCIETIES & AGs" },
+  { to: "/gallery", label: "GALLERY" },
   { to: "/contact", label: "CONTACT" },
 ];
 
 export default function Header() {
+  const { user, isAdmin, canEditAny, logout } = useAuth();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
+
+  const closeMenu = () => setMobileMenuOpen(false);
+
+  const handleLogout = async () => {
+    closeMenu();
+    await logout();
+    navigate("/");
+  };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -44,21 +55,23 @@ export default function Header() {
     let targetPath = "/about";
     if (q.includes("event") || q.includes("workshop") || q.includes("yesist")) {
       targetPath = "/events";
+    } else if (q.includes("gallery") || q.includes("photo")) {
+      targetPath = "/gallery";
     } else if (
       q.includes("societ") ||
       q.includes("wie") ||
       q.includes("women") ||
-      q.includes("young") ||
       q.includes("cass") ||
       q.includes("comsoc") ||
-      q.includes("sensor")
+      q.includes("sensor") ||
+      q.includes("ies")
     ) {
       targetPath = "/societies";
     } else if (
       q.includes("ec") ||
       q.includes("committee") ||
       q.includes("chair") ||
-      q.includes("counsellor")
+      q.includes("counsel")
     ) {
       targetPath = "/ec-members";
     } else if (q.includes("contact") || q.includes("address") || q.includes("burla")) {
@@ -104,11 +117,7 @@ export default function Header() {
       <div className="masthead">
         <CircuitPattern className="masthead__circuit" />
         <div className="container masthead__inner">
-          <Link
-            to="/"
-            className="masthead__brand"
-            onClick={() => setMobileMenuOpen(false)}
-          >
+          <Link to="/" className="masthead__brand" onClick={closeMenu}>
             <img
               src="/images/ieee-vssut-logo.png"
               alt="IEEE VSSUT Burla Student Branch"
@@ -146,7 +155,9 @@ export default function Header() {
               type="button"
               className="masthead__menu-btn"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-label={
+                mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
+              }
               aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <CloseIcon size={22} /> : <MenuIcon size={22} />}
@@ -156,7 +167,10 @@ export default function Header() {
 
         {searchOpen && (
           <div className="masthead__search-panel">
-            <form className="container masthead__search-form" onSubmit={handleSearchSubmit}>
+            <form
+              className="container masthead__search-form"
+              onSubmit={handleSearchSubmit}
+            >
               <SearchIcon size={17} />
               <label htmlFor="site-search" className="sr-only">
                 Search pages
@@ -164,7 +178,7 @@ export default function Header() {
               <input
                 id="site-search"
                 type="search"
-                placeholder="Search events, societies, WIE, committee, contact..."
+                placeholder="Search events, gallery, societies, WIE, committee, contact..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 autoFocus
@@ -177,27 +191,85 @@ export default function Header() {
         )}
       </div>
 
-      {/* 3. Primary Navigation */}
+      {/* 3. Primary Navigation + Auth Controls */}
       <nav
         aria-label="Primary navigation"
         className={`primary-nav ${mobileMenuOpen ? "primary-nav--open" : ""}`}
       >
-        <div className="container primary-nav__inner">
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              onClick={() => setMobileMenuOpen(false)}
-              className={({ isActive }) =>
-                `primary-nav__link ${
-                  isActive ? "primary-nav__link--active" : ""
-                }`
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
+        <div className="container primary-nav__bar">
+          <div className="primary-nav__inner">
+            {NAV_ITEMS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                onClick={closeMenu}
+                className={({ isActive }) =>
+                  `primary-nav__link ${
+                    isActive ? "primary-nav__link--active" : ""
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
+
+          <div className="primary-nav__auth">
+            {!user ? (
+              <>
+                <NavLink
+                  to="/login"
+                  onClick={closeMenu}
+                  className="nav-auth-link"
+                >
+                  Login
+                </NavLink>
+                <NavLink
+                  to="/register"
+                  onClick={closeMenu}
+                  className="nav-auth-btn"
+                >
+                  Sign Up
+                </NavLink>
+              </>
+            ) : (
+              <>
+                {canEditAny && (
+                  <NavLink
+                    to="/editor"
+                    onClick={closeMenu}
+                    className="nav-auth-link"
+                  >
+                    Editor Panel
+                  </NavLink>
+                )}
+                {isAdmin && (
+                  <NavLink
+                    to="/admin"
+                    onClick={closeMenu}
+                    className="nav-auth-link nav-auth-link--admin"
+                  >
+                    Admin Panel
+                  </NavLink>
+                )}
+                <NavLink
+                  to="/profile"
+                  onClick={closeMenu}
+                  className="nav-auth-link"
+                >
+                  Profile
+                </NavLink>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="nav-auth-logout"
+                >
+                  Logout
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </nav>
     </header>

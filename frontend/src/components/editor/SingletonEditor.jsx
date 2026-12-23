@@ -1,0 +1,434 @@
+import { useEffect, useState } from "react";
+import { apiRequest } from "../../services/api.js";
+
+function linesToArray(text) {
+  return String(text || "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+}
+
+export default function SingletonEditor({ sectionKey }) {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState({ type: "", message: "" });
+
+  const endpoint = `/api/${sectionKey}`;
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setFeedback({ type: "", message: "" });
+    apiRequest(endpoint)
+      .then((res) => {
+        if (!active) return;
+        setData(res.data || getDefaults(sectionKey));
+      })
+      .catch((err) => {
+        if (!active) return;
+        setFeedback({ type: "error", message: err.message });
+        setData(getDefaults(sectionKey));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [endpoint, sectionKey]);
+
+  const handleSave = async (payload) => {
+    setSaving(true);
+    setFeedback({ type: "", message: "" });
+    try {
+      const res = await apiRequest(endpoint, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
+      setData(res.data);
+      setFeedback({ type: "success", message: "Saved successfully." });
+    } catch (err) {
+      setFeedback({ type: "error", message: err.message || "Save failed." });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading || !data) {
+    return <p className="loading-text">Loading {sectionKey} editor…</p>;
+  }
+
+  return (
+    <div className="panel-card editor-card">
+      {feedback.message && (
+        <div
+          className={`alert alert--${feedback.type}`}
+          role={feedback.type === "error" ? "alert" : "status"}
+        >
+          {feedback.message}
+        </div>
+      )}
+
+      {sectionKey === "home" && (
+        <HomeForm data={data} setData={setData} onSave={handleSave} saving={saving} />
+      )}
+      {sectionKey === "about" && (
+        <AboutForm data={data} setData={setData} onSave={handleSave} saving={saving} />
+      )}
+      {sectionKey === "contact" && (
+        <ContactForm data={data} setData={setData} onSave={handleSave} saving={saving} />
+      )}
+    </div>
+  );
+}
+
+function getDefaults(sectionKey) {
+  if (sectionKey === "home") {
+    return {
+      slides: [],
+      overviewEyebrow: "ABOUT VSSUT SB",
+      overviewHeading: "Welcome to IEEE VSSUT",
+      overviewPara1: "",
+      overviewPara2: "",
+      overviewImageUrl: "/images/about-campus.jpg",
+      overviewCaption: "",
+      universityUrl: "https://www.vssut.ac.in",
+    };
+  }
+  if (sectionKey === "about") {
+    return {
+      bannerEyebrow: "ABOUT VSSUT SB",
+      bannerTitle: "Welcome to IEEE VSSUT",
+      bannerDescription: "",
+      sectionHeading: "Engineering beyond the classroom",
+      paragraphs: [],
+      imageUrl: "/images/about-campus.jpg",
+      imageCaption: "",
+      universityUrl: "https://www.vssut.ac.in",
+      pillars: [],
+      stats: [],
+    };
+  }
+  return {
+    organizationName: "IEEE VSSUT Student Branch",
+    addressLines: [],
+    emails: [],
+    phones: [],
+    universityContactUrl: "https://www.vssut.ac.in/contact-us.php",
+    mapEmbedUrl: "",
+    campusImageUrl: "/images/about-campus.jpg",
+    campusCaption: "",
+    socialLinks: [],
+  };
+}
+
+function HomeForm({ data, setData, onSave, saving }) {
+  const slides = data.slides || [];
+
+  const updateSlide = (idx, field, value) => {
+    const next = slides.map((s, i) => (i === idx ? { ...s, [field]: value } : s));
+    setData({ ...data, slides: next });
+  };
+
+  const addSlide = () => {
+    setData({
+      ...data,
+      slides: [
+        ...slides,
+        {
+          eyebrow: "IEEE STUDENT BRANCH / VSSUT BURLA",
+          title: "New Slide Heading",
+          subtitle: "",
+          imageUrl: "",
+          caption: "VSSUT CAMPUS, BURLA",
+          ctaLabel: "Explore",
+          ctaLink: "/events",
+          secondaryCtaLabel: "",
+          secondaryCtaLink: "",
+          order: slides.length + 1,
+          active: true,
+        },
+      ],
+    });
+  };
+
+  const removeSlide = (idx) => {
+    setData({ ...data, slides: slides.filter((_, i) => i !== idx) });
+  };
+
+  return (
+    <form
+      className="auth-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave(data);
+      }}
+    >
+      <div className="editor-section-head">
+        <h3>Hero Slider Slides ({slides.length})</h3>
+        <button type="button" className="btn btn--secondary" onClick={addSlide}>
+          + Add Slide
+        </button>
+      </div>
+
+      {slides.map((slide, idx) => (
+        <div key={slide._id || idx} className="editor-subcard">
+          <div className="editor-section-head">
+            <strong>Slide {idx + 1}</strong>
+            <button
+              type="button"
+              className="btn-danger-link"
+              onClick={() => removeSlide(idx)}
+            >
+              Delete
+            </button>
+          </div>
+          <div className="editor-grid-2">
+            <div className="form-field">
+              <label>Eyebrow</label>
+              <input
+                value={slide.eyebrow || ""}
+                onChange={(e) => updateSlide(idx, "eyebrow", e.target.value)}
+              />
+            </div>
+            <div className="form-field">
+              <label>Title</label>
+              <input
+                required
+                value={slide.title || ""}
+                onChange={(e) => updateSlide(idx, "title", e.target.value)}
+              />
+            </div>
+            <div className="form-field editor-span-2">
+              <label>Subtitle</label>
+              <textarea
+                rows={2}
+                value={slide.subtitle || ""}
+                onChange={(e) => updateSlide(idx, "subtitle", e.target.value)}
+              />
+            </div>
+            <div className="form-field">
+              <label>Image URL</label>
+              <input
+                value={slide.imageUrl || ""}
+                placeholder="/images/hero-campus.jpg or https://..."
+                onChange={(e) => updateSlide(idx, "imageUrl", e.target.value)}
+              />
+            </div>
+            <div className="form-field">
+              <label>Caption Badge</label>
+              <input
+                value={slide.caption || ""}
+                onChange={(e) => updateSlide(idx, "caption", e.target.value)}
+              />
+            </div>
+            <div className="form-field">
+              <label>Primary CTA Label</label>
+              <input
+                value={slide.ctaLabel || ""}
+                onChange={(e) => updateSlide(idx, "ctaLabel", e.target.value)}
+              />
+            </div>
+            <div className="form-field">
+              <label>Primary CTA Link</label>
+              <input
+                value={slide.ctaLink || ""}
+                onChange={(e) => updateSlide(idx, "ctaLink", e.target.value)}
+              />
+            </div>
+          </div>
+          {slide.imageUrl && (
+            <img
+              src={slide.imageUrl}
+              alt={slide.title}
+              className="editor-img-preview"
+            />
+          )}
+        </div>
+      ))}
+
+      <h3 className="editor-subhead">Home Overview Section</h3>
+      <div className="editor-grid-2">
+        <div className="form-field">
+          <label>Heading</label>
+          <input
+            value={data.overviewHeading || ""}
+            onChange={(e) => setData({ ...data, overviewHeading: e.target.value })}
+          />
+        </div>
+        <div className="form-field">
+          <label>Image URL</label>
+          <input
+            value={data.overviewImageUrl || ""}
+            onChange={(e) => setData({ ...data, overviewImageUrl: e.target.value })}
+          />
+        </div>
+        <div className="form-field editor-span-2">
+          <label>Paragraph 1</label>
+          <textarea
+            rows={2}
+            value={data.overviewPara1 || ""}
+            onChange={(e) => setData({ ...data, overviewPara1: e.target.value })}
+          />
+        </div>
+        <div className="form-field editor-span-2">
+          <label>Paragraph 2</label>
+          <textarea
+            rows={2}
+            value={data.overviewPara2 || ""}
+            onChange={(e) => setData({ ...data, overviewPara2: e.target.value })}
+          />
+        </div>
+      </div>
+
+      <button type="submit" className="btn btn--primary" disabled={saving}>
+        {saving ? "Saving…" : "Save Home Content"}
+      </button>
+    </form>
+  );
+}
+
+function AboutForm({ data, setData, onSave, saving }) {
+  return (
+    <form
+      className="auth-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave(data);
+      }}
+    >
+      <h3>About Page Content</h3>
+      <div className="editor-grid-2">
+        <div className="form-field">
+          <label>Banner Title</label>
+          <input
+            value={data.bannerTitle || ""}
+            onChange={(e) => setData({ ...data, bannerTitle: e.target.value })}
+          />
+        </div>
+        <div className="form-field">
+          <label>Section Heading</label>
+          <input
+            value={data.sectionHeading || ""}
+            onChange={(e) => setData({ ...data, sectionHeading: e.target.value })}
+          />
+        </div>
+        <div className="form-field editor-span-2">
+          <label>Banner Description</label>
+          <textarea
+            rows={2}
+            value={data.bannerDescription || ""}
+            onChange={(e) =>
+              setData({ ...data, bannerDescription: e.target.value })
+            }
+          />
+        </div>
+        <div className="form-field editor-span-2">
+          <label>Paragraphs (one per line)</label>
+          <textarea
+            rows={4}
+            value={(data.paragraphs || []).join("\n")}
+            onChange={(e) =>
+              setData({ ...data, paragraphs: linesToArray(e.target.value) })
+            }
+          />
+        </div>
+        <div className="form-field">
+          <label>Image URL</label>
+          <input
+            value={data.imageUrl || ""}
+            onChange={(e) => setData({ ...data, imageUrl: e.target.value })}
+          />
+        </div>
+        <div className="form-field">
+          <label>Image Caption</label>
+          <input
+            value={data.imageCaption || ""}
+            onChange={(e) => setData({ ...data, imageCaption: e.target.value })}
+          />
+        </div>
+      </div>
+
+      <button type="submit" className="btn btn--primary" disabled={saving}>
+        {saving ? "Saving…" : "Save About Content"}
+      </button>
+    </form>
+  );
+}
+
+function ContactForm({ data, setData, onSave, saving }) {
+  return (
+    <form
+      className="auth-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave(data);
+      }}
+    >
+      <h3>Contact Details</h3>
+      <div className="editor-grid-2">
+        <div className="form-field">
+          <label>Organization Name</label>
+          <input
+            value={data.organizationName || ""}
+            onChange={(e) =>
+              setData({ ...data, organizationName: e.target.value })
+            }
+          />
+        </div>
+        <div className="form-field">
+          <label>University Contact URL</label>
+          <input
+            value={data.universityContactUrl || ""}
+            onChange={(e) =>
+              setData({ ...data, universityContactUrl: e.target.value })
+            }
+          />
+        </div>
+        <div className="form-field editor-span-2">
+          <label>Address Lines (one per line)</label>
+          <textarea
+            rows={3}
+            value={(data.addressLines || []).join("\n")}
+            onChange={(e) =>
+              setData({ ...data, addressLines: linesToArray(e.target.value) })
+            }
+          />
+        </div>
+        <div className="form-field">
+          <label>Emails (one per line)</label>
+          <textarea
+            rows={2}
+            value={(data.emails || []).join("\n")}
+            onChange={(e) =>
+              setData({ ...data, emails: linesToArray(e.target.value) })
+            }
+          />
+        </div>
+        <div className="form-field">
+          <label>Phone Numbers (one per line)</label>
+          <textarea
+            rows={2}
+            value={(data.phones || []).join("\n")}
+            onChange={(e) =>
+              setData({ ...data, phones: linesToArray(e.target.value) })
+            }
+          />
+        </div>
+        <div className="form-field editor-span-2">
+          <label>Google Maps Embed URL (optional iframe src)</label>
+          <input
+            value={data.mapEmbedUrl || ""}
+            placeholder="https://www.google.com/maps/embed?..."
+            onChange={(e) => setData({ ...data, mapEmbedUrl: e.target.value })}
+          />
+        </div>
+      </div>
+
+      <button type="submit" className="btn btn--primary" disabled={saving}>
+        {saving ? "Saving…" : "Save Contact Info"}
+      </button>
+    </form>
+  );
+}

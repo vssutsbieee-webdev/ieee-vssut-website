@@ -23,29 +23,40 @@ const QUICK_LINKS = [
   },
 ];
 
-export default function BranchOverview() {
+export default function BranchOverview({ content = null }) {
   const [imgFailed, setImgFailed] = useState(false);
 
+  const eyebrow = content?.overviewEyebrow || "ABOUT VSSUT SB";
+  const heading = content?.overviewHeading || "Welcome to IEEE VSSUT";
+  const para1 =
+    content?.overviewPara1 ||
+    "We bring students together to learn by doing, exchange ideas across disciplines, and take their first steps into the global IEEE community.";
+  const para2 =
+    content?.overviewPara2 ||
+    "Based in Burla, Odisha, our branch connects campus learning with hands-on projects, technical talks, and professional development.";
+  const imageUrl = content?.overviewImageUrl || "/images/about-campus.jpg";
+  const caption =
+    content?.overviewCaption ||
+    "Veer Surendra Sai University of Technology, Burla";
+  const universityUrl = content?.universityUrl || "https://www.vssut.ac.in";
+
   return (
-    <section id="about" className="section section--white overview" aria-labelledby="about-heading">
+    <section
+      id="about"
+      className="section section--white overview"
+      aria-labelledby="about-heading"
+    >
       <div className="container">
         <div className="overview__grid">
           <div className="overview__copy">
-            <span className="eyebrow">ABOUT VSSUT SB</span>
+            <span className="eyebrow">{eyebrow}</span>
             <h2 id="about-heading" className="section-heading overview__heading">
-              Welcome to IEEE VSSUT
+              {heading}
             </h2>
-            <p className="overview__para">
-              We bring students together to learn by doing, exchange ideas across
-              disciplines, and take their first steps into the global IEEE
-              community.
-            </p>
-            <p className="overview__para">
-              Based in Burla, Odisha, our branch connects campus learning with
-              hands-on projects, technical talks, and professional development.
-            </p>
+            <p className="overview__para">{para1}</p>
+            <p className="overview__para">{para2}</p>
             <a
-              href="https://www.vssut.ac.in"
+              href={universityUrl}
               target="_blank"
               rel="noreferrer"
               className="text-link overview__link"
@@ -57,10 +68,10 @@ export default function BranchOverview() {
 
           <figure className="overview__media">
             <div className="overview__photo-frame">
-              {!imgFailed ? (
+              {imageUrl && !imgFailed ? (
                 <img
-                  src="/images/about-campus.jpg"
-                  alt="Biju Patnaik E-Learning Center at Veer Surendra Sai University of Technology, Burla"
+                  src={imageUrl}
+                  alt={caption}
                   className="overview__img"
                   onError={() => setImgFailed(true)}
                 />
@@ -78,7 +89,7 @@ export default function BranchOverview() {
             </div>
             <figcaption className="overview__caption">
               <PinIcon size={13} />
-              Veer Surendra Sai University of Technology, Burla
+              {caption}
             </figcaption>
           </figure>
         </div>

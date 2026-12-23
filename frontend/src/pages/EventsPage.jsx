@@ -1,19 +1,23 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRightIcon,
   ChevronRightIcon,
   ImageIcon,
 } from "../components/Icons.jsx";
-import { EVENT_STATUS_FILTERS, EVENTS } from "../data/events.js";
+import { EVENT_STATUS_FILTERS, EVENTS as FALLBACK_EVENTS } from "../data/events.js";
+import { apiRequest } from "../services/api.js";
 
 function EventPosterCard({ event, index }) {
   const [imgFailed, setImgFailed] = useState(false);
   const showImage = Boolean(event.poster) && !imgFailed;
   const displayIndex = String(index + 1).padStart(2, "0");
+  const eventKey = event.slug || event.id || event._id;
 
   return (
-    <article className={`event-poster-card event-poster-card--${event.theme || "navy"}`}>
+    <article
+      className={`event-poster-card event-poster-card--${event.theme || "navy"}`}
+    >
       {showImage && (
         <img
           src={event.poster}
@@ -40,7 +44,7 @@ function EventPosterCard({ event, index }) {
           {event.status}
         </span>
         <Link
-          to={`/events/${event.id}`}
+          to={`/events/${eventKey}`}
           className="event-poster-card__arrow"
           aria-label={`View details for ${event.title}`}
         >
@@ -52,7 +56,7 @@ function EventPosterCard({ event, index }) {
         <span className="event-poster-card__rule" aria-hidden="true" />
         <p className="event-poster-card__date">{event.dateRange}</p>
         <h2 className="event-poster-card__title">{event.title}</h2>
-        <Link to={`/events/${event.id}`} className="event-poster-card__btn">
+        <Link to={`/events/${eventKey}`} className="event-poster-card__btn">
           <span className="event-poster-card__btn-left">
             <ImageIcon size={16} />
             View Details
@@ -65,22 +69,44 @@ function EventPosterCard({ event, index }) {
 }
 
 export default function EventsPage() {
+  const [events, setEvents] = useState(FALLBACK_EVENTS);
   const [activeFilter, setActiveFilter] = useState("all");
+
+  useEffect(() => {
+    let active = true;
+    apiRequest("/api/events")
+      .then((res) => {
+        if (active && Array.isArray(res?.items) && res.items.length > 0) {
+          setEvents(res.items);
+        }
+      })
+      .catch(() => {
+        // Keep local events.js fallback when API is offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredEvents =
     activeFilter === "all"
-      ? EVENTS
-      : EVENTS.filter((event) => event.status === activeFilter);
+      ? events
+      : events.filter((event) => event.status === activeFilter);
 
   const filterLabel =
     EVENT_STATUS_FILTERS.find((f) => f.id === activeFilter)?.label || "All";
 
   return (
     <div className="events-page">
-      {/* 1. Centered Hero Band */}
       <section className="events-hero">
-        <div className="events-hero__orb events-hero__orb--left" aria-hidden="true" />
-        <div className="events-hero__orb events-hero__orb--right" aria-hidden="true" />
+        <div
+          className="events-hero__orb events-hero__orb--left"
+          aria-hidden="true"
+        />
+        <div
+          className="events-hero__orb events-hero__orb--right"
+          aria-hidden="true"
+        />
         <div className="container events-hero__inner">
           <span className="events-hero__pill">EVENTS &amp; INITIATIVES</span>
           <h1 className="events-hero__title">
@@ -93,7 +119,6 @@ export default function EventsPage() {
         </div>
       </section>
 
-      {/* 2. Sticky Filter Pills */}
       <div className="events-filter-bar">
         <div
           className="container events-filter-bar__inner"
@@ -117,13 +142,16 @@ export default function EventsPage() {
         </div>
       </div>
 
-      {/* 3. Poster Grid / Empty State */}
       <section className="events-grid-section">
         <div className="container">
           {filteredEvents.length > 0 ? (
             <div className="events-poster-grid">
               {filteredEvents.map((event, index) => (
-                <EventPosterCard key={event.id} event={event} index={index} />
+                <EventPosterCard
+                  key={event._id || event.slug || event.id}
+                  event={event}
+                  index={index}
+                />
               ))}
             </div>
           ) : (
@@ -137,7 +165,6 @@ export default function EventsPage() {
         </div>
       </section>
 
-      {/* 4. Subtle Marquee Ticker */}
       <div className="events-ticker" aria-hidden="true">
         <div className="events-ticker__track">
           <span>IEEE VSSUT Student Branch ·</span>

@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ActionStrip from "../components/ActionStrip.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import {
-  BRANCH_COUNSELLOR,
-  CHAPTER_COMMITTEES,
-  FACULTY_ADVISORS,
+  BRANCH_COUNSELLOR as FALLBACK_COUNSELLOR,
+  CHAPTER_COMMITTEES as FALLBACK_CHAPTERS,
+  FACULTY_ADVISORS as FALLBACK_ADVISORS,
 } from "../data/ecMembers.js";
+import { apiRequest } from "../services/api.js";
 
 function getInitials(name) {
   if (!name) return "";
@@ -40,13 +41,111 @@ function ProfileAvatar({ name, photo, large = false }) {
   );
 }
 
+const CHAPTER_META = [
+  { id: "student-branch", label: "Student Branch", scopeLabel: "(At Student Branch)" },
+  { id: "cass", label: "CASS", scopeLabel: "(At CASS Chapter)" },
+  { id: "cs", label: "CS", scopeLabel: "(At CS Chapter)" },
+  { id: "sensors-council", label: "Sensors Council", scopeLabel: "(At Sensors Council Chapter)" },
+  { id: "comsoc", label: "ComSoc", scopeLabel: "(At ComSoc Chapter)" },
+  { id: "ies", label: "IES", scopeLabel: "(At IES Chapter)" },
+  { id: "wie", label: "WIE AG", scopeLabel: "(At WIE Affinity Group)" },
+];
+
 export default function CommitteePage() {
+  const [dbMembers, setDbMembers] = useState(null);
   const [activeTab, setActiveTab] = useState("authorising");
   const [selectedChapterId, setSelectedChapterId] = useState("student-branch");
 
+  useEffect(() => {
+    let active = true;
+    apiRequest("/api/ec-members")
+      .then((res) => {
+        if (active && Array.isArray(res?.items) && res.items.length > 0) {
+          setDbMembers(res.items);
+        }
+      })
+      .catch(() => {
+        // Fallback to local ecMembers.js when backend is offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const { branchCounsellor, facultyAdvisors, chapterCommittees } = useMemo(() => {
+    if (!dbMembers) {
+      return {
+        branchCounsellor: FALLBACK_COUNSELLOR,
+        facultyAdvisors: FALLBACK_ADVISORS,
+        chapterCommittees: FALLBACK_CHAPTERS,
+      };
+    }
+
+    const bc =
+      dbMembers.find(
+        (m) => m.section === "authorising_body" && m.groupKey === "branch-counsellor"
+      ) || FALLBACK_COUNSELLOR;
+
+    const advisors = dbMembers
+      .filter(
+        (m) => m.section === "authorising_body" && m.groupKey === "faculty-advisors"
+      )
+      .map((m) => ({
+        id: m._id,
+        name: m.name,
+        role: m.role,
+        chapter: m.chapterLabel || "",
+        photo: m.photo || "",
+      }));
+
+    const chapters = CHAPTER_META.map((meta) => {
+      const membersForChapter = dbMembers.filter(
+        (m) => m.groupKey === meta.id && m.section !== "authorising_body"
+      );
+
+      const fallbackMatch = FALLBACK_CHAPTERS.find((f) => f.id === meta.id);
+      const faculty = fallbackMatch?.faculty || {
+        name: bc.name,
+        role: meta.id === "student-branch" ? "Branch Counselor" : "Faculty Advisor",
+        photo: bc.photo || "",
+      };
+
+      const groupMap = new Map();
+      membersForChapter.forEach((m) => {
+        const gTitle = m.subGroup || `${meta.label} · 2026-2027`;
+        if (!groupMap.has(gTitle)) groupMap.set(gTitle, []);
+        groupMap.get(gTitle).push({
+          id: m._id,
+          name: m.name,
+          role: m.role,
+          photo: m.photo || "",
+        });
+      });
+
+      const groups =
+        groupMap.size > 0
+          ? Array.from(groupMap.entries()).map(([title, members]) => ({
+              title,
+              members,
+            }))
+          : fallbackMatch?.groups || [];
+
+      return { ...meta, faculty, groups };
+    });
+
+    return {
+      branchCounsellor: {
+        ...bc,
+        chapter: bc.chapterLabel || "IEEE VSSUT Student Branch",
+      },
+      facultyAdvisors: advisors.length > 0 ? advisors : FALLBACK_ADVISORS,
+      chapterCommittees: chapters,
+    };
+  }, [dbMembers]);
+
   const activeChapter =
-    CHAPTER_COMMITTEES.find((c) => c.id === selectedChapterId) ||
-    CHAPTER_COMMITTEES[0];
+    chapterCommittees.find((c) => c.id === selectedChapterId) ||
+    chapterCommittees[0];
 
   return (
     <>
@@ -109,25 +208,26 @@ export default function CommitteePage() {
               <span className="org-heading__line" aria-hidden="true" />
             </div>
 
-            {/* Tier 1 — Branch Counsellor (Centered) */}
             <div className="org-tier-1">
               <article className="org-card org-card--lead">
                 <ProfileAvatar
-                  name={BRANCH_COUNSELLOR.name}
-                  photo={BRANCH_COUNSELLOR.photo}
+                  name={branchCounsellor.name}
+                  photo={branchCounsellor.photo}
                   large
                 />
                 <h3 className="org-card__name org-card__name--lg">
-                  {BRANCH_COUNSELLOR.name}
+                  {branchCounsellor.name}
                 </h3>
-                <p className="org-card__role">{BRANCH_COUNSELLOR.role}</p>
+                <p className="org-card__role">{branchCounsellor.role}</p>
               </article>
             </div>
 
-            {/* Tier 2 — Faculty Advisors (4-Column Row) */}
             <div className="org-advisors-grid">
-              {FACULTY_ADVISORS.map((advisor) => (
-                <article key={advisor.id} className="org-card org-card--advisor">
+              {facultyAdvisors.map((advisor) => (
+                <article
+                  key={advisor.id || advisor.name}
+                  className="org-card org-card--advisor"
+                >
                   <ProfileAvatar name={advisor.name} photo={advisor.photo} />
                   <h3 className="org-card__name">{advisor.name}</h3>
                   <p className="org-card__role">{advisor.role}</p>
@@ -157,13 +257,12 @@ export default function CommitteePage() {
               <span className="org-heading__line" aria-hidden="true" />
             </div>
 
-            {/* Chapter / SB Switcher */}
             <div
               className="ec-filter-tabs ec-filter-tabs--centered"
               role="tablist"
               aria-label="Select Student Branch or chapter"
             >
-              {CHAPTER_COMMITTEES.map((chapter) => (
+              {chapterCommittees.map((chapter) => (
                 <button
                   key={chapter.id}
                   type="button"
@@ -181,7 +280,6 @@ export default function CommitteePage() {
               ))}
             </div>
 
-            {/* Tier 1 — Branch Counsellor / Faculty Advisor (Centered) */}
             <div className="org-tier-1">
               <article className="org-card org-card--lead">
                 <ProfileAvatar
@@ -199,7 +297,6 @@ export default function CommitteePage() {
               </article>
             </div>
 
-            {/* Tier 2 — Framed Executive Committee Container(s) */}
             <div className="org-matrix-stack">
               {activeChapter.groups.map((group) => (
                 <div key={group.title} className="org-matrix-frame">
@@ -207,7 +304,7 @@ export default function CommitteePage() {
                   <div className="org-matrix-grid">
                     {group.members.map((member, index) => (
                       <article
-                        key={`${activeChapter.id}-${group.title}-${index}-${member.name}`}
+                        key={`${activeChapter.id}-${group.title}-${member.id || index}-${member.name}`}
                         className="org-matrix-card"
                       >
                         <ProfileAvatar
