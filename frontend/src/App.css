@@ -4770,6 +4770,67 @@
 }
 
 /* --------------------------------------------------------------------------
+   Editor Creatable Dropdowns & Multi-Select Chips
+   -------------------------------------------------------------------------- */
+.creatable-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.creatable-field__new-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.creatable-field__new-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.creatable-field__btn {
+  padding: 8px 14px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.creatable-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.creatable-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 12px;
+  border-radius: 999px;
+  background-color: var(--color-utility-bg);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-navy-deep);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.creatable-chip__remove {
+  border: 0;
+  background: transparent;
+  color: var(--color-ieee-blue);
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.creatable-chip__remove:hover {
+  color: #b91c1c;
+}
+
+/* --------------------------------------------------------------------------
    Dynamic Event Registration, Custom Field Builder & Registrations Table Modal
    -------------------------------------------------------------------------- */
 .event-poster-card__actions {
@@ -4909,4 +4970,81 @@
 
 .reg-table tbody tr:hover td {
   background: #f6fbfe;
+}
+
+/* --------------------------------------------------------------------------
+   Contact Inbox Panel
+   -------------------------------------------------------------------------- */
+.inbox-unread-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-ieee-blue);
+  color: var(--color-white);
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.inbox-msg-card {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.inbox-msg-card__body {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inbox-msg-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.inbox-msg-card__top strong {
+  font-size: 15.5px;
+  color: var(--color-navy-deep);
+}
+
+.inbox-status-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-white);
+  color: var(--color-slate-muted);
+}
+
+.inbox-status-pill--new {
+  background: var(--color-utility-bg);
+  border-color: var(--color-ieee-blue);
+  color: var(--color-ieee-blue);
+}
+
+.inbox-status-pill--resolved {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.inbox-msg-card__meta {
+  font-size: 12.5px;
+  color: var(--color-slate-muted);
+}
+
+.inbox-msg-card__text {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-slate-body);
+  white-space: pre-wrap;
 }

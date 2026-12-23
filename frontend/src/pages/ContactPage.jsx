@@ -52,6 +52,39 @@ const CONTACT_CARDS = [
 export default function ContactPage() {
   const [contact, setContact] = useState(DEFAULT_CONTACT);
   const [imgFailed, setImgFailed] = useState(false);
+  const [msgForm, setMsgForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    subject: "",
+    message: "",
+  });
+  const [msgBusy, setMsgBusy] = useState(false);
+  const [msgStatus, setMsgStatus] = useState({ type: "", text: "" });
+
+  const handleMessageSubmit = async (e) => {
+    e.preventDefault();
+    setMsgBusy(true);
+    setMsgStatus({ type: "", text: "" });
+    try {
+      const res = await apiRequest("/api/contact/messages", {
+        method: "POST",
+        body: JSON.stringify(msgForm),
+      });
+      setMsgStatus({
+        type: "success",
+        text: res.message || "Your message has been sent!",
+      });
+      setMsgForm({ name: "", email: "", phone: "", subject: "", message: "" });
+    } catch (err) {
+      setMsgStatus({
+        type: "error",
+        text: err.message || "Unable to send message right now.",
+      });
+    } finally {
+      setMsgBusy(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -173,6 +206,108 @@ export default function ContactPage() {
               {contact.campusCaption}
             </figcaption>
           </figure>
+        </div>
+      </section>
+
+      <section className="section section--transparent">
+        <div className="container">
+          <form className="panel-card auth-form" onSubmit={handleMessageSubmit}>
+            <div>
+              <span className="eyebrow">SEND A MESSAGE</span>
+              <h2 className="panel-card__title">Contact Form</h2>
+              <p className="section-subtitle">
+                Have a question about IEEE VSSUT membership, collaborations, or
+                upcoming events? Messages go straight to our branch inbox.
+              </p>
+            </div>
+
+            {msgStatus.text && (
+              <div
+                className={`alert alert--${msgStatus.type}`}
+                role={msgStatus.type === "error" ? "alert" : "status"}
+              >
+                {msgStatus.text}
+              </div>
+            )}
+
+            <div className="editor-grid-2">
+              <div className="form-field">
+                <label htmlFor="contact-name">Your Name *</label>
+                <input
+                  id="contact-name"
+                  type="text"
+                  required
+                  placeholder="Full name"
+                  value={msgForm.name}
+                  onChange={(e) =>
+                    setMsgForm({ ...msgForm, name: e.target.value })
+                  }
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="contact-email">Email Address *</label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  required
+                  placeholder="you@example.com"
+                  value={msgForm.email}
+                  onChange={(e) =>
+                    setMsgForm({ ...msgForm, email: e.target.value })
+                  }
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="contact-phone">Phone (optional)</label>
+                <input
+                  id="contact-phone"
+                  type="tel"
+                  placeholder="+91 XXXXX XXXXX"
+                  value={msgForm.phone}
+                  onChange={(e) =>
+                    setMsgForm({ ...msgForm, phone: e.target.value })
+                  }
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="contact-subject">Subject *</label>
+                <input
+                  id="contact-subject"
+                  type="text"
+                  required
+                  placeholder="Membership, event inquiry, collaboration…"
+                  value={msgForm.subject}
+                  onChange={(e) =>
+                    setMsgForm({ ...msgForm, subject: e.target.value })
+                  }
+                />
+              </div>
+              <div className="form-field editor-span-2">
+                <label htmlFor="contact-message">Message *</label>
+                <textarea
+                  id="contact-message"
+                  rows={4}
+                  required
+                  minLength={10}
+                  placeholder="Write your message (at least 10 characters)"
+                  value={msgForm.message}
+                  onChange={(e) =>
+                    setMsgForm({ ...msgForm, message: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+
+            <div>
+              <button
+                type="submit"
+                className="btn btn--primary"
+                disabled={msgBusy}
+              >
+                {msgBusy ? "Sending…" : "Send Message"}
+              </button>
+            </div>
+          </form>
         </div>
       </section>
 

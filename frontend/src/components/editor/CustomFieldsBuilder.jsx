@@ -1,4 +1,20 @@
 import { useState } from "react";
+import { CreatableSelect } from "./CreatableField.jsx";
+
+const COMMON_FIELD_LABELS = [
+  "GitHub Profile",
+  "LinkedIn Profile",
+  "Team Name",
+  "Team Size",
+  "College / Institution",
+  "Branch / Department",
+  "Year of Study",
+  "IEEE Member ID",
+  "T-Shirt Size",
+  "Food Preference",
+  "Portfolio / Resume Link",
+  "Additional Notes",
+];
 
 const FIELD_TYPES = [
   { value: "text", label: "Text" },
@@ -138,12 +154,15 @@ export default function CustomFieldsBuilder({ value = [], onChange }) {
       <div className="editor-grid-2">
         <div className="form-field">
           <label htmlFor="cf-label">Field Label</label>
-          <input
+          <CreatableSelect
             id="cf-label"
-            type="text"
-            placeholder="e.g. GitHub Profile / T-Shirt Size"
             value={draft.label}
-            onChange={(e) => setDraft({ ...draft, label: e.target.value })}
+            options={COMMON_FIELD_LABELS}
+            allowEmpty
+            emptyLabel="Select field label…"
+            placeholder="e.g. GitHub Profile / T-Shirt Size"
+            addLabel="+ Add custom field label…"
+            onChange={(nextLabel) => setDraft({ ...draft, label: nextLabel })}
           />
         </div>
 

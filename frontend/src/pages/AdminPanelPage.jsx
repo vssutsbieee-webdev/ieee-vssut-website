@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import ContactInboxPanel from "../components/editor/ContactInboxPanel.jsx";
 import SingletonEditor from "../components/editor/SingletonEditor.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -571,6 +572,8 @@ export default function AdminPanelPage() {
               {showSliderEditor && <SingletonEditor sectionKey="home" />}
             </div>
           )}
+
+          {hasPermission("contact") && <ContactInboxPanel />}
 
           {currentUser?.role === "superadmin" && (
             <>

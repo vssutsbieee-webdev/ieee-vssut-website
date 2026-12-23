@@ -1,14 +1,18 @@
+import { pathToFileURL } from "node:url";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import dotenv from "dotenv";
 import express from "express";
+import mongoose from "mongoose";
 import { bootstrapSuperAdmins } from "./config/bootstrapSuperAdmins.js";
 import { connectDB } from "./config/db.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
+import contactMessageRoutes from "./routes/contactMessageRoutes.js";
 import contentRoutes from "./routes/contentRoutes.js";
 import registrationRoutes from "./routes/registrationRoutes.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
+import { isEmailConfigured } from "./services/emailService.js";
 
 dotenv.config();
 
@@ -61,12 +65,21 @@ app.use(express.json({ limit: "2mb" }));
 app.use(cookieParser());
 
 app.get("/api/health", (_req, res) => {
-  res.json({ status: "ok", service: "ieee-vssut-backend" });
+  const dbStates = ["disconnected", "connected", "connecting", "disconnecting"];
+  res.json({
+    status: "ok",
+    service: "ieee-vssut-backend",
+    uptimeSeconds: Math.round(process.uptime()),
+    timestamp: new Date().toISOString(),
+    db: dbStates[mongoose.connection.readyState] || "unknown",
+    emailConfigured: isEmailConfigured(),
+  });
 });
 
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/uploads", uploadRoutes);
+app.use("/api", contactMessageRoutes);
 app.use("/api", registrationRoutes);
 app.use("/api", contentRoutes);
 
@@ -90,7 +103,14 @@ async function start() {
   });
 }
 
-start().catch((err) => {
-  console.error("Failed to start server:", err);
-  process.exit(1);
-});
+export { app };
+
+const isMainModule =
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isMainModule) {
+  start().catch((err) => {
+    console.error("Failed to start server:", err);
+    process.exit(1);
+  });
+}

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiRequest } from "../../services/api.js";
 import ImageField from "../ImageField.jsx";
+import { CreatableMultiSelect, CreatableSelect } from "./CreatableField.jsx";
 import CustomFieldsBuilder from "./CustomFieldsBuilder.jsx";
 import EventRegistrationsModal from "./EventRegistrationsModal.jsx";
 
@@ -10,7 +11,30 @@ const SCHEMAS = {
     title: "EC Members",
     fields: [
       { key: "name", label: "Name", required: true },
-      { key: "role", label: "Role / Post", required: true },
+      {
+        key: "role",
+        label: "Role / Post",
+        type: "creatableSelect",
+        required: true,
+        options: [
+          "Branch Counselor",
+          "Faculty Advisor",
+          "Chair",
+          "Vice Chair",
+          "Secretary",
+          "Secretary (SC)",
+          "Secretary (SA)",
+          "Webmaster",
+          "Treasurer",
+          "Graphic Designing Lead",
+          "Content Writing Lead",
+          "Video Editing Lead",
+          "Public Speaking Lead",
+          "Public Relations Lead",
+          "Management Lead",
+          "Research & Analysis Lead",
+        ],
+      },
       {
         key: "section",
         label: "Section",
@@ -20,13 +44,60 @@ const SCHEMAS = {
       {
         key: "groupKey",
         label: "Group Key",
-        placeholder:
-          "student-branch, cass, cs, sensors-council, comsoc, ies, wie, faculty-advisors, branch-counsellor",
+        type: "creatableSelect",
         required: true,
+        options: [
+          "student-branch",
+          "cass",
+          "cs",
+          "sensors-council",
+          "comsoc",
+          "ies",
+          "wie",
+          "faculty-advisors",
+          "branch-counsellor",
+        ],
       },
-      { key: "subGroup", label: "Sub-group", placeholder: "Core Office Bearers / Team Leads" },
-      { key: "chapterLabel", label: "Chapter Label" },
-      { key: "session", label: "Session Year", placeholder: "2026-2027" },
+      {
+        key: "subGroup",
+        label: "Sub-group",
+        type: "creatableSelect",
+        allowEmpty: true,
+        options: [
+          "Core Office Bearers",
+          "Team Leads",
+          "IEEE CASS VSSUT Chapter · 2026-2027",
+          "IEEE Computer Society VSSUT Chapter · 2026-2027",
+          "IEEE Sensors Council VSSUT Chapter · 2026-2027",
+          "IEEE ComSoc VSSUT Chapter · 2026-2027",
+          "IEEE IES VSSUT Chapter · 2026-2027",
+          "IEEE WIE VSSUT Chapter · 2026-2027",
+        ],
+      },
+      {
+        key: "chapterLabel",
+        label: "Chapter Label",
+        type: "creatableSelect",
+        allowEmpty: true,
+        options: [
+          "Student Branch",
+          "CASS",
+          "CS",
+          "Sensors Council",
+          "ComSoc",
+          "IES",
+          "WIE AG",
+          "IEEE VSSUT Student Branch",
+          "IEEE VSSUT WIE AG",
+          "IEEE VSSUT IES Student Chapter",
+        ],
+      },
+      {
+        key: "session",
+        label: "Session Year",
+        type: "creatableSelect",
+        options: ["2026-2027", "2025-2026", "2027-2028", "2024-2025"],
+      },
       { key: "photo", label: "Photo / DP", type: "image", publicIdKey: "photoPublicId" },
       { key: "linkedin", label: "LinkedIn URL" },
       { key: "email", label: "Email" },
@@ -73,12 +144,63 @@ const SCHEMAS = {
       },
       { key: "dateRange", label: "Date Range", placeholder: "12 Oct 2026" },
       { key: "displayDate", label: "Display Date", placeholder: "12 Oct 2026" },
-      { key: "time", label: "Schedule / Time" },
-      { key: "venue", label: "Venue" },
-      { key: "managedBy", label: "Organised By (comma-separated)", type: "csv" },
+      {
+        key: "time",
+        label: "Schedule / Time",
+        type: "creatableSelect",
+        allowEmpty: true,
+        options: [
+          "10:00 AM – 1:00 PM",
+          "2:00 PM – 5:00 PM",
+          "10:00 AM – 4:00 PM",
+          "Full Day",
+          "TBA",
+          "Hands-on Lab Sessions",
+          "Guest Lectures & Panels",
+        ],
+      },
+      {
+        key: "venue",
+        label: "Venue",
+        type: "creatableSelect",
+        options: [
+          "VSSUT Campus, Burla",
+          "Biju Patnaik E-Learning Center, VSSUT",
+          "VSSUT Auditorium, Burla",
+          "Online (Google Meet / Zoom)",
+          "Hybrid",
+          "TBA",
+        ],
+      },
+      {
+        key: "managedBy",
+        label: "Organised By",
+        type: "creatableMulti",
+        optionsSource: "societies",
+        options: [
+          "IEEE VSSUT Student Branch",
+          "CASS",
+          "CS",
+          "Sensors Council",
+          "ComSoc",
+          "IES",
+          "WIE AG",
+        ],
+      },
       { key: "poster", label: "Poster Image", type: "image", publicIdKey: "posterPublicId" },
       { key: "registrationUrl", label: "External Registration URL (optional fallback)" },
-      { key: "coordinator", label: "Coordinator Info" },
+      {
+        key: "meetingLink",
+        label: "Private Meeting Link (Online Events — sent only by email)",
+        placeholder: "https://meet.google.com/...",
+      },
+      {
+        key: "coordinator",
+        label: "Coordinator Info",
+        type: "creatableSelect",
+        allowEmpty: true,
+        optionsSource: "ecMembers",
+      },
       { key: "description", label: "Description", type: "textarea" },
       { key: "customFields", label: "Custom Registration Fields", type: "customFields" },
       { key: "order", label: "Display Order", type: "number" },
@@ -98,6 +220,7 @@ const SCHEMAS = {
       poster: "",
       posterPublicId: "",
       registrationUrl: "",
+      meetingLink: "",
       coordinator: "",
       description: "",
       order: 0,
@@ -110,7 +233,13 @@ const SCHEMAS = {
     title: "Societies & Affinity Groups",
     fields: [
       { key: "slug", label: "Slug", required: true },
-      { key: "code", label: "Code", required: true, placeholder: "CASS" },
+      {
+        key: "code",
+        label: "Code",
+        type: "creatableSelect",
+        required: true,
+        options: ["CASS", "CS", "Sensors Council", "ComSoc", "IES", "WIE AG"],
+      },
       { key: "name", label: "Full Name", required: true },
       {
         key: "type",
@@ -118,8 +247,20 @@ const SCHEMAS = {
         type: "select",
         options: ["Society", "Council", "Affinity Group", "Community"],
       },
-      { key: "facultyAdvisor", label: "Faculty Advisor" },
-      { key: "leads", label: "Leads (comma-separated)", type: "csv" },
+      {
+        key: "facultyAdvisor",
+        label: "Faculty Advisor",
+        type: "creatableSelect",
+        allowEmpty: true,
+        optionsSource: "facultyMembers",
+      },
+      {
+        key: "leads",
+        label: "Leads",
+        type: "creatableMulti",
+        optionsSource: "ecMembers",
+        options: [],
+      },
       { key: "logo", label: "Logo Image", type: "image", publicIdKey: "logoPublicId" },
       { key: "link", label: "External Link" },
       { key: "description", label: "Description", type: "textarea" },
@@ -152,9 +293,35 @@ const SCHEMAS = {
         publicIdKey: "imagePublicId",
         required: true,
       },
-      { key: "category", label: "Category", placeholder: "Events / Campus / Achievements" },
-      { key: "eventTag", label: "Event Tag" },
-      { key: "date", label: "Date / Year", placeholder: "2026" },
+      {
+        key: "category",
+        label: "Category",
+        type: "creatableSelect",
+        options: [
+          "Events",
+          "Campus",
+          "Achievements",
+          "Workshops",
+          "Seminars",
+          "Hackathons",
+          "Competitions",
+          "Team",
+        ],
+      },
+      {
+        key: "eventTag",
+        label: "Event Tag",
+        type: "creatableSelect",
+        allowEmpty: true,
+        optionsSource: "eventTitles",
+        options: ["VSSUT Burla", "Annual Session"],
+      },
+      {
+        key: "date",
+        label: "Date / Year",
+        type: "creatableSelect",
+        options: ["2026", "2025", "2027", "2026-2027", "2025-2026"],
+      },
       { key: "caption", label: "Caption", type: "textarea" },
       { key: "order", label: "Display Order", type: "number" },
     ],
@@ -175,9 +342,39 @@ const SCHEMAS = {
     title: "Achievements",
     fields: [
       { key: "title", label: "Title", required: true },
-      { key: "awardType", label: "Award / Milestone Type" },
-      { key: "year", label: "Year", placeholder: "2026" },
-      { key: "recipient", label: "Recipient" },
+      {
+        key: "awardType",
+        label: "Award / Milestone Type",
+        type: "creatableSelect",
+        options: [
+          "Recognition",
+          "International Representation",
+          "National Award",
+          "Regional Award",
+          "Branch Milestone",
+          "Technical Outreach",
+          "Best Chapter Award",
+          "Research Publication",
+        ],
+      },
+      {
+        key: "year",
+        label: "Year",
+        type: "creatableSelect",
+        options: ["2026", "2025", "2027", "2026-2027", "2025-2026"],
+      },
+      {
+        key: "recipient",
+        label: "Recipient",
+        type: "creatableSelect",
+        allowEmpty: true,
+        optionsSource: "ecMembers",
+        options: [
+          "IEEE VSSUT Student Branch",
+          "IEEE VSSUT Student Branch Team",
+          "Chapters & Student Leads",
+        ],
+      },
       { key: "imageUrl", label: "Award Image", type: "image", publicIdKey: "imagePublicId" },
       { key: "link", label: "Reference Link" },
       { key: "description", label: "Description", type: "textarea" },
@@ -211,6 +408,62 @@ export default function CollectionEditor({ sectionKey }) {
   const [form, setForm] = useState(schema.defaults);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState({ type: "", message: "" });
+  const [refOptions, setRefOptions] = useState({
+    ecMembers: [],
+    facultyMembers: [],
+    societies: [],
+    eventTitles: [],
+  });
+
+  useEffect(() => {
+    let active = true;
+    Promise.allSettled([
+      apiRequest("/api/ec-members"),
+      apiRequest("/api/societies"),
+      apiRequest("/api/events"),
+    ]).then(([ecRes, socRes, evRes]) => {
+      if (!active) return;
+      const ecItems =
+        ecRes.status === "fulfilled" && Array.isArray(ecRes.value?.items)
+          ? ecRes.value.items
+          : [];
+      const socItems =
+        socRes.status === "fulfilled" && Array.isArray(socRes.value?.items)
+          ? socRes.value.items
+          : [];
+      const evItems =
+        evRes.status === "fulfilled" && Array.isArray(evRes.value?.items)
+          ? evRes.value.items
+          : [];
+
+      setRefOptions({
+        ecMembers: ecItems.map((m) => m.name).filter(Boolean),
+        facultyMembers: ecItems
+          .filter((m) => m.section === "authorising_body")
+          .map((m) => m.name)
+          .filter(Boolean),
+        societies: socItems.map((s) => s.code).filter(Boolean),
+        eventTitles: evItems.map((e) => e.title).filter(Boolean),
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [sectionKey]);
+
+  const fieldOptionsMap = useMemo(() => {
+    const map = {};
+    schema.fields.forEach((f) => {
+      if (f.type !== "creatableSelect" && f.type !== "creatableMulti") return;
+      const existingVals = items.flatMap((it) => {
+        const v = it[f.key];
+        return Array.isArray(v) ? v : v ? [v] : [];
+      });
+      const sourceVals = f.optionsSource ? refOptions[f.optionsSource] || [] : [];
+      map[f.key] = [...(f.options || []), ...sourceVals, ...existingVals];
+    });
+    return map;
+  }, [schema.fields, items, refOptions]);
 
   const loadItems = useCallback(async () => {
     setLoading(true);
@@ -237,8 +490,8 @@ export default function CollectionEditor({ sectionKey }) {
     setEditingId(item._id);
     const next = { ...schema.defaults };
     schema.fields.forEach((f) => {
-      if (f.type === "csv") {
-        next[f.key] = Array.isArray(item[f.key]) ? item[f.key].join(", ") : "";
+      if (f.type === "csv" || f.type === "creatableMulti") {
+        next[f.key] = Array.isArray(item[f.key]) ? item[f.key] : [];
       } else if (f.type === "customFields") {
         next[f.key] = Array.isArray(item[f.key]) ? item[f.key] : [];
       } else {
@@ -264,11 +517,13 @@ export default function CollectionEditor({ sectionKey }) {
 
     const payload = { ...form };
     schema.fields.forEach((f) => {
-      if (f.type === "csv") {
-        payload[f.key] = String(payload[f.key] || "")
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
+      if (f.type === "csv" || f.type === "creatableMulti") {
+        payload[f.key] = Array.isArray(payload[f.key])
+          ? payload[f.key].map((s) => String(s || "").trim()).filter(Boolean)
+          : String(payload[f.key] || "")
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean);
       } else if (f.type === "number") {
         payload[f.key] = Number(payload[f.key] || 0);
       }
@@ -456,6 +711,32 @@ export default function CollectionEditor({ sectionKey }) {
                       </option>
                     ))}
                   </select>
+                ) : field.type === "creatableSelect" ? (
+                  <CreatableSelect
+                    id={`ed-${sectionKey}-${field.key}`}
+                    value={value}
+                    required={field.required}
+                    allowEmpty={Boolean(field.allowEmpty)}
+                    emptyLabel={`— Select ${field.label} —`}
+                    options={fieldOptionsMap[field.key] || field.options || []}
+                    placeholder={`Enter new ${field.label.toLowerCase()}…`}
+                    addLabel={`+ Add new ${field.label.toLowerCase()}…`}
+                    onChange={(nextVal) =>
+                      setForm({ ...form, [field.key]: nextVal })
+                    }
+                  />
+                ) : field.type === "creatableMulti" ? (
+                  <CreatableMultiSelect
+                    id={`ed-${sectionKey}-${field.key}`}
+                    value={form[field.key] || []}
+                    options={fieldOptionsMap[field.key] || field.options || []}
+                    selectPrompt={`Select ${field.label.toLowerCase()}…`}
+                    placeholder={`Enter new ${field.label.toLowerCase()}…`}
+                    addLabel={`+ Add new ${field.label.toLowerCase()}…`}
+                    onChange={(nextArr) =>
+                      setForm({ ...form, [field.key]: nextArr })
+                    }
+                  />
                 ) : field.type === "textarea" ? (
                   <textarea
                     id={`ed-${sectionKey}-${field.key}`}

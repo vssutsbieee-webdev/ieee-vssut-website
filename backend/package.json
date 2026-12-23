@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "seed": "node src/seed.js"
+    "seed": "node src/seed.js",
+    "test": "node --test src/tests/api.test.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -20,6 +21,7 @@
     "google-auth-library": "^11.4.1",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.6",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "nodemailer": "^11.1.0"
   }
 }

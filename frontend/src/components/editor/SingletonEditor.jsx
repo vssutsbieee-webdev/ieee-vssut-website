@@ -1,6 +1,46 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../../services/api.js";
 import ImageField from "../ImageField.jsx";
+import { CreatableSelect } from "./CreatableField.jsx";
+
+const EYEBROW_PRESETS = [
+  "IEEE STUDENT BRANCH / VSSUT BURLA",
+  "CAMPUS SPOTLIGHT",
+  "UPCOMING EVENT",
+  "LIVE EVENT",
+  "SOCIETY UPDATE",
+  "ACHIEVEMENT HIGHLIGHT",
+];
+
+const CAPTION_PRESETS = [
+  "VSSUT CAMPUS, BURLA",
+  "BIJU PATNAIK E-LEARNING CENTER",
+  "SAMBALPUR, ODISHA",
+  "IEEE VSSUT STUDENT BRANCH",
+];
+
+const CTA_LABEL_PRESETS = [
+  "Explore the branch",
+  "View Events",
+  "Explore Gallery",
+  "Meet the Committee",
+  "Explore Societies",
+  "Join IEEE",
+  "Contact Us",
+];
+
+const CTA_LINK_PRESETS = [
+  "/about",
+  "/events",
+  "/events?status=live",
+  "/events?status=upcoming",
+  "/ec-members",
+  "/societies",
+  "/gallery",
+  "/contact",
+  "#membership",
+];
+import ContactInboxPanel from "./ContactInboxPanel.jsx";
 
 function linesToArray(text) {
   return String(text || "")
@@ -61,25 +101,29 @@ export default function SingletonEditor({ sectionKey }) {
   }
 
   return (
-    <div className="panel-card editor-card">
-      {feedback.message && (
-        <div
-          className={`alert alert--${feedback.type}`}
-          role={feedback.type === "error" ? "alert" : "status"}
-        >
-          {feedback.message}
-        </div>
-      )}
+    <div className="editor-stack">
+      <div className="panel-card editor-card">
+        {feedback.message && (
+          <div
+            className={`alert alert--${feedback.type}`}
+            role={feedback.type === "error" ? "alert" : "status"}
+          >
+            {feedback.message}
+          </div>
+        )}
 
-      {sectionKey === "home" && (
-        <HomeForm data={data} setData={setData} onSave={handleSave} saving={saving} />
-      )}
-      {sectionKey === "about" && (
-        <AboutForm data={data} setData={setData} onSave={handleSave} saving={saving} />
-      )}
-      {sectionKey === "contact" && (
-        <ContactForm data={data} setData={setData} onSave={handleSave} saving={saving} />
-      )}
+        {sectionKey === "home" && (
+          <HomeForm data={data} setData={setData} onSave={handleSave} saving={saving} />
+        )}
+        {sectionKey === "about" && (
+          <AboutForm data={data} setData={setData} onSave={handleSave} saving={saving} />
+        )}
+        {sectionKey === "contact" && (
+          <ContactForm data={data} setData={setData} onSave={handleSave} saving={saving} />
+        )}
+      </div>
+
+      {sectionKey === "contact" && <ContactInboxPanel />}
     </div>
   );
 }
@@ -202,9 +246,15 @@ function HomeForm({ data, setData, onSave, saving }) {
           <div className="editor-grid-2">
             <div className="form-field">
               <label>Eyebrow</label>
-              <input
+              <CreatableSelect
+                id={`slide-eyebrow-${idx}`}
                 value={slide.eyebrow || ""}
-                onChange={(e) => updateSlide(idx, { eyebrow: e.target.value })}
+                options={EYEBROW_PRESETS}
+                allowEmpty
+                emptyLabel="— Select eyebrow —"
+                placeholder="Enter custom eyebrow…"
+                addLabel="+ Add new eyebrow…"
+                onChange={(val) => updateSlide(idx, { eyebrow: val })}
               />
             </div>
             <div className="form-field">
@@ -237,43 +287,67 @@ function HomeForm({ data, setData, onSave, saving }) {
             </div>
             <div className="form-field">
               <label>Caption Badge</label>
-              <input
+              <CreatableSelect
+                id={`slide-caption-${idx}`}
                 value={slide.caption || ""}
-                onChange={(e) => updateSlide(idx, { caption: e.target.value })}
+                options={CAPTION_PRESETS}
+                allowEmpty
+                emptyLabel="— Select caption —"
+                placeholder="Enter custom caption…"
+                addLabel="+ Add new caption…"
+                onChange={(val) => updateSlide(idx, { caption: val })}
               />
             </div>
             <div className="form-field">
               <label>Primary CTA Label</label>
-              <input
+              <CreatableSelect
+                id={`slide-cta-label-${idx}`}
                 value={slide.ctaLabel || ""}
-                onChange={(e) => updateSlide(idx, { ctaLabel: e.target.value })}
+                options={CTA_LABEL_PRESETS}
+                allowEmpty
+                emptyLabel="— None —"
+                placeholder="Enter button label…"
+                addLabel="+ Add new label…"
+                onChange={(val) => updateSlide(idx, { ctaLabel: val })}
               />
             </div>
             <div className="form-field">
               <label>Primary CTA Link</label>
-              <input
+              <CreatableSelect
+                id={`slide-cta-link-${idx}`}
                 value={slide.ctaLink || ""}
-                onChange={(e) => updateSlide(idx, { ctaLink: e.target.value })}
+                options={CTA_LINK_PRESETS}
+                allowEmpty
+                emptyLabel="— None —"
+                placeholder="e.g. /events or https://…"
+                addLabel="+ Add new link…"
+                onChange={(val) => updateSlide(idx, { ctaLink: val })}
               />
             </div>
             <div className="form-field">
               <label>Secondary CTA Label</label>
-              <input
+              <CreatableSelect
+                id={`slide-sec-cta-label-${idx}`}
                 value={slide.secondaryCtaLabel || ""}
-                placeholder="e.g. Join IEEE"
-                onChange={(e) =>
-                  updateSlide(idx, { secondaryCtaLabel: e.target.value })
-                }
+                options={CTA_LABEL_PRESETS}
+                allowEmpty
+                emptyLabel="— None —"
+                placeholder="Enter button label…"
+                addLabel="+ Add new label…"
+                onChange={(val) => updateSlide(idx, { secondaryCtaLabel: val })}
               />
             </div>
             <div className="form-field">
               <label>Secondary CTA Link</label>
-              <input
+              <CreatableSelect
+                id={`slide-sec-cta-link-${idx}`}
                 value={slide.secondaryCtaLink || ""}
+                options={CTA_LINK_PRESETS}
+                allowEmpty
+                emptyLabel="— None —"
                 placeholder="e.g. #membership or /gallery"
-                onChange={(e) =>
-                  updateSlide(idx, { secondaryCtaLink: e.target.value })
-                }
+                addLabel="+ Add new link…"
+                onChange={(val) => updateSlide(idx, { secondaryCtaLink: val })}
               />
             </div>
           </div>

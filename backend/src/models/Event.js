@@ -48,6 +48,9 @@ const eventSchema = new mongoose.Schema(
     shortLabel: { type: String, default: "IEEE VSSUT SB" },
     description: { type: String, default: "" },
     registrationUrl: { type: String, default: "" },
+    // Private meeting link for Online events — excluded from public GET responses,
+    // sent only inside confirmation emails to registered participants.
+    meetingLink: { type: String, default: "", select: false },
     contact: { type: String, default: "IEEE VSSUT Student Branch · Burla, Odisha" },
     coordinator: { type: String, default: "" },
     order: { type: Number, default: 0 },

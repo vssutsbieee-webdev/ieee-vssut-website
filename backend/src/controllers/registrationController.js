@@ -1,19 +1,24 @@
 import mongoose from "mongoose";
 import Event from "../models/Event.js";
 import EventRegistration from "../models/EventRegistration.js";
+import { sendRegistrationReceipt } from "../services/emailService.js";
 
-async function findEventByParam(param) {
+async function findEventByParam(param, includePrivate = false) {
   let event = null;
   if (mongoose.Types.ObjectId.isValid(param)) {
-    event = await Event.findById(param);
+    const q = Event.findById(param);
+    if (includePrivate) q.select("+meetingLink");
+    event = await q;
   }
   if (!event) {
-    event = await Event.findOne({ slug: param });
+    const q = Event.findOne({ slug: param });
+    if (includePrivate) q.select("+meetingLink");
+    event = await q;
   }
   return event;
 }
 
-function escapeCsvCell(value) {
+export function escapeCsvCell(value) {
   if (value === null || value === undefined) return "";
   let str = typeof value === "boolean" ? (value ? "Yes" : "No") : String(value);
   // Protect against spreadsheet formula injection
@@ -49,7 +54,7 @@ export async function getMyRegistrationStatus(req, res) {
 
 export async function submitRegistration(req, res) {
   try {
-    const event = await findEventByParam(req.params.eventId);
+    const event = await findEventByParam(req.params.eventId, true);
     if (!event) {
       return res.status(404).json({ error: "Event not found" });
     }
@@ -174,9 +179,23 @@ export async function submitRegistration(req, res) {
       customResponses: sanitizedCustom,
     });
 
+    // Send confirmation email asynchronously (non-blocking)
+    let emailStatus = "skipped";
+    try {
+      const mailRes = await sendRegistrationReceipt({ event, registration });
+      emailStatus = mailRes.sent ? "sent" : mailRes.reason || "skipped";
+      if (!mailRes.sent && mailRes.reason !== "not_configured") {
+        console.warn("Registration email not sent:", mailRes.reason);
+      }
+    } catch (mailErr) {
+      console.warn("Registration email error:", mailErr.message);
+      emailStatus = "error";
+    }
+
     return res.status(201).json({
       message: "Registration submitted successfully!",
       registration,
+      emailStatus,
     });
   } catch (err) {
     if (err.code === 11000) {
