@@ -34,6 +34,7 @@ const userSchema = new mongoose.Schema(
       default: "local",
     },
     avatar: { type: String, default: "" },
+    avatarPublicId: { type: String, default: "" },
     ieeeMemberId: { type: String, default: "", trim: true },
     bio: { type: String, default: "", maxlength: 400 },
     role: {
@@ -59,6 +60,7 @@ userSchema.methods.toSafeJSON = function toSafeJSON() {
     name: this.name,
     email: this.email,
     avatar: this.avatar || "",
+    avatarPublicId: this.avatarPublicId || "",
     ieeeMemberId: this.ieeeMemberId || "",
     bio: this.bio || "",
     authProvider: this.authProvider,

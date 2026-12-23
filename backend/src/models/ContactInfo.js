@@ -21,6 +21,7 @@ const contactInfoSchema = new mongoose.Schema(
     },
     mapEmbedUrl: { type: String, default: "" },
     campusImageUrl: { type: String, default: "/images/about-campus.jpg" },
+    campusImagePublicId: { type: String, default: "" },
     campusCaption: {
       type: String,
       default: "Veer Surendra Sai University of Technology, Burla, Odisha 768018",

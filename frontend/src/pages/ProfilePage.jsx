@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import PageBanner from "../components/PageBanner.jsx";
+import ImageField from "../components/ImageField.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { PERMISSION_SECTIONS } from "../services/api.js";
 
@@ -9,6 +10,7 @@ export default function ProfilePage() {
   const [form, setForm] = useState({
     name: "",
     avatar: "",
+    avatarPublicId: "",
     ieeeMemberId: "",
     bio: "",
   });
@@ -20,6 +22,7 @@ export default function ProfilePage() {
       setForm({
         name: user.name || "",
         avatar: user.avatar || "",
+        avatarPublicId: user.avatarPublicId || "",
         ieeeMemberId: user.ieeeMemberId || "",
         bio: user.bio || "",
       });
@@ -102,16 +105,16 @@ export default function ProfilePage() {
               />
             </div>
 
-            <div className="form-field">
-              <label htmlFor="prof-avatar">Profile Photo URL (optional)</label>
-              <input
-                id="prof-avatar"
-                type="url"
-                placeholder="https://..."
-                value={form.avatar}
-                onChange={(e) => setForm({ ...form, avatar: e.target.value })}
-              />
-            </div>
+            <ImageField
+              id="prof-avatar"
+              label="Profile Photo"
+              value={form.avatar}
+              publicId={form.avatarPublicId}
+              section="avatars"
+              onChange={({ url, publicId }) =>
+                setForm({ ...form, avatar: url, avatarPublicId: publicId })
+              }
+            />
 
             <div className="form-field">
               <label htmlFor="prof-bio">Short Bio</label>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "../../services/api.js";
+import ImageField from "../ImageField.jsx";
 
 const SCHEMAS = {
   ec_members: {
@@ -17,12 +18,14 @@ const SCHEMAS = {
       {
         key: "groupKey",
         label: "Group Key",
-        placeholder: "student-branch, cass, cs, sensors-council, comsoc, ies, wie, faculty-advisors, branch-counsellor",
+        placeholder:
+          "student-branch, cass, cs, sensors-council, comsoc, ies, wie, faculty-advisors, branch-counsellor",
         required: true,
       },
       { key: "subGroup", label: "Sub-group", placeholder: "Core Office Bearers / Team Leads" },
       { key: "chapterLabel", label: "Chapter Label" },
-      { key: "photo", label: "Photo / DP URL" },
+      { key: "session", label: "Session Year", placeholder: "2026-2027" },
+      { key: "photo", label: "Photo / DP", type: "image", publicIdKey: "photoPublicId" },
       { key: "linkedin", label: "LinkedIn URL" },
       { key: "email", label: "Email" },
       { key: "order", label: "Display Order", type: "number" },
@@ -34,13 +37,14 @@ const SCHEMAS = {
       groupKey: "student-branch",
       subGroup: "Core Office Bearers",
       chapterLabel: "Student Branch",
+      session: "2026-2027",
       photo: "",
+      photoPublicId: "",
       linkedin: "",
       email: "",
       order: 0,
     },
-    previewImg: "photo",
-    summary: (item) => `${item.role} · ${item.groupKey}`,
+    summary: (item) => `${item.role} · ${item.groupKey} (${item.session || "2026-2027"})`,
   },
   events: {
     endpoint: "/api/events",
@@ -59,7 +63,7 @@ const SCHEMAS = {
       { key: "time", label: "Schedule / Time" },
       { key: "venue", label: "Venue" },
       { key: "managedBy", label: "Organised By (comma-separated)", type: "csv" },
-      { key: "poster", label: "Poster Image URL" },
+      { key: "poster", label: "Poster Image", type: "image", publicIdKey: "posterPublicId" },
       { key: "registrationUrl", label: "Registration URL" },
       { key: "coordinator", label: "Coordinator Info" },
       { key: "description", label: "Description", type: "textarea" },
@@ -75,12 +79,12 @@ const SCHEMAS = {
       venue: "VSSUT Campus, Burla",
       managedBy: ["IEEE VSSUT Student Branch"],
       poster: "",
+      posterPublicId: "",
       registrationUrl: "",
       coordinator: "",
       description: "",
       order: 0,
     },
-    previewImg: "poster",
     summary: (item) => `${item.status.toUpperCase()} · ${item.dateRange || "TBA"}`,
   },
   societies: {
@@ -98,7 +102,7 @@ const SCHEMAS = {
       },
       { key: "facultyAdvisor", label: "Faculty Advisor" },
       { key: "leads", label: "Leads (comma-separated)", type: "csv" },
-      { key: "logo", label: "Logo URL" },
+      { key: "logo", label: "Logo Image", type: "image", publicIdKey: "logoPublicId" },
       { key: "link", label: "External Link" },
       { key: "description", label: "Description", type: "textarea" },
       { key: "order", label: "Display Order", type: "number" },
@@ -111,11 +115,11 @@ const SCHEMAS = {
       facultyAdvisor: "",
       leads: [],
       logo: "",
+      logoPublicId: "",
       link: "",
       description: "",
       order: 0,
     },
-    previewImg: "logo",
     summary: (item) => `${item.code} · ${item.type}`,
   },
   gallery: {
@@ -123,23 +127,29 @@ const SCHEMAS = {
     title: "Gallery Items",
     fields: [
       { key: "title", label: "Title", required: true },
-      { key: "imageUrl", label: "Image URL", required: true },
+      {
+        key: "imageUrl",
+        label: "Gallery Photo",
+        type: "image",
+        publicIdKey: "imagePublicId",
+        required: true,
+      },
       { key: "category", label: "Category", placeholder: "Events / Campus / Achievements" },
       { key: "eventTag", label: "Event Tag" },
-      { key: "date", label: "Date / Year" },
+      { key: "date", label: "Date / Year", placeholder: "2026" },
       { key: "caption", label: "Caption", type: "textarea" },
       { key: "order", label: "Display Order", type: "number" },
     ],
     defaults: {
       title: "",
       imageUrl: "",
+      imagePublicId: "",
       category: "Events",
       eventTag: "",
       date: "2026",
       caption: "",
       order: 0,
     },
-    previewImg: "imageUrl",
     summary: (item) => `${item.category}${item.date ? ` · ${item.date}` : ""}`,
   },
   achievements: {
@@ -148,9 +158,9 @@ const SCHEMAS = {
     fields: [
       { key: "title", label: "Title", required: true },
       { key: "awardType", label: "Award / Milestone Type" },
-      { key: "year", label: "Year" },
+      { key: "year", label: "Year", placeholder: "2026" },
       { key: "recipient", label: "Recipient" },
-      { key: "imageUrl", label: "Image URL" },
+      { key: "imageUrl", label: "Award Image", type: "image", publicIdKey: "imagePublicId" },
       { key: "link", label: "Reference Link" },
       { key: "description", label: "Description", type: "textarea" },
       { key: "order", label: "Display Order", type: "number" },
@@ -161,11 +171,11 @@ const SCHEMAS = {
       year: "2026",
       recipient: "",
       imageUrl: "",
+      imagePublicId: "",
       link: "",
       description: "",
       order: 0,
     },
-    previewImg: "imageUrl",
     summary: (item) => `${item.awardType || "Award"} · ${item.year || ""}`,
   },
 };
@@ -207,6 +217,9 @@ export default function CollectionEditor({ sectionKey }) {
       } else {
         next[f.key] = item[f.key] ?? schema.defaults[f.key];
       }
+      if (f.publicIdKey) {
+        next[f.publicIdKey] = item[f.publicIdKey] || "";
+      }
     });
     setForm(next);
     window.scrollTo({ top: 180, behavior: "smooth" });
@@ -240,7 +253,7 @@ export default function CollectionEditor({ sectionKey }) {
           method: "PUT",
           body: JSON.stringify(payload),
         });
-        setFeedback({ type: "success", message: "Record updated." });
+        setFeedback({ type: "success", message: "Record updated (old Cloudinary image cleaned up if replaced)." });
       } else {
         await apiRequest(schema.endpoint, {
           method: "POST",
@@ -258,19 +271,32 @@ export default function CollectionEditor({ sectionKey }) {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Delete this record permanently?")) return;
+    if (
+      !window.confirm(
+        "Delete this record permanently from BOTH MongoDB and Cloudinary?"
+      )
+    ) {
+      return;
+    }
     setFeedback({ type: "", message: "" });
     try {
-      await apiRequest(`${schema.endpoint}/${id}`, { method: "DELETE" });
-      setFeedback({ type: "success", message: "Record deleted." });
+      const res = await apiRequest(`${schema.endpoint}/${id}`, {
+        method: "DELETE",
+      });
+      setFeedback({
+        type: "success",
+        message: `Deleted from MongoDB${
+          res.deletedAssets > 0
+            ? ` and removed ${res.deletedAssets} image(s) from Cloudinary.`
+            : "."
+        }`,
+      });
       if (editingId === id) resetForm();
       await loadItems();
     } catch (err) {
       setFeedback({ type: "error", message: err.message || "Delete failed." });
     }
   };
-
-  const previewUrl = schema.previewImg ? form[schema.previewImg] : "";
 
   return (
     <div className="editor-split">
@@ -295,6 +321,28 @@ export default function CollectionEditor({ sectionKey }) {
 
         <div className="editor-grid-2">
           {schema.fields.map((field) => {
+            if (field.type === "image") {
+              return (
+                <div key={field.key} className="editor-span-2">
+                  <ImageField
+                    id={`ed-${sectionKey}-${field.key}`}
+                    label={field.label}
+                    value={form[field.key] || ""}
+                    publicId={form[field.publicIdKey] || ""}
+                    section={sectionKey}
+                    required={field.required}
+                    onChange={({ url, publicId }) =>
+                      setForm({
+                        ...form,
+                        [field.key]: url,
+                        [field.publicIdKey]: publicId,
+                      })
+                    }
+                  />
+                </div>
+              );
+            }
+
             const value =
               field.type === "csv" && Array.isArray(form[field.key])
                 ? form[field.key].join(", ")
@@ -351,14 +399,6 @@ export default function CollectionEditor({ sectionKey }) {
           })}
         </div>
 
-        {previewUrl && (
-          <img
-            src={previewUrl}
-            alt="Preview"
-            className="editor-img-preview"
-          />
-        )}
-
         <button type="submit" className="btn btn--primary" disabled={saving}>
           {saving ? "Saving…" : editingId ? "Update Record" : "Add Record"}
         </button>
@@ -369,7 +409,9 @@ export default function CollectionEditor({ sectionKey }) {
         {loading ? (
           <p className="loading-text">Loading records…</p>
         ) : items.length === 0 ? (
-          <p className="section-subtitle">No records yet. Add one using the form.</p>
+          <p className="section-subtitle">
+            No records yet. Add one using the form.
+          </p>
         ) : (
           <div className="editor-items-list">
             {items.map((item) => (

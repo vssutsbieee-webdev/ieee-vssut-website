@@ -6,6 +6,7 @@ const heroSlideSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true },
     subtitle: { type: String, default: "" },
     imageUrl: { type: String, default: "" },
+    imagePublicId: { type: String, default: "" },
     caption: { type: String, default: "VSSUT CAMPUS, BURLA" },
     ctaLabel: { type: String, default: "Explore the branch" },
     ctaLink: { type: String, default: "/about" },
@@ -26,6 +27,7 @@ const homeContentSchema = new mongoose.Schema(
     overviewPara1: { type: String, default: "" },
     overviewPara2: { type: String, default: "" },
     overviewImageUrl: { type: String, default: "/images/about-campus.jpg" },
+    overviewImagePublicId: { type: String, default: "" },
     overviewCaption: {
       type: String,
       default: "Veer Surendra Sai University of Technology, Burla",

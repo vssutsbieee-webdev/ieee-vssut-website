@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../../services/api.js";
+import ImageField from "../ImageField.jsx";
 
 function linesToArray(text) {
   return String(text || "")
@@ -92,6 +93,7 @@ function getDefaults(sectionKey) {
       overviewPara1: "",
       overviewPara2: "",
       overviewImageUrl: "/images/about-campus.jpg",
+      overviewImagePublicId: "",
       overviewCaption: "",
       universityUrl: "https://www.vssut.ac.in",
     };
@@ -104,6 +106,7 @@ function getDefaults(sectionKey) {
       sectionHeading: "Engineering beyond the classroom",
       paragraphs: [],
       imageUrl: "/images/about-campus.jpg",
+      imagePublicId: "",
       imageCaption: "",
       universityUrl: "https://www.vssut.ac.in",
       pillars: [],
@@ -118,6 +121,7 @@ function getDefaults(sectionKey) {
     universityContactUrl: "https://www.vssut.ac.in/contact-us.php",
     mapEmbedUrl: "",
     campusImageUrl: "/images/about-campus.jpg",
+    campusImagePublicId: "",
     campusCaption: "",
     socialLinks: [],
   };
@@ -126,8 +130,8 @@ function getDefaults(sectionKey) {
 function HomeForm({ data, setData, onSave, saving }) {
   const slides = data.slides || [];
 
-  const updateSlide = (idx, field, value) => {
-    const next = slides.map((s, i) => (i === idx ? { ...s, [field]: value } : s));
+  const updateSlide = (idx, patch) => {
+    const next = slides.map((s, i) => (i === idx ? { ...s, ...patch } : s));
     setData({ ...data, slides: next });
   };
 
@@ -141,6 +145,7 @@ function HomeForm({ data, setData, onSave, saving }) {
           title: "New Slide Heading",
           subtitle: "",
           imageUrl: "",
+          imagePublicId: "",
           caption: "VSSUT CAMPUS, BURLA",
           ctaLabel: "Explore",
           ctaLink: "/events",
@@ -189,7 +194,7 @@ function HomeForm({ data, setData, onSave, saving }) {
               <label>Eyebrow</label>
               <input
                 value={slide.eyebrow || ""}
-                onChange={(e) => updateSlide(idx, "eyebrow", e.target.value)}
+                onChange={(e) => updateSlide(idx, { eyebrow: e.target.value })}
               />
             </div>
             <div className="form-field">
@@ -197,7 +202,7 @@ function HomeForm({ data, setData, onSave, saving }) {
               <input
                 required
                 value={slide.title || ""}
-                onChange={(e) => updateSlide(idx, "title", e.target.value)}
+                onChange={(e) => updateSlide(idx, { title: e.target.value })}
               />
             </div>
             <div className="form-field editor-span-2">
@@ -205,46 +210,43 @@ function HomeForm({ data, setData, onSave, saving }) {
               <textarea
                 rows={2}
                 value={slide.subtitle || ""}
-                onChange={(e) => updateSlide(idx, "subtitle", e.target.value)}
+                onChange={(e) => updateSlide(idx, { subtitle: e.target.value })}
               />
             </div>
-            <div className="form-field">
-              <label>Image URL</label>
-              <input
+            <div className="editor-span-2">
+              <ImageField
+                id={`slide-img-${idx}`}
+                label={`Slide ${idx + 1} Banner Image`}
                 value={slide.imageUrl || ""}
-                placeholder="/images/hero-campus.jpg or https://..."
-                onChange={(e) => updateSlide(idx, "imageUrl", e.target.value)}
+                publicId={slide.imagePublicId || ""}
+                section="home"
+                onChange={({ url, publicId }) =>
+                  updateSlide(idx, { imageUrl: url, imagePublicId: publicId })
+                }
               />
             </div>
             <div className="form-field">
               <label>Caption Badge</label>
               <input
                 value={slide.caption || ""}
-                onChange={(e) => updateSlide(idx, "caption", e.target.value)}
+                onChange={(e) => updateSlide(idx, { caption: e.target.value })}
               />
             </div>
             <div className="form-field">
               <label>Primary CTA Label</label>
               <input
                 value={slide.ctaLabel || ""}
-                onChange={(e) => updateSlide(idx, "ctaLabel", e.target.value)}
+                onChange={(e) => updateSlide(idx, { ctaLabel: e.target.value })}
               />
             </div>
             <div className="form-field">
               <label>Primary CTA Link</label>
               <input
                 value={slide.ctaLink || ""}
-                onChange={(e) => updateSlide(idx, "ctaLink", e.target.value)}
+                onChange={(e) => updateSlide(idx, { ctaLink: e.target.value })}
               />
             </div>
           </div>
-          {slide.imageUrl && (
-            <img
-              src={slide.imageUrl}
-              alt={slide.title}
-              className="editor-img-preview"
-            />
-          )}
         </div>
       ))}
 
@@ -257,11 +259,20 @@ function HomeForm({ data, setData, onSave, saving }) {
             onChange={(e) => setData({ ...data, overviewHeading: e.target.value })}
           />
         </div>
-        <div className="form-field">
-          <label>Image URL</label>
-          <input
+        <div className="editor-span-2">
+          <ImageField
+            id="home-overview-img"
+            label="Overview Campus Image"
             value={data.overviewImageUrl || ""}
-            onChange={(e) => setData({ ...data, overviewImageUrl: e.target.value })}
+            publicId={data.overviewImagePublicId || ""}
+            section="home"
+            onChange={({ url, publicId }) =>
+              setData({
+                ...data,
+                overviewImageUrl: url,
+                overviewImagePublicId: publicId,
+              })
+            }
           />
         </div>
         <div className="form-field editor-span-2">
@@ -334,11 +345,16 @@ function AboutForm({ data, setData, onSave, saving }) {
             }
           />
         </div>
-        <div className="form-field">
-          <label>Image URL</label>
-          <input
+        <div className="editor-span-2">
+          <ImageField
+            id="about-page-img"
+            label="About Campus Image"
             value={data.imageUrl || ""}
-            onChange={(e) => setData({ ...data, imageUrl: e.target.value })}
+            publicId={data.imagePublicId || ""}
+            section="about"
+            onChange={({ url, publicId }) =>
+              setData({ ...data, imageUrl: url, imagePublicId: publicId })
+            }
           />
         </div>
         <div className="form-field">
@@ -413,6 +429,22 @@ function ContactForm({ data, setData, onSave, saving }) {
             value={(data.phones || []).join("\n")}
             onChange={(e) =>
               setData({ ...data, phones: linesToArray(e.target.value) })
+            }
+          />
+        </div>
+        <div className="editor-span-2">
+          <ImageField
+            id="contact-campus-img"
+            label="Campus Image"
+            value={data.campusImageUrl || ""}
+            publicId={data.campusImagePublicId || ""}
+            section="contact"
+            onChange={({ url, publicId }) =>
+              setData({
+                ...data,
+                campusImageUrl: url,
+                campusImagePublicId: publicId,
+              })
             }
           />
         </div>

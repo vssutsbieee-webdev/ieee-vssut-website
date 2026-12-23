@@ -47,6 +47,33 @@ export async function apiRequest(path, options = {}) {
   return data;
 }
 
+export async function uploadImageRequest(file, section = "general") {
+  const token = getStoredToken();
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("section", section);
+
+  const headers = {};
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const res = await fetch(`${API_BASE}/api/uploads/image`, {
+    method: "POST",
+    headers,
+    body: formData,
+    credentials: "include",
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = new Error(data.error || `Upload failed (${res.status})`);
+    error.status = res.status;
+    throw error;
+  }
+  return data; // { url, publicId, width, height, bytes }
+}
+
 export const PERMISSION_SECTIONS = [
   { key: "home", label: "Home & Hero Slider" },
   { key: "about", label: "About VSSUT SB" },

@@ -33,6 +33,7 @@ const aboutContentSchema = new mongoose.Schema(
     },
     paragraphs: { type: [String], default: [] },
     imageUrl: { type: String, default: "/images/about-campus.jpg" },
+    imagePublicId: { type: String, default: "" },
     imageCaption: {
       type: String,
       default: "Veer Surendra Sai University of Technology, Burla",

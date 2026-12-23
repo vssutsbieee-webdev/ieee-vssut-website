@@ -4,6 +4,7 @@ const galleryItemSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true },
     imageUrl: { type: String, required: true, trim: true },
+    imagePublicId: { type: String, default: "" },
     category: { type: String, default: "Events", trim: true },
     eventTag: { type: String, default: "", trim: true },
     date: { type: String, default: "" },

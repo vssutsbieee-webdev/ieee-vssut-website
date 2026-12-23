@@ -19,6 +19,7 @@ const ecMemberSchema = new mongoose.Schema(
     subGroup: { type: String, default: "" }, // e.g. "Core Office Bearers", "Team Leads"
     chapterLabel: { type: String, default: "" },
     photo: { type: String, default: "" },
+    photoPublicId: { type: String, default: "" },
     linkedin: { type: String, default: "" },
     email: { type: String, default: "" },
     session: { type: String, default: "2026-2027" },

@@ -15,16 +15,25 @@ import Society from "../models/Society.js";
 
 const router = Router();
 
-// Singleton content routes
-const homeCtrl = createSingletonController(HomeContent);
+// Singleton content routes with Cloudinary cleanup
+const homeCtrl = createSingletonController(HomeContent, {
+  mediaFields: [{ urlKey: "overviewImageUrl", publicIdKey: "overviewImagePublicId" }],
+  arrayMediaFields: [
+    { arrayKey: "slides", urlKey: "imageUrl", publicIdKey: "imagePublicId" },
+  ],
+});
 router.get("/home", homeCtrl.get);
 router.put("/home", verifyAuth, requirePermission("home"), homeCtrl.upsert);
 
-const aboutCtrl = createSingletonController(AboutContent);
+const aboutCtrl = createSingletonController(AboutContent, {
+  mediaFields: [{ urlKey: "imageUrl", publicIdKey: "imagePublicId" }],
+});
 router.get("/about", aboutCtrl.get);
 router.put("/about", verifyAuth, requirePermission("about"), aboutCtrl.upsert);
 
-const contactCtrl = createSingletonController(ContactInfo);
+const contactCtrl = createSingletonController(ContactInfo, {
+  mediaFields: [{ urlKey: "campusImageUrl", publicIdKey: "campusImagePublicId" }],
+});
 router.get("/contact", contactCtrl.get);
 router.put(
   "/contact",
@@ -55,20 +64,25 @@ function mountCollection(path, Model, permissionKey, options = {}) {
 
 mountCollection("/ec-members", ECMember, "ec_members", {
   sortBy: { section: 1, groupKey: 1, order: 1, createdAt: 1 },
+  mediaFields: [{ urlKey: "photo", publicIdKey: "photoPublicId" }],
 });
 mountCollection("/events", Event, "events", {
   sortBy: { order: 1, createdAt: -1 },
   societyField: "managedBy",
+  mediaFields: [{ urlKey: "poster", publicIdKey: "posterPublicId" }],
 });
 mountCollection("/societies", Society, "societies", {
   sortBy: { order: 1, name: 1 },
   societyField: "code",
+  mediaFields: [{ urlKey: "logo", publicIdKey: "logoPublicId" }],
 });
 mountCollection("/gallery", GalleryItem, "gallery", {
   sortBy: { order: 1, createdAt: -1 },
+  mediaFields: [{ urlKey: "imageUrl", publicIdKey: "imagePublicId" }],
 });
 mountCollection("/achievements", Achievement, "achievements", {
   sortBy: { order: 1, year: -1, createdAt: -1 },
+  mediaFields: [{ urlKey: "imageUrl", publicIdKey: "imagePublicId" }],
 });
 
 export default router;

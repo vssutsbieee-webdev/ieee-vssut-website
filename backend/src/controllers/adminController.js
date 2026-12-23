@@ -1,3 +1,5 @@
+import bcrypt from "bcryptjs";
+import { deleteCloudinaryAsset } from "../config/cloudinary.js";
 import {
   buildFullPermissions,
   PERMISSION_KEYS,
@@ -9,6 +11,33 @@ import Event from "../models/Event.js";
 import GalleryItem from "../models/GalleryItem.js";
 import Society from "../models/Society.js";
 import User from "../models/User.js";
+
+const CLEANUP_TARGETS = {
+  events: {
+    Model: Event,
+    urlKey: "poster",
+    publicIdKey: "posterPublicId",
+    filterKey: "status", // e.g. "past"
+  },
+  gallery: {
+    Model: GalleryItem,
+    urlKey: "imageUrl",
+    publicIdKey: "imagePublicId",
+    filterKey: "date",
+  },
+  ec_members: {
+    Model: ECMember,
+    urlKey: "photo",
+    publicIdKey: "photoPublicId",
+    filterKey: "session", // e.g. "2025-2026"
+  },
+  achievements: {
+    Model: Achievement,
+    urlKey: "imageUrl",
+    publicIdKey: "imagePublicId",
+    filterKey: "year", // e.g. "2025"
+  },
+};
 
 export async function listUsers(req, res) {
   try {
@@ -53,7 +82,6 @@ export async function updateUserAccess(req, res) {
       return res.status(404).json({ error: "User not found" });
     }
 
-    // Protect superadmin accounts from being demoted by non-superadmins
     if (target.role === "superadmin" && req.user.role !== "superadmin") {
       return res
         .status(403)
@@ -86,7 +114,9 @@ export async function updateUserAccess(req, res) {
     if (target.role === "superadmin") {
       target.permissions = buildFullPermissions();
     } else if (permissions && typeof permissions === "object") {
-      const nextPerms = { ...(target.permissions?.toObject?.() || target.permissions || {}) };
+      const nextPerms = {
+        ...(target.permissions?.toObject?.() || target.permissions || {}),
+      };
       for (const key of PERMISSION_KEYS) {
         if (permissions[key] !== undefined) {
           nextPerms[key] = Boolean(permissions[key]);
@@ -139,5 +169,106 @@ export async function getAdminStats(_req, res) {
   } catch (err) {
     console.error("getAdminStats error:", err);
     return res.status(500).json({ error: "Failed to load dashboard stats" });
+  }
+}
+
+/**
+ * Superadmin-only yearly/archive dual cleanup (MongoDB + Cloudinary).
+ * Supports `dryRun: true` preview. Live deletion requires password re-entry
+ * and exact phrase confirmation: `DELETE <TARGET>`.
+ */
+export async function cleanupArchive(req, res) {
+  try {
+    const {
+      target,
+      filterValue = "",
+      dryRun = true,
+      confirmPassword = "",
+      confirmPhrase = "",
+    } = req.body || {};
+
+    const config = CLEANUP_TARGETS[target];
+    if (!config) {
+      return res.status(400).json({
+        error: "Invalid cleanup target. Choose events, gallery, ec_members, or achievements.",
+      });
+    }
+
+    const filter = {};
+    const trimmed = String(filterValue || "").trim();
+    if (trimmed) {
+      if (target === "events") {
+        filter.status = trimmed;
+      } else {
+        filter[config.filterKey] = { $regex: trimmed, $options: "i" };
+      }
+    }
+
+    const docs = await config.Model.find(filter).lean();
+    const assetRefs = docs
+      .map(
+        (d) =>
+          d[config.publicIdKey] ||
+          (d[config.urlKey] && String(d[config.urlKey]).includes("res.cloudinary.com")
+            ? d[config.urlKey]
+            : "")
+      )
+      .filter(Boolean);
+
+    if (dryRun) {
+      return res.json({
+        dryRun: true,
+        target,
+        filterValue: trimmed,
+        matchingRecords: docs.length,
+        matchingCloudinaryAssets: assetRefs.length,
+      });
+    }
+
+    // Strict live-deletion verification
+    const expectedPhrase = `DELETE ${target.toUpperCase()}`;
+    if (String(confirmPhrase).trim() !== expectedPhrase) {
+      return res.status(400).json({
+        error: `Confirmation phrase mismatch. Type "${expectedPhrase}" exactly.`,
+      });
+    }
+
+    const freshAdmin = await User.findById(req.user._id).select("+passwordHash");
+    if (!freshAdmin?.passwordHash) {
+      return res.status(400).json({
+        error:
+          "Password re-verification requires a local password set on your superadmin account.",
+      });
+    }
+    const passwordOk = await bcrypt.compare(
+      String(confirmPassword || ""),
+      freshAdmin.passwordHash
+    );
+    if (!passwordOk) {
+      return res.status(401).json({ error: "Incorrect superadmin password." });
+    }
+
+    // Delete Cloudinary assets first
+    const cloudResults = await Promise.allSettled(
+      assetRefs.map((ref) => deleteCloudinaryAsset(ref))
+    );
+    const deletedAssets = cloudResults.filter(
+      (r) => r.status === "fulfilled" && r.value?.deleted
+    ).length;
+    const failedAssets = assetRefs.length - deletedAssets;
+
+    // Delete matching MongoDB records
+    const deleteResult = await config.Model.deleteMany(filter);
+
+    return res.json({
+      dryRun: false,
+      target,
+      deletedRecords: deleteResult.deletedCount,
+      deletedAssets,
+      failedAssets,
+    });
+  } catch (err) {
+    console.error("cleanupArchive error:", err);
+    return res.status(500).json({ error: "Cleanup failed" });
   }
 }

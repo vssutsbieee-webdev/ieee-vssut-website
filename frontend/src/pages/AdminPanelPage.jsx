@@ -5,6 +5,198 @@ import { apiRequest, PERMISSION_SECTIONS } from "../services/api.js";
 
 const ROLE_OPTIONS = ["member", "editor", "admin"];
 
+function ArchiveCleanupPanel({ onDeleted }) {
+  const [target, setTarget] = useState("gallery");
+  const [filterValue, setFilterValue] = useState("");
+  const [preview, setPreview] = useState(null);
+  const [confirmPhrase, setConfirmPhrase] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState({ type: "", text: "" });
+
+  const expectedPhrase = `DELETE ${target.toUpperCase()}`;
+
+  const filterPlaceholder =
+    target === "events"
+      ? "e.g. past (blank = all)"
+      : target === "ec_members"
+      ? "e.g. 2025-2026 (session)"
+      : target === "achievements"
+      ? "e.g. 2025 (year)"
+      : "e.g. 2025 (date text)";
+
+  const handlePreview = async () => {
+    setBusy(true);
+    setMessage({ type: "", text: "" });
+    try {
+      const res = await apiRequest("/api/admin/cleanup", {
+        method: "POST",
+        body: JSON.stringify({ target, filterValue, dryRun: true }),
+      });
+      setPreview(res);
+    } catch (err) {
+      setMessage({ type: "error", text: err.message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDelete = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setMessage({ type: "", text: "" });
+    try {
+      const res = await apiRequest("/api/admin/cleanup", {
+        method: "POST",
+        body: JSON.stringify({
+          target,
+          filterValue,
+          dryRun: false,
+          confirmPhrase,
+          confirmPassword,
+        }),
+      });
+      setMessage({
+        type: "success",
+        text: `Deleted ${res.deletedRecords} MongoDB record(s) and ${res.deletedAssets} Cloudinary asset(s)${
+          res.failedAssets > 0 ? ` (${res.failedAssets} asset(s) already missing or skipped)` : ""
+        }.`,
+      });
+      setPreview(null);
+      setConfirmPhrase("");
+      setConfirmPassword("");
+      if (onDeleted) onDeleted();
+    } catch (err) {
+      setMessage({ type: "error", text: err.message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="panel-card cleanup-panel">
+      <div>
+        <span className="eyebrow">SUPERADMIN · DUAL CLEANUP</span>
+        <h2 className="panel-card__title">
+          Yearly Storage Cleanup (MongoDB + Cloudinary)
+        </h2>
+        <p className="section-subtitle">
+          Preview how many records and Cloudinary images match an older year or
+          session, then permanently delete both with password re-verification.
+        </p>
+      </div>
+
+      {message.text && (
+        <div
+          className={`alert alert--${message.type}`}
+          role={message.type === "error" ? "alert" : "status"}
+        >
+          {message.text}
+        </div>
+      )}
+
+      <div className="editor-grid-2">
+        <div className="form-field">
+          <label htmlFor="cleanup-target">Target Collection</label>
+          <select
+            id="cleanup-target"
+            value={target}
+            onChange={(e) => {
+              setTarget(e.target.value);
+              setPreview(null);
+              setConfirmPhrase("");
+            }}
+          >
+            <option value="gallery">Gallery Items</option>
+            <option value="events">Events</option>
+            <option value="ec_members">EC Members</option>
+            <option value="achievements">Achievements</option>
+          </select>
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="cleanup-filter">Optional Filter</label>
+          <input
+            id="cleanup-filter"
+            type="text"
+            placeholder={filterPlaceholder}
+            value={filterValue}
+            onChange={(e) => {
+              setFilterValue(e.target.value);
+              setPreview(null);
+            }}
+          />
+        </div>
+      </div>
+
+      <div>
+        <button
+          type="button"
+          className="btn btn--secondary"
+          disabled={busy}
+          onClick={handlePreview}
+        >
+          {busy ? "Checking…" : "Preview Matching Data (Dry Run)"}
+        </button>
+      </div>
+
+      {preview && (
+        <form className="cleanup-confirm-box" onSubmit={handleDelete}>
+          <p>
+            <strong>Preview:</strong> Found{" "}
+            <strong>{preview.matchingRecords}</strong> MongoDB record(s) and{" "}
+            <strong>{preview.matchingCloudinaryAssets}</strong> linked
+            Cloudinary image(s)
+            {preview.filterValue ? ` matching "${preview.filterValue}"` : ""}.
+          </p>
+
+          {preview.matchingRecords > 0 && (
+            <>
+              <div className="editor-grid-2">
+                <div className="form-field">
+                  <label htmlFor="cleanup-phrase">
+                    Type <code>{expectedPhrase}</code> to confirm
+                  </label>
+                  <input
+                    id="cleanup-phrase"
+                    type="text"
+                    required
+                    placeholder={expectedPhrase}
+                    value={confirmPhrase}
+                    onChange={(e) => setConfirmPhrase(e.target.value)}
+                  />
+                </div>
+                <div className="form-field">
+                  <label htmlFor="cleanup-password">
+                    Re-enter Superadmin Password
+                  </label>
+                  <input
+                    id="cleanup-password"
+                    type="password"
+                    required
+                    placeholder="Your current password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                className="btn btn--danger"
+                disabled={busy || confirmPhrase.trim() !== expectedPhrase}
+              >
+                {busy
+                  ? "Deleting…"
+                  : "Permanently Delete from MongoDB & Cloudinary"}
+              </button>
+            </>
+          )}
+        </form>
+      )}
+    </div>
+  );
+}
+
 export default function AdminPanelPage() {
   const { user: currentUser } = useAuth();
   const [users, setUsers] = useState([]);
@@ -43,9 +235,7 @@ export default function AdminPanelPage() {
   }, [loadData]);
 
   const handleLocalChange = (userId, updater) => {
-    setUsers((prev) =>
-      prev.map((u) => (u.id === userId ? updater(u) : u))
-    );
+    setUsers((prev) => prev.map((u) => (u.id === userId ? updater(u) : u)));
   };
 
   const handleTogglePermission = (userId, permKey) => {
@@ -99,14 +289,14 @@ export default function AdminPanelPage() {
       <PageBanner
         eyebrow="ADMIN PANEL"
         title="Access & User Management"
-        description="Manage registered users, assign roles, and toggle granular per-section editing permissions enforced on the backend."
+        description="Manage registered users, assign roles, toggle granular per-section editing permissions, and run authenticated yearly storage cleanup."
         cardLabel="SIGNED IN AS"
         cardTitle={(currentUser?.role || "admin").toUpperCase()}
         cardText={currentUser?.email || ""}
       />
 
       <section className="section section--white">
-        <div className="container">
+        <div className="container admin-stack">
           {stats && (
             <div className="stats-strip stats-strip--6">
               <div className="stat-box">
@@ -145,147 +335,153 @@ export default function AdminPanelPage() {
             </div>
           )}
 
-          <div className="admin-toolbar">
-            <input
-              type="search"
-              placeholder="Search users by name or email…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="admin-search"
-            />
-            <select
-              value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
-              className="admin-select"
-              aria-label="Filter by role"
-            >
-              <option value="">All roles</option>
-              <option value="superadmin">Superadmin</option>
-              <option value="admin">Admin</option>
-              <option value="editor">Editor</option>
-              <option value="member">Member</option>
-            </select>
-            <button
-              type="button"
-              className="btn btn--secondary"
-              onClick={loadData}
-            >
-              Refresh
-            </button>
-          </div>
-
-          {loading ? (
-            <p className="loading-text">Loading users…</p>
-          ) : users.length === 0 ? (
-            <div className="panel-card">
-              <p className="section-subtitle">No matching users found.</p>
+          <div>
+            <div className="admin-toolbar">
+              <input
+                type="search"
+                placeholder="Search users by name or email…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="admin-search"
+              />
+              <select
+                value={roleFilter}
+                onChange={(e) => setRoleFilter(e.target.value)}
+                className="admin-select"
+                aria-label="Filter by role"
+              >
+                <option value="">All roles</option>
+                <option value="superadmin">Superadmin</option>
+                <option value="admin">Admin</option>
+                <option value="editor">Editor</option>
+                <option value="member">Member</option>
+              </select>
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={loadData}
+              >
+                Refresh
+              </button>
             </div>
-          ) : (
-            <div className="admin-users-list">
-              {users.map((u) => {
-                const isTargetSuper = u.role === "superadmin";
-                const locked =
-                  isTargetSuper && currentUser?.role !== "superadmin";
-                const socString =
-                  u.allowedSocietiesInput !== undefined
-                    ? u.allowedSocietiesInput
-                    : (u.allowedSocieties || []).join(", ");
 
-                return (
-                  <article key={u.id} className="admin-user-card">
-                    <div className="admin-user-card__head">
-                      <div>
-                        <h3>{u.name}</h3>
-                        <p className="admin-user-card__email">
-                          {u.email} · <span>{u.authProvider}</span>
-                        </p>
+            {loading ? (
+              <p className="loading-text">Loading users…</p>
+            ) : users.length === 0 ? (
+              <div className="panel-card">
+                <p className="section-subtitle">No matching users found.</p>
+              </div>
+            ) : (
+              <div className="admin-users-list">
+                {users.map((u) => {
+                  const isTargetSuper = u.role === "superadmin";
+                  const locked =
+                    isTargetSuper && currentUser?.role !== "superadmin";
+                  const socString =
+                    u.allowedSocietiesInput !== undefined
+                      ? u.allowedSocietiesInput
+                      : (u.allowedSocieties || []).join(", ");
+
+                  return (
+                    <article key={u.id} className="admin-user-card">
+                      <div className="admin-user-card__head">
+                        <div>
+                          <h3>{u.name}</h3>
+                          <p className="admin-user-card__email">
+                            {u.email} · <span>{u.authProvider}</span>
+                          </p>
+                        </div>
+
+                        <div className="admin-user-card__controls">
+                          <label className="sr-only" htmlFor={`role-${u.id}`}>
+                            Role for {u.email}
+                          </label>
+                          <select
+                            id={`role-${u.id}`}
+                            value={u.role}
+                            disabled={locked || isTargetSuper}
+                            onChange={(e) =>
+                              handleLocalChange(u.id, (prev) => ({
+                                ...prev,
+                                role: e.target.value,
+                              }))
+                            }
+                            className="admin-select"
+                          >
+                            {isTargetSuper && (
+                              <option value="superadmin">superadmin</option>
+                            )}
+                            {ROLE_OPTIONS.map((r) => (
+                              <option key={r} value={r}>
+                                {r}
+                              </option>
+                            ))}
+                          </select>
+
+                          <button
+                            type="button"
+                            className="btn btn--primary"
+                            disabled={locked || savingId === u.id}
+                            onClick={() => handleSaveUser(u)}
+                          >
+                            {savingId === u.id ? "Saving…" : "Save"}
+                          </button>
+                        </div>
                       </div>
 
-                      <div className="admin-user-card__controls">
-                        <label className="sr-only" htmlFor={`role-${u.id}`}>
-                          Role for {u.email}
+                      <div className="admin-perms-grid">
+                        {PERMISSION_SECTIONS.map((sec) => {
+                          const checked =
+                            isTargetSuper || Boolean(u.permissions?.[sec.key]);
+                          return (
+                            <label
+                              key={sec.key}
+                              className={`admin-perm-check ${
+                                checked ? "admin-perm-check--on" : ""
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                disabled={locked || isTargetSuper}
+                                onChange={() =>
+                                  handleTogglePermission(u.id, sec.key)
+                                }
+                              />
+                              <span>{sec.label}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+
+                      <div className="admin-society-scope">
+                        <label htmlFor={`soc-${u.id}`}>
+                          Allowed societies (optional comma-separated, e.g.{" "}
+                          <code>CASS, CS</code> — blank = all):
                         </label>
-                        <select
-                          id={`role-${u.id}`}
-                          value={u.role}
+                        <input
+                          id={`soc-${u.id}`}
+                          type="text"
                           disabled={locked || isTargetSuper}
+                          placeholder="All societies"
+                          value={socString}
                           onChange={(e) =>
                             handleLocalChange(u.id, (prev) => ({
                               ...prev,
-                              role: e.target.value,
+                              allowedSocietiesInput: e.target.value,
                             }))
                           }
-                          className="admin-select"
-                        >
-                          {isTargetSuper && (
-                            <option value="superadmin">superadmin</option>
-                          )}
-                          {ROLE_OPTIONS.map((r) => (
-                            <option key={r} value={r}>
-                              {r}
-                            </option>
-                          ))}
-                        </select>
-
-                        <button
-                          type="button"
-                          className="btn btn--primary"
-                          disabled={locked || savingId === u.id}
-                          onClick={() => handleSaveUser(u)}
-                        >
-                          {savingId === u.id ? "Saving…" : "Save"}
-                        </button>
+                        />
                       </div>
-                    </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
-                    <div className="admin-perms-grid">
-                      {PERMISSION_SECTIONS.map((sec) => {
-                        const checked =
-                          isTargetSuper || Boolean(u.permissions?.[sec.key]);
-                        return (
-                          <label
-                            key={sec.key}
-                            className={`admin-perm-check ${
-                              checked ? "admin-perm-check--on" : ""
-                            }`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              disabled={locked || isTargetSuper}
-                              onChange={() =>
-                                handleTogglePermission(u.id, sec.key)
-                              }
-                            />
-                            <span>{sec.label}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-
-                    <div className="admin-society-scope">
-                      <label htmlFor={`soc-${u.id}`}>
-                        Allowed societies (optional comma-separated, e.g.{" "}
-                        <code>CASS, CS</code> — blank = all):
-                      </label>
-                      <input
-                        id={`soc-${u.id}`}
-                        type="text"
-                        disabled={locked || isTargetSuper}
-                        placeholder="All societies"
-                        value={socString}
-                        onChange={(e) =>
-                          handleLocalChange(u.id, (prev) => ({
-                            ...prev,
-                            allowedSocietiesInput: e.target.value,
-                          }))
-                        }
-                      />
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+          {currentUser?.role === "superadmin" && (
+            <ArchiveCleanupPanel onDeleted={loadData} />
           )}
         </div>
       </section>

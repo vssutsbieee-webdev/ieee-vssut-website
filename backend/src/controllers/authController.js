@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
+import { deleteCloudinaryAsset } from "../config/cloudinary.js";
 import { buildEmptyPermissions } from "../constants/permissions.js";
 import User from "../models/User.js";
 
@@ -181,7 +182,16 @@ export function me(req, res) {
 
 export async function updateProfile(req, res) {
   try {
-    const allowedUpdates = ["name", "avatar", "ieeeMemberId", "bio"];
+    const oldAvatarPublicId = req.user.avatarPublicId || "";
+    const oldAvatarUrl = req.user.avatar || "";
+
+    const allowedUpdates = [
+      "name",
+      "avatar",
+      "avatarPublicId",
+      "ieeeMemberId",
+      "bio",
+    ];
     for (const field of allowedUpdates) {
       if (req.body[field] !== undefined) {
         req.user[field] = String(req.body[field]).trim();
@@ -191,6 +201,15 @@ export async function updateProfile(req, res) {
       return res.status(400).json({ error: "Name cannot be empty" });
     }
     await req.user.save();
+
+    // Clean up replaced or cleared avatar in Cloudinary
+    const changed =
+      req.user.avatarPublicId !== oldAvatarPublicId ||
+      req.user.avatar !== oldAvatarUrl;
+    if (changed && (oldAvatarPublicId || oldAvatarUrl)) {
+      await deleteCloudinaryAsset(oldAvatarPublicId || oldAvatarUrl);
+    }
+
     return res.json({ user: req.user.toSafeJSON() });
   } catch (err) {
     console.error("Profile update error:", err);

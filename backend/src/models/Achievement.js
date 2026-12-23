@@ -9,6 +9,7 @@ const achievementSchema = new mongoose.Schema(
     recipient: { type: String, default: "" },
     awardType: { type: String, default: "Recognition" },
     imageUrl: { type: String, default: "" },
+    imagePublicId: { type: String, default: "" },
     link: { type: String, default: "" },
     order: { type: Number, default: 0 },
   },

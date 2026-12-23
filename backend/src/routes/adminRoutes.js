@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  cleanupArchive,
   getAdminStats,
   listUsers,
   updateUserAccess,
@@ -13,5 +14,8 @@ router.use(verifyAuth, requireRole("superadmin", "admin"));
 router.get("/stats", getAdminStats);
 router.get("/users", listUsers);
 router.put("/users/:id/access", updateUserAccess);
+
+// Strictly superadmin-only bulk MongoDB + Cloudinary archive cleanup
+router.post("/cleanup", requireRole("superadmin"), cleanupArchive);
 
 export default router;

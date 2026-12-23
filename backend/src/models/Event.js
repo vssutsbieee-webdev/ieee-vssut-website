@@ -16,6 +16,7 @@ const eventSchema = new mongoose.Schema(
     venue: { type: String, default: "VSSUT Campus, Burla" },
     managedBy: { type: [String], default: ["IEEE VSSUT Student Branch"] },
     poster: { type: String, default: "" },
+    posterPublicId: { type: String, default: "" },
     theme: {
       type: String,
       enum: ["navy", "blue", "slate", "deep"],

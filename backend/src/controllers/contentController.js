@@ -1,10 +1,46 @@
 import mongoose from "mongoose";
+import { deleteCloudinaryAsset } from "../config/cloudinary.js";
 import { isSocietyAllowed } from "../middleware/auth.js";
 
+function collectPublicIds(doc, mediaFields = [], arrayMediaFields = []) {
+  const ids = [];
+  if (!doc) return ids;
+
+  for (const field of mediaFields) {
+    const idVal = doc[field.publicIdKey];
+    const urlVal = doc[field.urlKey];
+    if (idVal) {
+      ids.push(idVal);
+    } else if (urlVal && String(urlVal).includes("res.cloudinary.com")) {
+      ids.push(urlVal);
+    }
+  }
+
+  for (const arrField of arrayMediaFields) {
+    const arr = doc[arrField.arrayKey];
+    if (Array.isArray(arr)) {
+      for (const entry of arr) {
+        const idVal = entry?.[arrField.publicIdKey];
+        const urlVal = entry?.[arrField.urlKey];
+        if (idVal) {
+          ids.push(idVal);
+        } else if (urlVal && String(urlVal).includes("res.cloudinary.com")) {
+          ids.push(urlVal);
+        }
+      }
+    }
+  }
+
+  return Array.from(new Set(ids.filter(Boolean)));
+}
+
 /**
- * Generates standard CRUD controllers for singleton docs (`HomeContent`, `AboutContent`, `ContactInfo`).
+ * Generates CRUD controllers for singleton docs (`HomeContent`, `AboutContent`, `ContactInfo`)
+ * with automatic Cloudinary cleanup for replaced or removed images.
  */
-export function createSingletonController(Model, key = "main") {
+export function createSingletonController(Model, options = {}) {
+  const { key = "main", mediaFields = [], arrayMediaFields = [] } = options;
+
   return {
     get: async (_req, res) => {
       try {
@@ -17,6 +53,9 @@ export function createSingletonController(Model, key = "main") {
     },
     upsert: async (req, res) => {
       try {
+        const existing = await Model.findOne({ key }).lean();
+        const oldIds = collectPublicIds(existing, mediaFields, arrayMediaFields);
+
         const payload = { ...req.body, key };
         delete payload._id;
         delete payload.__v;
@@ -25,6 +64,17 @@ export function createSingletonController(Model, key = "main") {
           { $set: payload },
           { new: true, upsert: true, runValidators: true }
         );
+
+        const newIds = new Set(
+          collectPublicIds(doc, mediaFields, arrayMediaFields)
+        );
+        const removedIds = oldIds.filter((id) => !newIds.has(id));
+        if (removedIds.length > 0) {
+          await Promise.allSettled(
+            removedIds.map((id) => deleteCloudinaryAsset(id))
+          );
+        }
+
         return res.json({ data: doc });
       } catch (err) {
         console.error(`${Model.modelName}.upsert error:`, err);
@@ -35,10 +85,15 @@ export function createSingletonController(Model, key = "main") {
 }
 
 /**
- * Generates standard CRUD controllers for collection models.
+ * Generates CRUD controllers for collection models with automatic dual-delete
+ * (MongoDB + Cloudinary) on delete and replaced-image cleanup on update.
  */
 export function createCollectionController(Model, options = {}) {
-  const { sortBy = { order: 1, createdAt: -1 }, societyField = null } = options;
+  const {
+    sortBy = { order: 1, createdAt: -1 },
+    societyField = null,
+    mediaFields = [],
+  } = options;
 
   return {
     list: async (req, res) => {
@@ -113,11 +168,22 @@ export function createCollectionController(Model, options = {}) {
               .json({ error: "Not permitted for this society/community" });
           }
         }
+
+        const oldIds = collectPublicIds(existing, mediaFields);
         const payload = { ...req.body };
         delete payload._id;
         delete payload.__v;
         Object.assign(existing, payload);
         await existing.save();
+
+        const newIds = new Set(collectPublicIds(existing, mediaFields));
+        const removedIds = oldIds.filter((id) => !newIds.has(id));
+        if (removedIds.length > 0) {
+          await Promise.allSettled(
+            removedIds.map((id) => deleteCloudinaryAsset(id))
+          );
+        }
+
         return res.json({ item: existing });
       } catch (err) {
         console.error(`${Model.modelName}.update error:`, err);
@@ -140,8 +206,21 @@ export function createCollectionController(Model, options = {}) {
               .json({ error: "Not permitted for this society/community" });
           }
         }
+
+        const assetIds = collectPublicIds(existing, mediaFields);
+        const assetResults = await Promise.allSettled(
+          assetIds.map((id) => deleteCloudinaryAsset(id))
+        );
+        const deletedAssets = assetResults.filter(
+          (r) => r.status === "fulfilled" && r.value?.deleted
+        ).length;
+
         await existing.deleteOne();
-        return res.json({ message: "Deleted", id: req.params.id });
+        return res.json({
+          message: "Deleted from MongoDB and Cloudinary",
+          id: req.params.id,
+          deletedAssets,
+        });
       } catch (err) {
         console.error(`${Model.modelName}.remove error:`, err);
         return res.status(500).json({ error: "Delete failed" });
