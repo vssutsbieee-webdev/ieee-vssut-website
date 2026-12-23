@@ -5901,6 +5901,12 @@
   touch-action: pan-y;
 }
 
+.intro-hero__webgl {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .intro-hero__badge {
   position: absolute;
   bottom: 12px;
@@ -5949,6 +5955,38 @@
   .intro-hero__canvas {
     max-width: 280px;
   }
+}
+
+.reach-us__map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 10px 14px;
+  background-color: var(--color-surface-tint);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.reach-us__mode-pills {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.reach-us__mode-pill {
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-white);
+  color: var(--color-ieee-blue);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.reach-us__mode-pill--active {
+  background: var(--color-navy-deep);
+  border-color: var(--color-navy-deep);
+  color: var(--color-white);
 }
 
 /* --------------------------------------------------------------------------

@@ -1,22 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import createGlobe from "cobe";
 import { Link } from "react-router-dom";
 import { ArrowRightIcon, ArrowUpRightIcon } from "./Icons.jsx";
 
-// Burla, Odisha (VSSUT) and global IEEE hub coordinates [lat, lon] in degrees
-const BURLA = [21.49, 83.9];
+const BURLA_COORDS = [21.49, 83.9]; // Burla, Odisha
+
 const GLOBAL_HUBS = [
-  [40.71, -74.0], // Piscataway / NY (IEEE HQ)
+  [40.71, -74.0], // IEEE HQ (New Jersey / NY)
   [51.5, -0.12], // London
   [35.67, 139.65], // Tokyo
   [-6.2, 106.84], // Jakarta
   [1.35, 103.82], // Singapore
   [12.97, 77.59], // Bengaluru
 ];
-
-// Align initial longitude so India / Burla faces the viewer
-const BURLA_PHI = -((BURLA[1] * Math.PI) / 180) + Math.PI * 0.52;
-const INITIAL_THETA = 0.28;
 
 export const DEFAULT_INTRO_HERO = {
   enabled: true,
@@ -84,20 +79,11 @@ export function HeroCtaButton({ label, link, className, children }) {
     );
   }
 
-  if (parsed.kind === "protocol") {
-    return (
-      <a href={parsed.href} className={className}>
-        {text}
-        {children}
-      </a>
-    );
-  }
-
   return (
     <a
       href={parsed.href}
-      target="_blank"
-      rel="noreferrer"
+      target={parsed.kind === "external" ? "_blank" : undefined}
+      rel={parsed.kind === "external" ? "noreferrer" : undefined}
       className={className}
     >
       {text}
@@ -106,153 +92,238 @@ export function HeroCtaButton({ label, link, className, children }) {
   );
 }
 
-function RealEarthGlobe({ onDragChange }) {
-  const canvasRef = useRef(null);
-  const [fallback, setFallback] = useState(false);
+function latLonToThreeVec(THREE, latDeg, lonDeg, radius = 1) {
+  const phi = ((90 - latDeg) * Math.PI) / 180;
+  const theta = ((lonDeg + 180) * Math.PI) / 180;
+  return new THREE.Vector3(
+    -radius * Math.sin(phi) * Math.cos(theta),
+    radius * Math.cos(phi),
+    radius * Math.sin(phi) * Math.sin(theta)
+  );
+}
+
+function SatelliteGlobe3D({ onDragChange }) {
+  const hostRef = useRef(null);
+  const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return undefined;
+    const container = hostRef.current;
+    if (!container) return undefined;
+
+    let disposed = false;
+    let rafId = 0;
+    let cleanup = null;
 
     const prefersReduced =
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || false;
 
-    let phi = BURLA_PHI;
-    let theta = INITIAL_THETA;
-    let targetTheta = INITIAL_THETA;
-    let velocity = 0;
-    let isDragging = false;
-    let pointerX = 0;
-    let rafId = 0;
-    let globe = null;
+    import("three")
+      .then((THREE) => {
+        if (disposed) return;
 
-    const getSize = () => {
-      const rect = canvas.getBoundingClientRect();
-      return Math.max(220, Math.round(Math.min(rect.width || 420, 520)));
-    };
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let currentSize = getSize();
-
-    try {
-      globe = createGlobe(canvas, {
-        devicePixelRatio: dpr,
-        width: currentSize * dpr,
-        height: currentSize * dpr,
-        phi,
-        theta,
-        dark: 1,
-        diffuse: 1.45,
-        scale: 1.04,
-        mapSamples: 18000,
-        mapBrightness: 7.5,
-        mapBaseBrightness: 0.08,
-        baseColor: [0.05, 0.22, 0.38],
-        markerColor: [0.42, 0.85, 1.0],
-        glowColor: [0.16, 0.56, 0.86],
-        arcColor: [0.38, 0.82, 1.0],
-        arcWidth: 0.55,
-        arcHeight: 0.32,
-        markerElevation: 0.02,
-        markers: [
-          { location: BURLA, size: 0.095, color: [1, 1, 1], id: "burla" },
-          ...GLOBAL_HUBS.map((location, i) => ({
-            location,
-            size: 0.042,
-            color: [0.4, 0.82, 1],
-            id: `hub-${i}`,
-          })),
-        ],
-        arcs: GLOBAL_HUBS.map((to, i) => ({
-          from: BURLA,
-          to,
-          id: `arc-${i}`,
-        })),
-      });
-    } catch {
-      setFallback(true);
-      return undefined;
-    }
-
-    const resize = () => {
-      if (!globe) return;
-      const next = getSize();
-      if (Math.abs(next - currentSize) < 4) return;
-      currentSize = next;
-      globe.update({
-        width: currentSize * dpr,
-        height: currentSize * dpr,
-      });
-    };
-
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
-
-    const onPointerDown = (e) => {
-      isDragging = true;
-      pointerX = e.clientX;
-      canvas.style.cursor = "grabbing";
-      onDragChange?.(true);
-    };
-
-    const onPointerMove = (e) => {
-      if (isDragging) {
-        const dx = e.clientX - pointerX;
-        pointerX = e.clientX;
-        phi += dx * 0.0085;
-        velocity = dx * 0.0028;
-      }
-      const rect = canvas.getBoundingClientRect();
-      if (rect.height > 0 && e.clientY >= rect.top && e.clientY <= rect.bottom) {
-        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 0.35;
-        targetTheta = INITIAL_THETA + ny;
-      }
-    };
-
-    const onPointerUp = () => {
-      if (!isDragging) return;
-      isDragging = false;
-      canvas.style.cursor = "grab";
-      onDragChange?.(false);
-    };
-
-    canvas.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerUp);
-    window.addEventListener("pointercancel", onPointerUp);
-
-    const renderFrame = () => {
-      if (!prefersReduced) {
-        if (!isDragging) {
-          phi += 0.0038 + velocity;
-          velocity *= 0.94;
+        let renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: true,
+            powerPreference: "high-performance",
+          });
+        } catch {
+          setWebglFailed(true);
+          return;
         }
-        theta += (targetTheta - theta) * 0.06;
-      }
-      globe?.update({ phi, theta });
-      if (!prefersReduced) {
-        rafId = requestAnimationFrame(renderFrame);
-      }
-    };
 
-    if (prefersReduced) {
-      globe.update({ phi, theta });
-    } else {
-      rafId = requestAnimationFrame(renderFrame);
-    }
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        container.innerHTML = "";
+        container.appendChild(renderer.domElement);
+        renderer.domElement.className = "intro-hero__webgl";
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+        camera.position.set(0, 0.15, 3.25);
+
+        scene.add(new THREE.AmbientLight(0xdbeafe, 1.35));
+        const sunLight = new THREE.DirectionalLight(0xffffff, 1.8);
+        sunLight.position.set(4, 2.5, 4);
+        scene.add(sunLight);
+        const rimLight = new THREE.DirectionalLight(0x65c1fa, 0.9);
+        rimLight.position.set(-4, -1.5, -3);
+        scene.add(rimLight);
+
+        const globeGroup = new THREE.Group();
+        globeGroup.rotation.y = -2.95;
+        globeGroup.rotation.x = 0.22;
+        scene.add(globeGroup);
+
+        const textureLoader = new THREE.TextureLoader();
+        const earthTexture = textureLoader.load("/images/earth-satellite.jpg");
+        earthTexture.colorSpace = THREE.SRGBColorSpace;
+
+        const earthGeo = new THREE.SphereGeometry(1, 64, 64);
+        const earthMat = new THREE.MeshPhongMaterial({
+          map: earthTexture,
+          specular: new THREE.Color(0x1f5f8b),
+          shininess: 14,
+        });
+        globeGroup.add(new THREE.Mesh(earthGeo, earthMat));
+
+        const atmoGeo = new THREE.SphereGeometry(1.045, 48, 48);
+        const atmoMat = new THREE.MeshBasicMaterial({
+          color: 0x65c1fa,
+          transparent: true,
+          opacity: 0.14,
+          side: THREE.BackSide,
+        });
+        globeGroup.add(new THREE.Mesh(atmoGeo, atmoMat));
+
+        const burlaPos = latLonToThreeVec(
+          THREE,
+          BURLA_COORDS[0],
+          BURLA_COORDS[1],
+          1.012
+        );
+        const pinMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.022, 16, 16),
+          new THREE.MeshBasicMaterial({ color: 0xffffff })
+        );
+        pinMesh.position.copy(burlaPos);
+        globeGroup.add(pinMesh);
+
+        const ringGeo = new THREE.RingGeometry(0.032, 0.048, 32);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0x65c1fa,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.9,
+        });
+        const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+        ringMesh.position.copy(burlaPos.clone().multiplyScalar(1.003));
+        ringMesh.lookAt(burlaPos.clone().multiplyScalar(2));
+        globeGroup.add(ringMesh);
+
+        GLOBAL_HUBS.forEach(([lat, lon]) => {
+          const endPos = latLonToThreeVec(THREE, lat, lon, 1.01);
+          const mid = burlaPos.clone().add(endPos).multiplyScalar(0.5);
+          const dist = burlaPos.distanceTo(endPos);
+          mid.normalize().multiplyScalar(1 + Math.min(0.45, dist * 0.28));
+
+          const curve = new THREE.QuadraticBezierCurve3(burlaPos, mid, endPos);
+          const arcGeo = new THREE.BufferGeometry().setFromPoints(
+            curve.getPoints(44)
+          );
+          const arcMat = new THREE.LineBasicMaterial({
+            color: 0x9ddafc,
+            transparent: true,
+            opacity: 0.68,
+          });
+          globeGroup.add(new THREE.Line(arcGeo, arcMat));
+
+          const hubDot = new THREE.Mesh(
+            new THREE.SphereGeometry(0.014, 10, 10),
+            new THREE.MeshBasicMaterial({ color: 0x9ddafc })
+          );
+          hubDot.position.copy(endPos);
+          globeGroup.add(hubDot);
+        });
+
+        const resize = () => {
+          const w = container.clientWidth || 420;
+          const h = container.clientHeight || 420;
+          camera.aspect = w / Math.max(1, h);
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h, false);
+        };
+        resize();
+        const ro = new ResizeObserver(resize);
+        ro.observe(container);
+
+        let isDragging = false;
+        let lastX = 0;
+        let lastY = 0;
+        let velX = 0;
+        let velY = 0;
+
+        const onPointerDown = (e) => {
+          isDragging = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          container.style.cursor = "grabbing";
+          onDragChange?.(true);
+        };
+        const onPointerMove = (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          velY = dx * 0.006;
+          velX = dy * 0.004;
+          globeGroup.rotation.y += velY;
+          globeGroup.rotation.x = Math.max(
+            -0.7,
+            Math.min(0.85, globeGroup.rotation.x + velX)
+          );
+        };
+        const onPointerUp = () => {
+          if (!isDragging) return;
+          isDragging = false;
+          container.style.cursor = "grab";
+          onDragChange?.(false);
+        };
+
+        container.addEventListener("pointerdown", onPointerDown);
+        window.addEventListener("pointermove", onPointerMove);
+        window.addEventListener("pointerup", onPointerUp);
+        window.addEventListener("pointercancel", onPointerUp);
+
+        const animate = (time) => {
+          if (disposed) return;
+          if (!prefersReduced) {
+            if (!isDragging) {
+              globeGroup.rotation.y += 0.0022 + velY;
+              velY *= 0.94;
+              velX *= 0.94;
+            }
+            const pulse = 1 + (Math.sin(time * 0.005) + 1) * 0.35;
+            ringMesh.scale.set(pulse, pulse, 1);
+            ringMat.opacity = Math.max(0.15, 0.95 - (pulse - 1) * 0.8);
+          }
+          renderer.render(scene, camera);
+          if (!prefersReduced) {
+            rafId = requestAnimationFrame(animate);
+          }
+        };
+
+        rafId = requestAnimationFrame(animate);
+
+        cleanup = () => {
+          cancelAnimationFrame(rafId);
+          ro.disconnect();
+          container.removeEventListener("pointerdown", onPointerDown);
+          window.removeEventListener("pointermove", onPointerMove);
+          window.removeEventListener("pointerup", onPointerUp);
+          window.removeEventListener("pointercancel", onPointerUp);
+          earthGeo.dispose();
+          earthMat.dispose();
+          earthTexture.dispose();
+          atmoGeo.dispose();
+          atmoMat.dispose();
+          renderer.dispose();
+        };
+      })
+      .catch(() => {
+        if (!disposed) setWebglFailed(true);
+      });
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(rafId);
-      ro.disconnect();
-      canvas.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("pointercancel", onPointerUp);
-      globe?.destroy();
+      if (cleanup) cleanup();
     };
   }, [onDragChange]);
 
-  if (fallback) {
+  if (webglFailed) {
     return (
       <div
         className="intro-hero__globe-fallback"
@@ -265,10 +336,11 @@ function RealEarthGlobe({ onDragChange }) {
   }
 
   return (
-    <canvas
-      ref={canvasRef}
+    <div
+      ref={hostRef}
       className="intro-hero__canvas"
-      aria-label="Interactive real 3D Earth globe showing IEEE VSSUT Burla and global IEEE hubs"
+      role="img"
+      aria-label="Interactive 3D satellite Earth globe showing IEEE VSSUT Burla and global IEEE hubs"
     />
   );
 }
@@ -343,7 +415,7 @@ export default function IntroHero3D({
         </div>
 
         <div className="intro-hero__visual">
-          <RealEarthGlobe onDragChange={onInteractChange} />
+          <SatelliteGlobe3D onDragChange={onInteractChange} />
           {(hero.badgeCoord || hero.badgeLabel) && (
             <div className="intro-hero__badge">
               {hero.badgeCoord && <span>{hero.badgeCoord}</span>}

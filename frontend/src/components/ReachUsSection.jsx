@@ -1,11 +1,16 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRightIcon, ArrowUpRightIcon, PinIcon } from "./Icons.jsx";
 
-const DEFAULT_MAP_EMBED_URL =
-  "https://maps.google.com/maps?q=Veer+Surendra+Sai+University+of+Technology,+Burla,+Odisha+768018&t=&z=15&ie=UTF8&iwloc=&output=embed";
+const MAP_QUERY =
+  "Veer+Surendra+Sai+University+of+Technology,+Burla,+Odisha+768018";
 
-const DEFAULT_DIRECTIONS_URL =
-  "https://www.google.com/maps/search/?api=1&query=Veer+Surendra+Sai+University+of+Technology,+Burla,+Odisha+768018";
+const DEFAULT_SATELLITE_EMBED_URL = `https://maps.google.com/maps?q=${MAP_QUERY}&t=k&z=17&ie=UTF8&iwloc=&output=embed`;
+const DEFAULT_ROAD_EMBED_URL = `https://maps.google.com/maps?q=${MAP_QUERY}&t=m&z=16&ie=UTF8&iwloc=&output=embed`;
+
+const DEFAULT_DIRECTIONS_URL = `https://www.google.com/maps/search/?api=1&query=${MAP_QUERY}`;
+const DEFAULT_EARTH_3D_URL =
+  "https://earth.google.com/web/search/Veer+Surendra+Sai+University+of+Technology,+Burla,+Odisha+768018";
 
 const DEFAULT_ADDRESS = [
   "Veer Surendra Sai University of Technology",
@@ -18,7 +23,13 @@ export default function ReachUsSection({
   showContactLink = true,
   sectionId = "reach-us",
 }) {
-  const mapSrc = contact?.mapEmbedUrl?.trim() || DEFAULT_MAP_EMBED_URL;
+  const [mapMode, setMapMode] = useState("satellite");
+  const customMapUrl = contact?.mapEmbedUrl?.trim() || "";
+  const mapSrc =
+    customMapUrl ||
+    (mapMode === "satellite"
+      ? DEFAULT_SATELLITE_EMBED_URL
+      : DEFAULT_ROAD_EMBED_URL);
   const addressLines =
     Array.isArray(contact?.addressLines) && contact.addressLines.length > 0
       ? contact.addressLines
@@ -43,7 +54,7 @@ export default function ReachUsSection({
             </h2>
             <p className="section-subtitle">
               Find our university campus in Siddhi Vihar, Burla, Sambalpur,
-              Odisha — open the interactive map for live directions.
+              Odisha — explore the live satellite map or open 3D Earth view.
             </p>
 
             <div className="reach-us__details">
@@ -86,6 +97,15 @@ export default function ReachUsSection({
                 Get Directions
                 <ArrowUpRightIcon size={15} />
               </a>
+              <a
+                href={DEFAULT_EARTH_3D_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn--secondary"
+              >
+                3D Earth View
+                <ArrowUpRightIcon size={15} />
+              </a>
               {showContactLink && (
                 <Link to="/contact" className="btn btn--secondary">
                   Contact Us
@@ -96,9 +116,43 @@ export default function ReachUsSection({
           </div>
 
           <div className="reach-us__map-card">
+            {!customMapUrl && (
+              <div className="reach-us__map-toolbar">
+                <div
+                  className="reach-us__mode-pills"
+                  role="tablist"
+                  aria-label="Map view mode"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={mapMode === "satellite"}
+                    onClick={() => setMapMode("satellite")}
+                    className={`reach-us__mode-pill ${
+                      mapMode === "satellite"
+                        ? "reach-us__mode-pill--active"
+                        : ""
+                    }`}
+                  >
+                    Satellite
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={mapMode === "map"}
+                    onClick={() => setMapMode("map")}
+                    className={`reach-us__mode-pill ${
+                      mapMode === "map" ? "reach-us__mode-pill--active" : ""
+                    }`}
+                  >
+                    Road Map
+                  </button>
+                </div>
+              </div>
+            )}
             <div className="reach-us__map-frame">
               <iframe
-                title="VSSUT Burla Campus Google Map"
+                title="VSSUT Burla Campus Satellite Map"
                 src={mapSrc}
                 className="reach-us__iframe"
                 loading="lazy"
