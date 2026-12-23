@@ -181,13 +181,23 @@ function HomeForm({ data, setData, onSave, saving }) {
         <div key={slide._id || idx} className="editor-subcard">
           <div className="editor-section-head">
             <strong>Slide {idx + 1}</strong>
-            <button
-              type="button"
-              className="btn-danger-link"
-              onClick={() => removeSlide(idx)}
-            >
-              Delete
-            </button>
+            <div className="editor-item-row__actions">
+              <label className="admin-perm-check">
+                <input
+                  type="checkbox"
+                  checked={slide.active !== false}
+                  onChange={(e) => updateSlide(idx, { active: e.target.checked })}
+                />
+                <span>Active</span>
+              </label>
+              <button
+                type="button"
+                className="btn-danger-link"
+                onClick={() => removeSlide(idx)}
+              >
+                Delete
+              </button>
+            </div>
           </div>
           <div className="editor-grid-2">
             <div className="form-field">
@@ -244,6 +254,26 @@ function HomeForm({ data, setData, onSave, saving }) {
               <input
                 value={slide.ctaLink || ""}
                 onChange={(e) => updateSlide(idx, { ctaLink: e.target.value })}
+              />
+            </div>
+            <div className="form-field">
+              <label>Secondary CTA Label</label>
+              <input
+                value={slide.secondaryCtaLabel || ""}
+                placeholder="e.g. Join IEEE"
+                onChange={(e) =>
+                  updateSlide(idx, { secondaryCtaLabel: e.target.value })
+                }
+              />
+            </div>
+            <div className="form-field">
+              <label>Secondary CTA Link</label>
+              <input
+                value={slide.secondaryCtaLink || ""}
+                placeholder="e.g. #membership or /gallery"
+                onChange={(e) =>
+                  updateSlide(idx, { secondaryCtaLink: e.target.value })
+                }
               />
             </div>
           </div>

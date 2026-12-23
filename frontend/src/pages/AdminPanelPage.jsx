@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import SingletonEditor from "../components/editor/SingletonEditor.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { apiRequest, PERMISSION_SECTIONS } from "../services/api.js";
@@ -264,13 +265,14 @@ function ArchiveCleanupPanel({ onDeleted }) {
 }
 
 export default function AdminPanelPage() {
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, hasPermission } = useAuth();
   const [users, setUsers] = useState([]);
   const [stats, setStats] = useState(null);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState(null);
+  const [showSliderEditor, setShowSliderEditor] = useState(true);
   const [feedback, setFeedback] = useState({ type: "", message: "" });
 
   const loadData = useCallback(async () => {
@@ -545,6 +547,30 @@ export default function AdminPanelPage() {
               </div>
             )}
           </div>
+
+          {hasPermission("home") && (
+            <div className="panel-card">
+              <div className="editor-section-head">
+                <div>
+                  <span className="eyebrow">HOME HERO BANNER</span>
+                  <h2 className="panel-card__title">Master Slider Editor</h2>
+                  <p className="section-subtitle">
+                    Upload banner photos to Cloudinary, add/edit/remove slides,
+                    and update hero headings and CTA buttons right from the
+                    Admin Panel.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn--secondary"
+                  onClick={() => setShowSliderEditor((prev) => !prev)}
+                >
+                  {showSliderEditor ? "Hide Editor" : "Edit Master Slider"}
+                </button>
+              </div>
+              {showSliderEditor && <SingletonEditor sectionKey="home" />}
+            </div>
+          )}
 
           {currentUser?.role === "superadmin" && (
             <>
