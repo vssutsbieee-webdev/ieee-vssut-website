@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Footer from "./components/Footer.jsx";
 import Header from "./components/Header.jsx";
+import InstallAppPrompt from "./components/InstallAppPrompt.jsx";
 import MembershipBand from "./components/MembershipBand.jsx";
 import NoticePopupModal from "./components/NoticePopupModal.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
@@ -93,6 +94,7 @@ function App() {
         <MembershipBand />
       </main>
       <Footer />
+      <InstallAppPrompt />
     </div>
   );
 }

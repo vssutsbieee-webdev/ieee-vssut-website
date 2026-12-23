@@ -30,7 +30,7 @@
 
   /* Layout */
   --container-max: 1208px;
-  --page-gutter: clamp(1.25rem, 8.05vw, 116px);
+  --page-gutter: clamp(1rem, 8.05vw, 116px);
 
   /* Radii */
   --radius-none: 0px;
@@ -48,6 +48,8 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -55,8 +57,10 @@ body {
   color: var(--color-slate-body);
   background-color: var(--color-white);
   line-height: 1.5625;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: rgba(0, 98, 155, 0.14);
 }
 
 img {
@@ -79,8 +83,8 @@ button {
   max-width: calc(var(--container-max) + 2 * var(--page-gutter));
   margin-left: auto;
   margin-right: auto;
-  padding-left: var(--page-gutter);
-  padding-right: var(--page-gutter);
+  padding-left: max(var(--page-gutter), env(safe-area-inset-left));
+  padding-right: max(var(--page-gutter), env(safe-area-inset-right));
 }
 
 /* Shared Eyebrow ("— LABEL") */
