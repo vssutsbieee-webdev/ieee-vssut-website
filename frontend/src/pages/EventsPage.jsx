@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowRightIcon,
   ChevronRightIcon,
@@ -69,10 +69,23 @@ function EventPosterCard({ event, index }) {
   );
 }
 
+const VALID_FILTER_IDS = new Set(EVENT_STATUS_FILTERS.map((f) => f.id));
+
 export default function EventsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeFilter, setActiveFilter] = useState("all");
+
+  const rawStatus = (searchParams.get("status") || "all").toLowerCase();
+  const activeFilter = VALID_FILTER_IDS.has(rawStatus) ? rawStatus : "all";
+
+  const handleFilterChange = (filterId) => {
+    if (filterId === "all") {
+      setSearchParams({});
+    } else {
+      setSearchParams({ status: filterId });
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -136,7 +149,7 @@ export default function EventsPage() {
               type="button"
               role="tab"
               aria-selected={activeFilter === filter.id}
-              onClick={() => setActiveFilter(filter.id)}
+              onClick={() => handleFilterChange(filter.id)}
               className={`events-filter-pill ${
                 activeFilter === filter.id ? "events-filter-pill--active" : ""
               }`}
