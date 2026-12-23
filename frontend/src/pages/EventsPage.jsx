@@ -23,6 +23,7 @@ function EventPosterCard({ event, index }) {
           src={event.poster}
           alt={event.title}
           className="event-poster-card__img"
+          loading="lazy"
           onError={() => setImgFailed(true)}
         />
       )}

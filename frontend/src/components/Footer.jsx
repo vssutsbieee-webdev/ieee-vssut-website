@@ -17,6 +17,10 @@ const IEEE_RESOURCES = [
     label: "IEEE Membership",
     href: "https://www.ieee.org/membership/index.html",
   },
+  {
+    label: "IEEE Privacy Policy",
+    href: "https://www.ieee.org/security-privacy.html",
+  },
 ];
 
 export default function Footer() {
@@ -82,9 +86,9 @@ export default function Footer() {
         <div className="site-footer__bottom">
           <div className="site-footer__bottom-left">
             <p className="site-footer__copy">
-              IEEE VSSUT Student Branch · Burla, Odisha
+              © 2026 IEEE – All rights reserved. · IEEE VSSUT Student Branch, Burla, Odisha
             </p>
-            <nav aria-label="Legal links" className="site-footer__legal">
+            <nav aria-label="Legal and IEEE policy links" className="site-footer__legal">
               <Link to="/privacy-policy" className="site-footer__legal-link">
                 Privacy Policy
               </Link>
@@ -94,6 +98,39 @@ export default function Footer() {
               <Link to="/terms-of-service" className="site-footer__legal-link">
                 Terms of Service
               </Link>
+              <span className="site-footer__legal-sep" aria-hidden="true">
+                ·
+              </span>
+              <a
+                href="https://www.ieee.org/about/corporate/governance/p9-26.html"
+                target="_blank"
+                rel="noreferrer"
+                className="site-footer__legal-link"
+              >
+                Nondiscrimination Policy
+              </a>
+              <span className="site-footer__legal-sep" aria-hidden="true">
+                ·
+              </span>
+              <a
+                href="https://www.ieee.org/accessibility-statement.html"
+                target="_blank"
+                rel="noreferrer"
+                className="site-footer__legal-link"
+              >
+                Accessibility
+              </a>
+              <span className="site-footer__legal-sep" aria-hidden="true">
+                ·
+              </span>
+              <a
+                href="https://www.ieee.org/security-privacy.html"
+                target="_blank"
+                rel="noreferrer"
+                className="site-footer__legal-link"
+              >
+                IEEE Privacy
+              </a>
             </nav>
           </div>
           <button

@@ -130,6 +130,7 @@ export default function SocietiesPage() {
                         src={chapter.logo}
                         alt={chapter.name}
                         className="chapter-card__logo"
+                        loading="lazy"
                       />
                     )}
                     <span className="card-kicker">

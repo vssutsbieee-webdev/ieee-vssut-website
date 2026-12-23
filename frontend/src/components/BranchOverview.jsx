@@ -73,6 +73,7 @@ export default function BranchOverview({ content = null }) {
                   src={imageUrl}
                   alt={caption}
                   className="overview__img"
+                  loading="lazy"
                   onError={() => setImgFailed(true)}
                 />
               ) : (

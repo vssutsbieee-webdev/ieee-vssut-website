@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import { apiRequest } from "../services/api.js";
 import {
+  ArrowRightIcon,
   ArrowUpRightIcon,
   CircuitPattern,
   CloseIcon,
@@ -36,10 +38,133 @@ export default function Header() {
   const { user, isAdmin, canEditAny, logout } = useAuth();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchIndex, setSearchIndex] = useState(null);
+  const [searchLoading, setSearchLoading] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const fetchedRef = useRef(false);
   const navigate = useNavigate();
 
   const closeMenu = () => setMobileMenuOpen(false);
+  const closeSearch = () => {
+    setSearchOpen(false);
+    setSearchQuery("");
+  };
+
+  useEffect(() => {
+    if (!searchOpen) return undefined;
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") closeSearch();
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    if (!fetchedRef.current) {
+      fetchedRef.current = true;
+      setSearchLoading(true);
+      Promise.allSettled([
+        apiRequest("/api/events"),
+        apiRequest("/api/ec-members"),
+        apiRequest("/api/societies"),
+        apiRequest("/api/gallery"),
+        apiRequest("/api/achievements"),
+      ])
+        .then(([eventsRes, ecRes, socRes, galRes, achRes]) => {
+          const entries = [
+            { id: "page-about", type: "Page", title: "About IEEE VSSUT Student Branch", subtitle: "Vision, mission, and branch overview", to: "/about" },
+            { id: "page-events", type: "Page", title: "Events & Initiatives", subtitle: "Workshops, seminars, and competitions", to: "/events" },
+            { id: "page-ec", type: "Page", title: "Executive Committee", subtitle: "Authorising body, SB, and chapter officers", to: "/ec-members" },
+            { id: "page-societies", type: "Page", title: "Societies & Affinity Groups", subtitle: "CASS, CS, Sensors Council, ComSoc, IES, WIE AG", to: "/societies" },
+            { id: "page-gallery", type: "Page", title: "Gallery", subtitle: "Campus and event photographs", to: "/gallery" },
+            { id: "page-contact", type: "Page", title: "Contact", subtitle: "Address, email, and campus location", to: "/contact" },
+          ];
+
+          if (eventsRes.status === "fulfilled" && Array.isArray(eventsRes.value?.items)) {
+            eventsRes.value.items.forEach((ev) => {
+              const key = ev.slug || ev.id || ev._id;
+              entries.push({
+                id: `ev-${key}`,
+                type: "Event",
+                title: ev.title,
+                subtitle: [ev.status?.toUpperCase(), ev.dateRange, ev.venue].filter(Boolean).join(" · "),
+                searchText: `${ev.description || ""} ${(ev.managedBy || []).join(" ")}`,
+                to: `/events/${key}`,
+              });
+            });
+          }
+
+          if (ecRes.status === "fulfilled" && Array.isArray(ecRes.value?.items)) {
+            ecRes.value.items.forEach((m) => {
+              entries.push({
+                id: `ec-${m._id}`,
+                type: "EC Member",
+                title: m.name,
+                subtitle: [m.role, m.chapterLabel].filter(Boolean).join(" · "),
+                searchText: `${m.groupKey || ""} ${m.subGroup || ""}`,
+                to: "/ec-members",
+              });
+            });
+          }
+
+          if (socRes.status === "fulfilled" && Array.isArray(socRes.value?.items)) {
+            socRes.value.items.forEach((s) => {
+              entries.push({
+                id: `soc-${s._id || s.code}`,
+                type: s.type || "Society",
+                title: `${s.code} — ${s.name}`,
+                subtitle: s.facultyAdvisor ? `Advisor: ${s.facultyAdvisor}` : s.description || "",
+                searchText: `${s.description || ""} ${(s.leads || []).join(" ")}`,
+                to: "/societies",
+              });
+            });
+          }
+
+          if (galRes.status === "fulfilled" && Array.isArray(galRes.value?.items)) {
+            galRes.value.items.forEach((g) => {
+              entries.push({
+                id: `gal-${g._id || g.title}`,
+                type: "Gallery",
+                title: g.title,
+                subtitle: [g.category, g.eventTag, g.date].filter(Boolean).join(" · "),
+                searchText: g.caption || "",
+                to: "/gallery",
+              });
+            });
+          }
+
+          if (achRes.status === "fulfilled" && Array.isArray(achRes.value?.items)) {
+            achRes.value.items.forEach((a) => {
+              entries.push({
+                id: `ach-${a._id || a.title}`,
+                type: "Achievement",
+                title: a.title,
+                subtitle: [a.awardType, a.year, a.recipient].filter(Boolean).join(" · "),
+                searchText: a.description || "",
+                to: "/#achievements",
+              });
+            });
+          }
+
+          setSearchIndex(entries);
+        })
+        .finally(() => {
+          setSearchLoading(false);
+        });
+    }
+
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [searchOpen]);
+
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q || !searchIndex) return [];
+    const terms = q.split(/\s+/).filter(Boolean);
+    return searchIndex
+      .filter((item) => {
+        const hay = `${item.title} ${item.subtitle || ""} ${item.type} ${item.searchText || ""}`.toLowerCase();
+        return terms.every((t) => hay.includes(t));
+      })
+      .slice(0, 8);
+  }, [searchQuery, searchIndex]);
 
   const handleLogout = async () => {
     closeMenu();
@@ -47,42 +172,32 @@ export default function Header() {
     navigate("/");
   };
 
+  const handleResultNavigate = (to) => {
+    closeSearch();
+    if (to === "/#achievements") {
+      navigate("/");
+      setTimeout(() => {
+        document.getElementById("achievements")?.scrollIntoView({ behavior: "smooth" });
+      }, 120);
+      return;
+    }
+    navigate(to);
+  };
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
+    if (searchResults.length > 0) {
+      handleResultNavigate(searchResults[0].to);
+      return;
+    }
     const q = searchQuery.trim().toLowerCase();
     if (!q) return;
-
-    let targetPath = "/about";
-    if (q.includes("event") || q.includes("workshop") || q.includes("yesist")) {
-      targetPath = "/events";
-    } else if (q.includes("gallery") || q.includes("photo")) {
-      targetPath = "/gallery";
-    } else if (
-      q.includes("societ") ||
-      q.includes("wie") ||
-      q.includes("women") ||
-      q.includes("cass") ||
-      q.includes("comsoc") ||
-      q.includes("sensor") ||
-      q.includes("ies")
-    ) {
-      targetPath = "/societies";
-    } else if (
-      q.includes("ec") ||
-      q.includes("committee") ||
-      q.includes("chair") ||
-      q.includes("counsel")
-    ) {
-      targetPath = "/ec-members";
-    } else if (q.includes("contact") || q.includes("address") || q.includes("burla")) {
-      targetPath = "/contact";
-    } else if (q.includes("home")) {
-      targetPath = "/";
-    }
-
-    navigate(targetPath);
-    setSearchOpen(false);
-    setSearchQuery("");
+    if (q.includes("event") || q.includes("workshop")) handleResultNavigate("/events");
+    else if (q.includes("gallery") || q.includes("photo")) handleResultNavigate("/gallery");
+    else if (q.includes("societ") || q.includes("wie")) handleResultNavigate("/societies");
+    else if (q.includes("ec") || q.includes("committee")) handleResultNavigate("/ec-members");
+    else if (q.includes("contact")) handleResultNavigate("/contact");
+    else handleResultNavigate("/about");
   };
 
   return (
@@ -166,27 +281,59 @@ export default function Header() {
         </div>
 
         {searchOpen && (
-          <div className="masthead__search-panel">
+          <div className="masthead__search-panel" role="search">
             <form
               className="container masthead__search-form"
               onSubmit={handleSearchSubmit}
             >
               <SearchIcon size={17} />
               <label htmlFor="site-search" className="sr-only">
-                Search pages
+                Search events, members, societies, gallery, and pages
               </label>
               <input
                 id="site-search"
                 type="search"
-                placeholder="Search events, gallery, societies, WIE, committee, contact..."
+                placeholder="Search events, EC members, societies, gallery, achievements..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 autoFocus
+                autoComplete="off"
               />
               <button type="submit" className="masthead__search-submit">
                 Go
               </button>
             </form>
+
+            {searchQuery.trim().length > 0 && (
+              <div className="container masthead__search-results" aria-live="polite">
+                {searchLoading ? (
+                  <p className="search-results__empty">Searching…</p>
+                ) : searchResults.length > 0 ? (
+                  <ul className="search-results__list">
+                    {searchResults.map((item) => (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          className="search-results__item"
+                          onClick={() => handleResultNavigate(item.to)}
+                        >
+                          <span className="search-results__badge">{item.type}</span>
+                          <span className="search-results__text">
+                            <strong>{item.title}</strong>
+                            {item.subtitle && <span>{item.subtitle}</span>}
+                          </span>
+                          <ArrowRightIcon size={14} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="search-results__empty">
+                    No matching results for &ldquo;{searchQuery.trim()}&rdquo;.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>

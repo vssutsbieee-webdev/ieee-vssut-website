@@ -19,6 +19,7 @@ function GalleryCard({ item, onClick }) {
           src={item.imageUrl}
           alt={item.title}
           className="gallery-tile__img"
+          loading="lazy"
           onError={() => setImgFailed(true)}
         />
       ) : (

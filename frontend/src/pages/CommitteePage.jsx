@@ -26,6 +26,7 @@ function ProfileAvatar({ name, photo, large = false }) {
           src={photo}
           alt={name || "Member portrait"}
           className="org-avatar__img"
+          loading="lazy"
           onError={() => setImgError(true)}
         />
       ) : (

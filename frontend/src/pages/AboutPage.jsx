@@ -108,6 +108,7 @@ export default function AboutPage() {
                     src={about.imageUrl}
                     alt={about.imageCaption}
                     className="overview__img"
+                    loading="lazy"
                     onError={() => setImgFailed(true)}
                   />
                 ) : (

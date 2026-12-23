@@ -16,6 +16,7 @@ function GalleryThumb({ item, onOpen }) {
           src={item.imageUrl}
           alt={item.title}
           className="gallery-tile__img"
+          loading="lazy"
           onError={() => setImgFailed(true)}
         />
       ) : (

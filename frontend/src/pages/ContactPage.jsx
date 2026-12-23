@@ -158,6 +158,7 @@ export default function ContactPage() {
                   src={contact.campusImageUrl}
                   alt={contact.campusCaption}
                   className="overview__img"
+                  loading="lazy"
                   onError={() => setImgFailed(true)}
                 />
               ) : (

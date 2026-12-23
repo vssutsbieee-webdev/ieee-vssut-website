@@ -9,6 +9,7 @@ import { apiRequest } from "../services/api.js";
 
 export default function HomePage() {
   const [homeContent, setHomeContent] = useState(null);
+  const [events, setEvents] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [achievements, setAchievements] = useState([]);
 
@@ -16,12 +17,19 @@ export default function HomePage() {
     let active = true;
     Promise.allSettled([
       apiRequest("/api/home"),
+      apiRequest("/api/events"),
       apiRequest("/api/gallery"),
       apiRequest("/api/achievements"),
-    ]).then(([homeRes, galleryRes, achRes]) => {
+    ]).then(([homeRes, eventsRes, galleryRes, achRes]) => {
       if (!active) return;
       if (homeRes.status === "fulfilled" && homeRes.value?.data) {
         setHomeContent(homeRes.value.data);
+      }
+      if (
+        eventsRes.status === "fulfilled" &&
+        Array.isArray(eventsRes.value?.items)
+      ) {
+        setEvents(eventsRes.value.items);
       }
       if (
         galleryRes.status === "fulfilled" &&
@@ -45,7 +53,7 @@ export default function HomePage() {
     <div className="events-page home-page">
       <HeroSlider slides={homeContent?.slides || []} />
       <BranchOverview content={homeContent} />
-      <EventsSection />
+      <EventsSection events={events} />
       <GalleryPreviewSection items={gallery} />
       <AchievementsSection items={achievements} />
       <PageTicker label="Innovation & Excellence" />

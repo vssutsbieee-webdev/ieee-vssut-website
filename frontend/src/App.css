@@ -4459,3 +4459,97 @@
     padding: 28px 22px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Live Search Results Dropdown & Spotlight Enhancements
+   -------------------------------------------------------------------------- */
+.masthead__search-results {
+  padding-top: 6px;
+  padding-bottom: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.search-results__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.search-results__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background-color: var(--color-white);
+  color: var(--color-navy-deep);
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.search-results__item:hover,
+.search-results__item:focus-visible {
+  border-color: var(--color-ieee-blue);
+  background-color: var(--color-utility-bg);
+  transform: translateX(2px);
+  outline: none;
+}
+
+.search-results__badge {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: var(--color-utility-bg);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-ieee-blue);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.search-results__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.search-results__text strong {
+  font-size: 13.5px;
+  color: var(--color-navy-deep);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-results__text span {
+  font-size: 12px;
+  color: var(--color-slate-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-results__empty {
+  padding: 10px 4px;
+  font-size: 13.5px;
+  color: var(--color-slate-muted);
+}
+
+.spotlight-card__img--color {
+  filter: none;
+}
+
+.spotlight-card__link {
+  margin-top: 6px;
+}
+
+.site-footer__legal {
+  flex-wrap: wrap;
+}
