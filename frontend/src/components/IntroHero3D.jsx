@@ -141,7 +141,7 @@ function SatelliteGlobe3D({ onDragChange }) {
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-        camera.position.set(0, 0.15, 3.25);
+        camera.position.set(0, 0, 3.95);
 
         scene.add(new THREE.AmbientLight(0xdbeafe, 1.35));
         const sunLight = new THREE.DirectionalLight(0xffffff, 1.8);
@@ -152,8 +152,8 @@ function SatelliteGlobe3D({ onDragChange }) {
         scene.add(rimLight);
 
         const globeGroup = new THREE.Group();
-        globeGroup.rotation.y = -2.95;
-        globeGroup.rotation.x = 0.22;
+        globeGroup.rotation.y = 3.03;
+        globeGroup.rotation.x = 0.2;
         scene.add(globeGroup);
 
         const textureLoader = new THREE.TextureLoader();
