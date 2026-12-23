@@ -3338,12 +3338,54 @@
   color: var(--color-slate-muted);
 }
 
-/* Editor Panel */
-.editor-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 24px;
-  align-items: start;
+/* Editor Panel — stacked form on top, paginated data grid below */
+.editor-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.editor-form-panel {
+  width: 100%;
+}
+
+.editor-list-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.editor-list-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.editor-list-search {
+  width: 100%;
+  max-width: 320px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  background: var(--color-white);
+  color: var(--color-navy-deep);
+  font-family: inherit;
+  font-size: 13.5px;
+}
+
+.editor-list-search:focus {
+  outline: none;
+  border-color: var(--color-ieee-blue);
+}
+
+.editor-list-count {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-slate-muted);
+  margin-top: 2px;
 }
 
 .editor-section-head {
@@ -3385,10 +3427,31 @@
   border: 1px solid var(--color-border);
 }
 
-.editor-items-list {
+.editor-items-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.editor-pagination {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.editor-pagination__pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.editor-pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .editor-item-row {
@@ -3399,6 +3462,12 @@
   padding: 12px 14px;
   border: 1px solid var(--color-border);
   background: var(--color-surface-tint);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.editor-item-row--active {
+  border-color: var(--color-ieee-blue);
+  background: var(--color-utility-bg);
 }
 
 .editor-item-row__info {
@@ -3447,7 +3516,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .editor-split,
+  .editor-items-grid,
   .profile-grid {
     grid-template-columns: 1fr;
   }

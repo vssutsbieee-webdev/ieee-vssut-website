@@ -180,9 +180,13 @@ const SCHEMAS = {
   },
 };
 
+const PAGE_SIZE = 20;
+
 export default function CollectionEditor({ sectionKey }) {
   const schema = SCHEMAS[sectionKey];
   const [items, setItems] = useState([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(schema.defaults);
@@ -203,6 +207,8 @@ export default function CollectionEditor({ sectionKey }) {
 
   useEffect(() => {
     setEditingId(null);
+    setSearchQuery("");
+    setCurrentPage(1);
     setForm(schema.defaults);
     setFeedback({ type: "", message: "" });
     loadItems();
@@ -298,9 +304,35 @@ export default function CollectionEditor({ sectionKey }) {
     }
   };
 
+  const filteredItems = items.filter((item) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    const haystack = [
+      item.title,
+      item.name,
+      item.role,
+      item.groupKey,
+      item.chapterLabel,
+      item.category,
+      item.status,
+      item.session,
+      item.year,
+      item.code,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(q);
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIdx = (safePage - 1) * PAGE_SIZE;
+  const paginatedItems = filteredItems.slice(startIdx, startIdx + PAGE_SIZE);
+
   return (
-    <div className="editor-split">
-      <form className="panel-card auth-form" onSubmit={handleSubmit}>
+    <div className="editor-stack">
+      <form className="panel-card auth-form editor-form-panel" onSubmit={handleSubmit}>
         <div className="editor-section-head">
           <h3>{editingId ? `Edit ${schema.title}` : `Add New ${schema.title}`}</h3>
           {editingId && (
@@ -404,41 +436,124 @@ export default function CollectionEditor({ sectionKey }) {
         </button>
       </form>
 
-      <div className="panel-card">
-        <h3>Existing {schema.title} ({items.length})</h3>
+      <div className="panel-card editor-list-panel">
+        <div className="editor-list-panel__head">
+          <div>
+            <h3>
+              Existing {schema.title} ({items.length})
+            </h3>
+            {filteredItems.length > 0 && (
+              <p className="editor-list-count">
+                Showing {startIdx + 1}–{Math.min(startIdx + PAGE_SIZE, filteredItems.length)} of{" "}
+                {filteredItems.length}
+                {searchQuery.trim() ? ` (filtered from ${items.length})` : ""}
+              </p>
+            )}
+          </div>
+          {items.length > 5 && (
+            <input
+              type="search"
+              className="editor-list-search"
+              placeholder="Filter by name, role, group…"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              aria-label={`Filter ${schema.title}`}
+            />
+          )}
+        </div>
+
         {loading ? (
           <p className="loading-text">Loading records…</p>
         ) : items.length === 0 ? (
           <p className="section-subtitle">
-            No records yet. Add one using the form.
+            No records yet. Add one using the form above.
+          </p>
+        ) : filteredItems.length === 0 ? (
+          <p className="section-subtitle">
+            No matches for &ldquo;{searchQuery}&rdquo;.
           </p>
         ) : (
-          <div className="editor-items-list">
-            {items.map((item) => (
-              <div key={item._id} className="editor-item-row">
-                <div className="editor-item-row__info">
-                  <strong>{item.title || item.name}</strong>
-                  <span>{schema.summary(item)}</span>
+          <>
+            <div className="editor-items-grid">
+              {paginatedItems.map((item) => (
+                <div
+                  key={item._id}
+                  className={`editor-item-row ${
+                    editingId === item._id ? "editor-item-row--active" : ""
+                  }`}
+                >
+                  <div className="editor-item-row__info">
+                    <strong>{item.title || item.name}</strong>
+                    <span>{schema.summary(item)}</span>
+                  </div>
+                  <div className="editor-item-row__actions">
+                    <button
+                      type="button"
+                      className="ec-filter-tab"
+                      onClick={() => startEdit(item)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-danger-link"
+                      onClick={() => handleDelete(item._id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
-                <div className="editor-item-row__actions">
-                  <button
-                    type="button"
-                    className="ec-filter-tab"
-                    onClick={() => startEdit(item)}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-danger-link"
-                    onClick={() => handleDelete(item._id)}
-                  >
-                    Delete
-                  </button>
+              ))}
+            </div>
+
+            {totalPages > 1 && (
+              <nav
+                className="editor-pagination"
+                aria-label={`${schema.title} pagination`}
+              >
+                <button
+                  type="button"
+                  className="ec-filter-tab"
+                  disabled={safePage === 1}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                >
+                  Previous
+                </button>
+
+                <div className="editor-pagination__pages">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                    (pageNum) => (
+                      <button
+                        key={pageNum}
+                        type="button"
+                        aria-current={pageNum === safePage ? "page" : undefined}
+                        onClick={() => setCurrentPage(pageNum)}
+                        className={`ec-filter-tab ${
+                          pageNum === safePage ? "ec-filter-tab--active" : ""
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    )
+                  )}
                 </div>
-              </div>
-            ))}
-          </div>
+
+                <button
+                  type="button"
+                  className="ec-filter-tab"
+                  disabled={safePage === totalPages}
+                  onClick={() =>
+                    setCurrentPage((p) => Math.min(totalPages, p + 1))
+                  }
+                >
+                  Next
+                </button>
+              </nav>
+            )}
+          </>
         )}
       </div>
     </div>
