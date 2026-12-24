@@ -6411,6 +6411,8 @@
 }
 
 .hero__overlay--bottom {
+  opacity: 0;
+  transition: opacity 0.28s ease;
   background: linear-gradient(
     to top,
     rgba(5, 20, 34, 0.78) 0%,
@@ -6433,6 +6435,34 @@
   );
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.hero--banner:hover .hero__overlay--bottom,
+.hero--banner:focus-within .hero__overlay--bottom {
+  opacity: 1;
+}
+
+.hero--banner:hover .hero__bottom-bar,
+.hero--banner:focus-within .hero__bottom-bar {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .hero__overlay--bottom {
+    opacity: 1;
+  }
+
+  .hero__bottom-bar {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
 }
 
 .hero__bottom-inner {
