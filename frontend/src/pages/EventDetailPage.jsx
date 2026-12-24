@@ -9,16 +9,29 @@ import {
   isRegistrationClosed,
 } from "../utils/eventTiming.js";
 
-function EventImageSlider({ images, title }) {
+function EventImageSlider({ images, title, intervalMs = 5000 }) {
   const validImages = useMemo(
     () => (images || []).filter((img) => img && img.url),
     [images]
   );
   const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     setIndex(0);
   }, [images]);
+
+  useEffect(() => {
+    if (paused || validImages.length <= 1) return undefined;
+    const prefersReduced =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || false;
+    if (prefersReduced) return undefined;
+
+    const timer = setInterval(() => {
+      setIndex((prev) => (prev + 1) % validImages.length);
+    }, intervalMs);
+    return () => clearInterval(timer);
+  }, [paused, validImages.length, intervalMs]);
 
   if (validImages.length === 0) return null;
 
@@ -31,7 +44,11 @@ function EventImageSlider({ images, title }) {
   return (
     <section className="event-detail__gallery" aria-label="Event photos">
       <div className="container">
-        <div className="event-gallery-slider">
+        <div
+          className="event-gallery-slider"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
           <div className="event-gallery-slider__head">
             <div>
               <span className="card-kicker">EVENT GALLERY</span>

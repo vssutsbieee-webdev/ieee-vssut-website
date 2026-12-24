@@ -37,6 +37,18 @@
   --radius-btn: 3px;
 }
 
+[data-theme="dark"] {
+  --color-navy-deep: #f1f5f9;
+  --color-slate-body: #cbd5e1;
+  --color-slate-muted: #94a3b8;
+  --color-slate-subtle: #94a3b8;
+  --color-surface-tint: #0d2238;
+  --color-utility-bg: #07192b;
+  --color-icon-bg: rgba(56, 189, 248, 0.14);
+  --color-border: rgba(125, 211, 252, 0.18);
+  --color-border-strong: rgba(125, 211, 252, 0.28);
+}
+
 *,
 *::before,
 *::after {

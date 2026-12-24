@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { apiRequest } from "../services/api.js";
 import {
   ArrowLeftIcon,
@@ -12,12 +12,22 @@ import {
 const DISMISS_KEY = "ieee_vssut_notice_dismissed_v1";
 
 export default function NoticePopupModal() {
+  const location = useLocation();
+  const isHome = location.pathname === "/";
   const [notices, setNotices] = useState([]);
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const [imgFailed, setImgFailed] = useState({});
 
+  // Close the notice popup if the user navigates away from the homepage
   useEffect(() => {
+    if (!isHome && open) {
+      setOpen(false);
+    }
+  }, [isHome, open]);
+
+  useEffect(() => {
+    if (!isHome) return undefined;
     try {
       if (sessionStorage.getItem(DISMISS_KEY) === "1") return undefined;
     } catch {
@@ -42,7 +52,7 @@ export default function NoticePopupModal() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isHome]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -87,6 +97,22 @@ export default function NoticePopupModal() {
       return <div className="notice-modal__cta">{current.ctaLabel}</div>;
     }
     if (/^https?:\/\//i.test(current.ctaLink)) {
+      try {
+        const url = new URL(current.ctaLink);
+        if (url.origin === window.location.origin) {
+          return (
+            <Link
+              to={`${url.pathname}${url.search}${url.hash}`}
+              className="notice-modal__cta notice-modal__cta--link"
+              onClick={handleClose}
+            >
+              {current.ctaLabel}
+            </Link>
+          );
+        }
+      } catch {
+        // Fall back to external anchor
+      }
       return (
         <a
           href={current.ctaLink}

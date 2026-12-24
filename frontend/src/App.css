@@ -7870,3 +7870,169 @@
     transition: none;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   Global Mobile Layout & Dark Mode Text Sync
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] .section-heading,
+[data-theme="dark"] .overview__heading,
+[data-theme="dark"] .event-detail__title,
+[data-theme="dark"] .page-banner__title,
+[data-theme="dark"] .form-field label,
+[data-theme="dark"] .panel-card h2,
+[data-theme="dark"] .panel-card h3 {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .section-subtitle,
+[data-theme="dark"] .overview__body,
+[data-theme="dark"] .community-card__desc,
+[data-theme="dark"] .achievement-card__desc,
+[data-theme="dark"] .gallery-card__caption,
+[data-theme="dark"] .legal-section p,
+[data-theme="dark"] .legal-section li,
+[data-theme="dark"] .event-detail__body-copy p {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .eyebrow,
+[data-theme="dark"] .card-kicker,
+[data-theme="dark"] .text-link {
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .text-link:hover {
+  color: #bae6fd;
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background-color: #091a2c;
+  color: #f1f5f9;
+  border-color: rgba(125, 211, 252, 0.24);
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: #64748b;
+}
+
+[data-theme="dark"] .panel-card {
+  background-color: rgba(13, 34, 56, 0.9);
+  border-color: rgba(125, 211, 252, 0.16);
+  color: #e2e8f0;
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding-inline: 16px;
+  }
+
+  .utility-bar {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .utility-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .utility-nav {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .masthead__inner {
+    min-height: 64px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    gap: 10px;
+  }
+
+  .masthead__crest {
+    width: 44px;
+    height: 44px;
+  }
+
+  .masthead__title {
+    font-size: clamp(0.95rem, 4.2vw, 1.2rem);
+    line-height: 1.15;
+  }
+
+  .masthead__subtitle {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  /* Prevent mobile cropping on hero slider: show full photo cleanly */
+  .hero--cinematic {
+    height: auto;
+    min-height: 0;
+  }
+
+  .hero__slides {
+    aspect-ratio: 16 / 9;
+    min-height: 210px;
+    max-height: 280px;
+  }
+
+  .hero__bg-img--cinematic {
+    object-fit: contain;
+    object-position: center;
+    background-color: #061b30;
+  }
+
+  .hero__cinematic-content {
+    padding: 0 0 14px;
+  }
+
+  .hero__cinematic-copy {
+    max-width: calc(100% - 84px);
+    gap: 4px;
+  }
+
+  .hero__title-cinematic {
+    font-size: 1.05rem;
+    line-height: 1.2;
+  }
+
+  .hero__desc-cinematic {
+    font-size: 0.78rem;
+    -webkit-line-clamp: 1;
+  }
+
+  .hero__know-more {
+    padding: 5px 12px;
+    font-size: 11.5px;
+  }
+
+  .hero__dots--cinematic {
+    right: 12px;
+    bottom: 14px;
+  }
+
+  /* Collapse multi-column grids cleanly on mobile */
+  .overview__grid,
+  .societies__grid,
+  .events-poster-grid,
+  .gallery-grid,
+  .achievements-grid,
+  .org-grid,
+  .reach-us__grid,
+  .event-detail__hero-grid,
+  .event-detail__body-grid,
+  .footer__grid,
+  .editor-grid-2 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .editor-span-2 {
+    grid-column: span 1 !important;
+  }
+
+  .section {
+    padding-block: 44px;
+  }
+}
