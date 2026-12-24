@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeftIcon, ArrowUpRightIcon } from "../components/Icons.jsx";
+import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "../components/Icons.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import { apiRequest } from "../services/api.js";
 import {
@@ -8,6 +8,92 @@ import {
   formatIstDeadline,
   isRegistrationClosed,
 } from "../utils/eventTiming.js";
+
+function EventImageSlider({ images, title }) {
+  const validImages = (images || []).filter((img) => img && img.url);
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    setIndex(0);
+  }, [validImages.length]);
+
+  if (validImages.length === 0) return null;
+
+  const current = validImages[index] || validImages[0];
+  const goPrev = () =>
+    setIndex((prev) => (prev - 1 + validImages.length) % validImages.length);
+  const goNext = () =>
+    setIndex((prev) => (prev + 1) % validImages.length);
+
+  return (
+    <section className="event-detail__gallery" aria-label="Event photos">
+      <div className="container">
+        <div className="event-gallery-slider">
+          <div className="event-gallery-slider__head">
+            <div>
+              <span className="card-kicker">EVENT GALLERY</span>
+              <h2 className="event-gallery-slider__title">Event Highlights</h2>
+            </div>
+            {validImages.length > 1 && (
+              <div className="event-gallery-slider__controls">
+                <span className="event-gallery-slider__counter">
+                  {String(index + 1).padStart(2, "0")} /{" "}
+                  {String(validImages.length).padStart(2, "0")}
+                </span>
+                <button
+                  type="button"
+                  className="event-gallery-slider__btn"
+                  onClick={goPrev}
+                  aria-label="Previous event image"
+                >
+                  <ArrowLeftIcon size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="event-gallery-slider__btn"
+                  onClick={goNext}
+                  aria-label="Next event image"
+                >
+                  <ArrowRightIcon size={16} />
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="event-gallery-slider__stage">
+            <img
+              src={current.url}
+              alt={current.caption || `${title} photo ${index + 1}`}
+              className="event-gallery-slider__img"
+              loading="lazy"
+            />
+            {current.caption && (
+              <p className="event-gallery-slider__caption">{current.caption}</p>
+            )}
+          </div>
+
+          {validImages.length > 1 && (
+            <div className="event-gallery-slider__dots" role="tablist" aria-label="Event image slides">
+              {validImages.map((img, i) => (
+                <button
+                  key={`${img.url}-${i}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === index}
+                  aria-label={`View image ${i + 1}`}
+                  className={`event-gallery-slider__dot ${
+                    i === index ? "is-active" : ""
+                  }`}
+                  onClick={() => setIndex(i)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function EventDetailPage() {
   const { id } = useParams();
@@ -241,6 +327,8 @@ export default function EventDetailPage() {
           </div>
         </div>
       </section>
+
+      <EventImageSlider images={event.images} title={event.title} />
 
       <PageTicker label={event.shortLabel || "Event Briefing"} />
     </div>

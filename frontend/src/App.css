@@ -6785,3 +6785,107 @@
   background: rgba(15, 23, 42, 0.65);
   border-color: rgba(255, 255, 255, 0.16);
 }
+
+
+/* Event Detail Gallery Slider */
+.event-detail__gallery {
+  padding: 0 0 4rem;
+}
+
+.event-gallery-slider {
+  background: var(--surface-card, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  border-radius: 18px;
+  padding: 1.5rem;
+}
+
+.event-gallery-slider__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.event-gallery-slider__title {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+}
+
+.event-gallery-slider__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.event-gallery-slider__counter {
+  font-size: 0.82rem;
+  opacity: 0.75;
+  margin-right: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-gallery-slider__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.16));
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.event-gallery-slider__btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.event-gallery-slider__stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.event-gallery-slider__img {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: contain;
+}
+
+.event-gallery-slider__caption {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  opacity: 0.85;
+  border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.event-gallery-slider__dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.event-gallery-slider__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.event-gallery-slider__dot.is-active {
+  width: 24px;
+  background: var(--accent, #38bdf8);
+}

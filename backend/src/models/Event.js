@@ -45,6 +45,19 @@ const eventSchema = new mongoose.Schema(
     managedBy: { type: [String], default: ["IEEE VSSUT Student Branch"] },
     poster: { type: String, default: "" },
     posterPublicId: { type: String, default: "" },
+    images: {
+      type: [
+        new mongoose.Schema(
+          {
+            url: { type: String, required: true, trim: true },
+            publicId: { type: String, default: "", trim: true },
+            caption: { type: String, default: "", trim: true },
+          },
+          { _id: false }
+        ),
+      ],
+      default: [],
+    },
     theme: {
       type: String,
       enum: ["navy", "blue", "slate", "deep"],

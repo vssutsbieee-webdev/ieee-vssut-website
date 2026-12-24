@@ -211,6 +211,7 @@ const SCHEMAS = {
         ],
       },
       { key: "poster", label: "Poster Image", type: "image", publicIdKey: "posterPublicId" },
+      { key: "images", label: "Event Images (Slider / Gallery)", type: "images" },
       { key: "registrationUrl", label: "External Registration URL (optional fallback)" },
       {
         key: "meetingLink",
@@ -247,6 +248,7 @@ const SCHEMAS = {
       managedBy: ["IEEE VSSUT Student Branch"],
       poster: "",
       posterPublicId: "",
+      images: [],
       registrationUrl: "",
       meetingLink: "",
       coordinator: "",
@@ -907,6 +909,109 @@ export default function CollectionEditor({ sectionKey }) {
                       })
                     }
                   />
+                </div>
+              );
+            }
+
+            if (field.type === "images") {
+              const items = Array.isArray(form[field.key]) ? form[field.key] : [];
+              return (
+                <div key={field.key} className="editor-span-2">
+                  <div className="form-field">
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "0.75rem",
+                        marginBottom: "0.5rem",
+                      }}
+                    >
+                      <label>{field.label}</label>
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--sm"
+                        onClick={() =>
+                          setForm({
+                            ...form,
+                            [field.key]: [...items, { url: "", publicId: "", caption: "" }],
+                          })
+                        }
+                      >
+                        + Add Image
+                      </button>
+                    </div>
+                    {items.length === 0 ? (
+                      <p className="editor-empty" style={{ margin: 0 }}>
+                        No additional event images yet. Click &ldquo;+ Add Image&rdquo; to add photos for the event slider.
+                      </p>
+                    ) : (
+                      <div style={{ display: "grid", gap: "1rem" }}>
+                        {items.map((imgItem, idx) => (
+                          <div
+                            key={idx}
+                            style={{
+                              border: "1px solid var(--border-subtle, rgba(255,255,255,0.12))",
+                              borderRadius: "10px",
+                              padding: "0.85rem",
+                              display: "grid",
+                              gap: "0.65rem",
+                            }}
+                          >
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: "0.5rem",
+                              }}
+                            >
+                              <strong style={{ fontSize: "0.85rem" }}>
+                                Image #{idx + 1}
+                              </strong>
+                              <button
+                                type="button"
+                                className="btn btn--danger btn--sm"
+                                onClick={() =>
+                                  setForm({
+                                    ...form,
+                                    [field.key]: items.filter((_, i) => i !== idx),
+                                  })
+                                }
+                              >
+                                Remove
+                              </button>
+                            </div>
+                            <ImageField
+                              id={`ed-${sectionKey}-${field.key}-${idx}`}
+                              label="Image"
+                              value={imgItem?.url || ""}
+                              publicId={imgItem?.publicId || ""}
+                              section={sectionKey}
+                              fieldKey={field.key}
+                              onChange={({ url, publicId }) => {
+                                const next = items.map((it, i) =>
+                                  i === idx ? { ...it, url, publicId } : it
+                                );
+                                setForm({ ...form, [field.key]: next });
+                              }}
+                            />
+                            <input
+                              type="text"
+                              placeholder="Optional caption..."
+                              value={imgItem?.caption || ""}
+                              onChange={(e) => {
+                                const next = items.map((it, i) =>
+                                  i === idx ? { ...it, caption: e.target.value } : it
+                                );
+                                setForm({ ...form, [field.key]: next });
+                              }}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               );
             }
