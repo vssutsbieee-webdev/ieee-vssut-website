@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useTheme } from "../context/ThemeContext.jsx";
 import { apiRequest } from "../services/api.js";
 import {
   ArrowRightIcon,
@@ -8,7 +9,9 @@ import {
   CircuitPattern,
   CloseIcon,
   MenuIcon,
+  MoonIcon,
   SearchIcon,
+  SunIcon,
 } from "./Icons.jsx";
 
 const UTILITY_LINKS = [
@@ -35,6 +38,7 @@ const NAV_ITEMS = [
 
 export default function Header() {
   const { user, isAdmin, canEditAny, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchIndex, setSearchIndex] = useState(null);
@@ -260,6 +264,19 @@ export default function Header() {
           </Link>
 
           <div className="masthead__right">
+            <button
+              type="button"
+              className="masthead__theme-btn"
+              onClick={toggleTheme}
+              aria-label={
+                theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+              }
+              title={
+                theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+              }
+            >
+              {theme === "dark" ? <SunIcon size={18} /> : <MoonIcon size={18} />}
+            </button>
             <button
               type="button"
               className="masthead__search-btn"

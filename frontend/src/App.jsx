@@ -7,6 +7,7 @@ import IntroSplash from "./components/IntroSplash.jsx";
 import MembershipBand from "./components/MembershipBand.jsx";
 import NoticePopupModal from "./components/NoticePopupModal.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import { ThemeProvider } from "./context/ThemeContext.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import AdminPanelPage from "./pages/AdminPanelPage.jsx";
 import CommitteePage from "./pages/CommitteePage.jsx";
@@ -35,7 +36,8 @@ function ScrollToTop() {
 
 function App() {
   return (
-    <div className="page">
+    <ThemeProvider>
+      <div className="page">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -97,7 +99,8 @@ function App() {
       </main>
       <Footer />
       <InstallAppPrompt />
-    </div>
+      </div>
+    </ThemeProvider>
   );
 }
 
