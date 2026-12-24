@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import mongoose from "mongoose";
 import Event from "../models/Event.js";
 import EventRegistration from "../models/EventRegistration.js";
+import Certificate from "../models/Certificate.js";
 import { logActivity } from "../services/auditService.js";
 import { sendRegistrationReceipt } from "../services/emailService.js";
 import { getRegistrationWindow } from "../utils/eventTiming.js";
@@ -206,15 +207,43 @@ export async function submitRegistration(req, res) {
   }
 }
 
+async function attachCertificateStatus(eventId, items) {
+  const certs = await Certificate.find({ eventId })
+    .select("userId registrationId certificateId unlocked issuedAt")
+    .lean();
+  const byRegId = new Map();
+  const byUserId = new Map();
+  for (const cert of certs) {
+    if (cert.registrationId) byRegId.set(String(cert.registrationId), cert);
+    if (cert.userId) byUserId.set(String(cert.userId), cert);
+  }
+  return items.map((reg) => {
+    const cert =
+      byRegId.get(String(reg._id)) ||
+      (reg.userId ? byUserId.get(String(reg.userId)) : null) ||
+      null;
+    const certificateIssued = Boolean(cert && cert.unlocked !== false);
+    return {
+      ...reg,
+      checkedIn: Boolean(reg.checkedIn),
+      checkedInAt: reg.checkedInAt || null,
+      certificateIssued,
+      certificateId: certificateIssued ? cert.certificateId || "" : "",
+      certificateIssuedAt: certificateIssued ? cert.issuedAt || null : null,
+    };
+  });
+}
+
 export async function listEventRegistrations(req, res) {
   try {
     const event = await findEventByParam(req.params.eventId);
     if (!event) {
       return res.status(404).json({ error: "Event not found" });
     }
-    const items = await EventRegistration.find({ eventId: event._id })
+    const rawItems = await EventRegistration.find({ eventId: event._id })
       .sort({ createdAt: -1 })
       .lean();
+    const items = await attachCertificateStatus(event._id, rawItems);
 
     return res.json({
       event: {
@@ -240,9 +269,10 @@ export async function exportEventRegistrationsCsv(req, res) {
     if (!event) {
       return res.status(404).json({ error: "Event not found" });
     }
-    const items = await EventRegistration.find({ eventId: event._id })
+    const rawItems = await EventRegistration.find({ eventId: event._id })
       .sort({ createdAt: 1 })
       .lean();
+    const items = await attachCertificateStatus(event._id, rawItems);
 
     const customFields = Array.isArray(event.customFields)
       ? [...event.customFields].sort((a, b) => (a.order || 0) - (b.order || 0))
@@ -258,6 +288,10 @@ export async function exportEventRegistrationsCsv(req, res) {
       "Year / Designation",
       "Roll / Reg Number",
       "Event Mode",
+      "Check-In Status",
+      "Checked-In At",
+      "Certificate Issued",
+      "Certificate ID",
       ...(event.mode === "Online"
         ? ["Platform / Handle", "Session Preference"]
         : ["Attendance Confirmed", "ID Card Acknowledged", "Logistics / Dietary Notes"]),
@@ -274,6 +308,10 @@ export async function exportEventRegistrationsCsv(req, res) {
       reg.yearOrDesignation,
       reg.rollNumber,
       reg.eventMode || event.mode || "Offline",
+      reg.checkedIn ? "Checked In" : "Not Checked In",
+      reg.checkedInAt ? new Date(reg.checkedInAt).toISOString() : "",
+      reg.certificateIssued ? "Issued" : "Not Issued",
+      reg.certificateId || "",
       ...(event.mode === "Online"
         ? [reg.platformHandle, reg.sessionPreference]
         : [reg.attendanceConfirmed, reg.idCardAcknowledged, reg.logisticsNotes]),

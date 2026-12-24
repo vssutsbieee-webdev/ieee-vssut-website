@@ -241,6 +241,7 @@ export default function EventRegistrationsModal({ event, onClose }) {
         }
       );
       setNotice(res.message || "Certificates issued!");
+      await loadRegistrations();
     } catch (err) {
       setError(err.message || "Failed to issue certificates.");
     } finally {
@@ -510,6 +511,8 @@ export default function EventRegistrationsModal({ event, onClose }) {
                   <th>Branch / Dept</th>
                   <th>Year / Desig.</th>
                   <th>Roll No.</th>
+                  <th>Check-In</th>
+                  <th>Certificate</th>
                   {mode === "Online" ? (
                     <>
                       <th>Handle</th>
@@ -543,6 +546,34 @@ export default function EventRegistrationsModal({ event, onClose }) {
                     <td>{reg.branchDept || "—"}</td>
                     <td>{reg.yearOrDesignation || "—"}</td>
                     <td>{reg.rollNumber || "—"}</td>
+                    <td>
+                      <span
+                        className={`inbox-status-pill ${
+                          reg.checkedIn ? "inbox-status-pill--resolved" : ""
+                        }`}
+                      >
+                        {reg.checkedIn ? "Checked In" : "Pending"}
+                      </span>
+                      {reg.checkedIn && reg.checkedInAt && (
+                        <div style={{ fontSize: "11px", marginTop: "4px", opacity: 0.8 }}>
+                          {new Date(reg.checkedInAt).toLocaleString()}
+                        </div>
+                      )}
+                    </td>
+                    <td>
+                      <span
+                        className={`inbox-status-pill ${
+                          reg.certificateIssued ? "inbox-status-pill--resolved" : ""
+                        }`}
+                      >
+                        {reg.certificateIssued ? "Issued" : "Not Issued"}
+                      </span>
+                      {reg.certificateIssued && reg.certificateId && (
+                        <div style={{ fontSize: "11px", marginTop: "4px" }}>
+                          <code>{reg.certificateId}</code>
+                        </div>
+                      )}
+                    </td>
                     {mode === "Online" ? (
                       <>
                         <td>{reg.platformHandle || "—"}</td>
