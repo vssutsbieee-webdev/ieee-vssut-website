@@ -93,6 +93,7 @@ export function createCollectionController(Model, options = {}) {
     sortBy = { order: 1, createdAt: -1 },
     societyField = null,
     mediaFields = [],
+    arrayMediaFields = [],
     transformDoc = null,
   } = options;
 
@@ -178,14 +179,16 @@ export function createCollectionController(Model, options = {}) {
           }
         }
 
-        const oldIds = collectPublicIds(existing, mediaFields);
+        const oldIds = collectPublicIds(existing, mediaFields, arrayMediaFields);
         const payload = { ...req.body };
         delete payload._id;
         delete payload.__v;
         Object.assign(existing, payload);
         await existing.save();
 
-        const newIds = new Set(collectPublicIds(existing, mediaFields));
+        const newIds = new Set(
+          collectPublicIds(existing, mediaFields, arrayMediaFields)
+        );
         const removedIds = oldIds.filter((id) => !newIds.has(id));
         if (removedIds.length > 0) {
           await Promise.allSettled(
@@ -216,7 +219,7 @@ export function createCollectionController(Model, options = {}) {
           }
         }
 
-        const assetIds = collectPublicIds(existing, mediaFields);
+        const assetIds = collectPublicIds(existing, mediaFields, arrayMediaFields);
         const assetResults = await Promise.allSettled(
           assetIds.map((id) => deleteCloudinaryAsset(id))
         );

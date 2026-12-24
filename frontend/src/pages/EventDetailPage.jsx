@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "../components/Icons.jsx";
 import PageTicker from "../components/PageTicker.jsx";
@@ -10,12 +10,15 @@ import {
 } from "../utils/eventTiming.js";
 
 function EventImageSlider({ images, title }) {
-  const validImages = (images || []).filter((img) => img && img.url);
+  const validImages = useMemo(
+    () => (images || []).filter((img) => img && img.url),
+    [images]
+  );
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
     setIndex(0);
-  }, [validImages.length]);
+  }, [images]);
 
   if (validImages.length === 0) return null;
 

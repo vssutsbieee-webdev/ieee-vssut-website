@@ -75,6 +75,9 @@ mountCollection("/events", Event, "events", {
   sortBy: { order: 1, createdAt: -1 },
   societyField: "managedBy",
   mediaFields: [{ urlKey: "poster", publicIdKey: "posterPublicId" }],
+  arrayMediaFields: [
+    { arrayKey: "images", urlKey: "url", publicIdKey: "publicId" },
+  ],
   transformDoc: enrichEventWithTiming,
 });
 mountCollection("/societies", Society, "societies", {

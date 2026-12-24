@@ -697,7 +697,7 @@ export default function CollectionEditor({ sectionKey }) {
     schema.fields.forEach((f) => {
       if (f.type === "csv" || f.type === "creatableMulti") {
         next[f.key] = Array.isArray(item[f.key]) ? item[f.key] : [];
-      } else if (f.type === "customFields") {
+      } else if (f.type === "customFields" || f.type === "images") {
         next[f.key] = Array.isArray(item[f.key]) ? item[f.key] : [];
       } else {
         next[f.key] = item[f.key] ?? schema.defaults[f.key];
@@ -762,6 +762,11 @@ export default function CollectionEditor({ sectionKey }) {
       }
     }
     schema.fields.forEach((f) => {
+      if (f.type === "images") {
+        payload[f.key] = Array.isArray(payload[f.key])
+          ? payload[f.key].filter((img) => img && String(img.url || "").trim())
+          : [];
+      }
       if (f.type === "csv" || f.type === "creatableMulti") {
         payload[f.key] = Array.isArray(payload[f.key])
           ? payload[f.key].map((s) => String(s || "").trim()).filter(Boolean)
