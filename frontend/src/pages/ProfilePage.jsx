@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import PageBanner from "../components/PageBanner.jsx";
 import ImageField from "../components/ImageField.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
-import { PERMISSION_SECTIONS } from "../services/api.js";
+import { apiRequest, PERMISSION_SECTIONS } from "../services/api.js";
 
 export default function ProfilePage() {
   const { user, updateProfile, logout, canEditAny, isAdmin } = useAuth();
@@ -16,6 +16,9 @@ export default function ProfilePage() {
   });
   const [status, setStatus] = useState({ type: "", message: "" });
   const [saving, setSaving] = useState(false);
+  const [secEmail, setSecEmail] = useState(user?.secondaryEmail || "");
+  const [secToken, setSecToken] = useState("");
+  const [secMsg, setSecMsg] = useState("");
 
   useEffect(() => {
     if (user) {
@@ -147,6 +150,86 @@ export default function ProfilePage() {
           </form>
 
           <aside className="profile-aside">
+            <div className="panel-card">
+              <span className="card-kicker">SECONDARY EMAIL &amp; CREDENTIALS</span>
+              <h3 className="info-card__title">Verification &amp; Certificates</h3>
+              <p className="info-card__desc" style={{ marginBottom: "0.75rem" }}>
+                Status:{" "}
+                <strong>
+                  {user?.secondaryEmail
+                    ? `${user.secondaryEmail} (${
+                        user.secondaryEmailVerified ? "Verified" : "Pending"
+                      })`
+                    : "Not set"}
+                </strong>
+              </p>
+              <div style={{ display: "grid", gap: "0.5rem" }}>
+                <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                  <input
+                    type="email"
+                    placeholder="Secondary email…"
+                    value={secEmail}
+                    onChange={(e) => setSecEmail(e.target.value)}
+                    style={{ flex: "1 1 160px" }}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    onClick={async () => {
+                      setSecMsg("");
+                      try {
+                        const r = await apiRequest("/api/auth/secondary-email", {
+                          method: "POST",
+                          body: { secondaryEmail: secEmail },
+                        });
+                        setSecMsg(r.message || "Verification sent!");
+                      } catch (err) {
+                        setSecMsg(err.message || "Failed to send.");
+                      }
+                    }}
+                  >
+                    Send Code
+                  </button>
+                </div>
+                <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                  <input
+                    type="text"
+                    placeholder="Paste verification token…"
+                    value={secToken}
+                    onChange={(e) => setSecToken(e.target.value)}
+                    style={{ flex: "1 1 160px" }}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    onClick={async () => {
+                      setSecMsg("");
+                      try {
+                        const r = await apiRequest(
+                          `/api/auth/verify-secondary-email?token=${encodeURIComponent(
+                            secToken.trim()
+                          )}`
+                        );
+                        setSecMsg(r.message || "Verified!");
+                      } catch (err) {
+                        setSecMsg(err.message || "Verification failed.");
+                      }
+                    }}
+                  >
+                    Verify
+                  </button>
+                </div>
+                {secMsg && (
+                  <p style={{ margin: 0, fontSize: "0.84rem" }}>{secMsg}</p>
+                )}
+              </div>
+              <div style={{ marginTop: "0.9rem" }}>
+                <Link to="/certificate" className="btn btn--secondary btn--sm">
+                  View My Certificates
+                </Link>
+              </div>
+            </div>
+
             <div className="panel-card">
               <span className="card-kicker">PERMISSIONS</span>
               <h3 className="info-card__title">Assigned Access</h3>

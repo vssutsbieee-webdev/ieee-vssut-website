@@ -3246,6 +3246,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .panel-card__title {
@@ -8190,5 +8192,179 @@
 @media (max-width: 640px) {
   .achievement-modal__body {
     padding: 18px 18px 22px;
+  }
+
+  .panel-card {
+    padding: 20px 16px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Event QR Pass & Team Creation Layout (Desktop & Mobile)
+   -------------------------------------------------------------------------- */
+.event-extras {
+  padding-top: 0;
+}
+
+.event-extras__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.event-extras__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.qr-pass-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.qr-pass-card__img {
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  display: block;
+}
+
+.qr-pass-card__info {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.qr-pass-card__heading {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.qr-pass-card__meta {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  min-width: 0;
+}
+
+.qr-pass-card__token code {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  font-size: 0.82rem;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="dark"] .qr-pass-card__token code {
+  background: rgba(125, 211, 252, 0.1);
+  color: #e2e8f0;
+}
+
+.event-team-section {
+  margin-top: 0.25rem;
+}
+
+.event-team-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.event-team-card__code code {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.event-team-card__members {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.event-team-form {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.event-team-form__input {
+  flex: 1 1 240px;
+  max-width: 420px;
+  min-width: 0;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--color-navy-deep);
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.event-team-form__input:focus {
+  outline: none;
+  border-color: var(--color-ieee-blue);
+  box-shadow: 0 0 0 3px rgba(0, 98, 155, 0.14);
+}
+
+[data-theme="dark"] .event-team-form__input {
+  background-color: #071524;
+  border-color: rgba(125, 211, 252, 0.24);
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .event-team-form__input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+}
+
+.event-team-form__btn {
+  flex-shrink: 0;
+}
+
+.event-team-msg {
+  margin: 0.6rem 0 0;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 640px) {
+  .qr-pass-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1rem;
+    padding: 16px;
+  }
+
+  .qr-pass-card__info {
+    width: 100%;
+    flex: none;
+    justify-items: center;
+  }
+
+  .event-team-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .event-team-form__input {
+    max-width: 100%;
+    flex: none;
+  }
+
+  .event-team-form__btn {
+    width: 100%;
+    justify-content: center;
   }
 }

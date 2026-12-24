@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { apiRequest, downloadCsvRequest } from "../../services/api.js";
 import { CloseIcon } from "../Icons.jsx";
@@ -19,6 +19,11 @@ export default function EventRegistrationsModal({ event, onClose }) {
   // QR Check-in, Certificates & Announcements state
   const [scanToken, setScanToken] = useState("");
   const [checkingIn, setCheckingIn] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [scannerNote, setScannerNote] = useState("");
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+  const scanTimerRef = useRef(null);
   const [issuingCerts, setIssuingCerts] = useState(false);
   const [showAnnouncementForm, setShowAnnouncementForm] = useState(false);
   const [annTitle, setAnnTitle] = useState("");
@@ -98,28 +103,128 @@ export default function EventRegistrationsModal({ event, onClose }) {
     }
   };
 
+  const stopScanner = useCallback(() => {
+    if (scanTimerRef.current) {
+      clearInterval(scanTimerRef.current);
+      scanTimerRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setScannerOpen(false);
+    setScannerNote("");
+  }, []);
+
+  useEffect(() => () => stopScanner(), [stopScanner]);
+
+  const performCheckIn = useCallback(
+    async (rawToken) => {
+      const token = String(rawToken || "").trim();
+      if (!token) return;
+      setCheckingIn(true);
+      setError("");
+      setNotice("");
+      try {
+        const res = await apiRequest("/api/registrations/check-in", {
+          method: "POST",
+          body: { qrToken: token },
+        });
+        setNotice(
+          res.alreadyCheckedIn
+            ? `${res.registration?.fullName || "Participant"} was already checked in.`
+            : `Checked in ${res.registration?.fullName || "Participant"}!`
+        );
+        setScanToken("");
+        await loadRegistrations();
+      } catch (err) {
+        setError(err.message || "QR check-in failed.");
+      } finally {
+        setCheckingIn(false);
+      }
+    },
+    [loadRegistrations]
+  );
+
   const handleCheckIn = async (e) => {
     e.preventDefault();
-    if (!scanToken.trim()) return;
-    setCheckingIn(true);
+    await performCheckIn(scanToken);
+  };
+
+  const handleToggleScanner = async () => {
+    if (scannerOpen) {
+      stopScanner();
+      return;
+    }
     setError("");
     setNotice("");
-    try {
-      const res = await apiRequest("/api/registrations/check-in", {
-        method: "POST",
-        body: { qrToken: scanToken.trim() },
-      });
-      setNotice(
-        res.alreadyCheckedIn
-          ? `${res.registration?.fullName || "Participant"} was already checked in.`
-          : `Checked in ${res.registration?.fullName || "Participant"}!`
+    setScannerNote("");
+
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      setError(
+        "Camera access requires HTTPS (or localhost). Open the site over https:// on mobile to scan QR codes."
       );
-      setScanToken("");
-      await loadRegistrations();
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setScannerOpen(true);
+
+      // Attach stream after video element mounts
+      requestAnimationFrame(async () => {
+        const video = videoRef.current;
+        if (!video) return;
+        video.srcObject = stream;
+        try {
+          await video.play();
+        } catch {
+          // Some mobile browsers auto-start via autoPlay + playsInline
+        }
+
+        if ("BarcodeDetector" in window) {
+          let detector;
+          try {
+            detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+          } catch {
+            detector = new window.BarcodeDetector();
+          }
+          scanTimerRef.current = setInterval(async () => {
+            if (!videoRef.current || videoRef.current.readyState < 2) return;
+            try {
+              const codes = await detector.detect(videoRef.current);
+              const raw = codes?.[0]?.rawValue;
+              if (raw) {
+                stopScanner();
+                setScanToken(raw);
+                await performCheckIn(raw);
+              }
+            } catch {
+              // Ignore transient frame decode errors
+            }
+          }, 250);
+        } else {
+          setScannerNote(
+            "Live QR auto-detection is not supported in this browser. Use Chrome on Android or paste the token manually."
+          );
+        }
+      });
     } catch (err) {
-      setError(err.message || "QR check-in failed.");
-    } finally {
-      setCheckingIn(false);
+      stopScanner();
+      if (err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError") {
+        setError("Camera permission was denied. Please allow camera access in your browser settings.");
+      } else if (err?.name === "NotFoundError" || err?.name === "DevicesNotFoundError") {
+        setError("No camera was found on this device.");
+      } else {
+        setError(err?.message || "Could not open camera for QR scanning.");
+      }
     }
   };
 
@@ -261,30 +366,44 @@ export default function EventRegistrationsModal({ event, onClose }) {
           )}
         </div>
 
-        <form
-          onSubmit={handleCheckIn}
-          style={{
-            display: "flex",
-            gap: "0.5rem",
-            flexWrap: "wrap",
-            alignItems: "center",
-          }}
-        >
+        <form onSubmit={handleCheckIn} className="event-team-form">
           <input
             type="text"
+            className="event-team-form__input"
             placeholder="Scan or paste participant QR pass token…"
             value={scanToken}
             onChange={(e) => setScanToken(e.target.value)}
-            style={{ flex: "1 1 240px" }}
           />
           <button
+            type="button"
+            className="btn btn--primary btn--sm event-team-form__btn"
+            onClick={handleToggleScanner}
+          >
+            {scannerOpen ? "Close Camera" : "Scan QR"}
+          </button>
+          <button
             type="submit"
-            className="btn btn--secondary btn--sm"
+            className="btn btn--secondary btn--sm event-team-form__btn"
             disabled={checkingIn}
           >
             {checkingIn ? "Checking in…" : "Check-In QR"}
           </button>
         </form>
+
+        {scannerOpen && (
+          <div className="qr-scanner-box">
+            <video
+              ref={videoRef}
+              className="qr-scanner-box__video"
+              playsInline
+              muted
+              autoPlay
+            />
+            <p className="qr-scanner-box__hint">
+              {scannerNote || "Point your camera at the participant's QR pass…"}
+            </p>
+          </div>
+        )}
 
         {showAnnouncementForm && (
           <form

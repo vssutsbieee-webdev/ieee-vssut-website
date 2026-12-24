@@ -47,37 +47,25 @@ export default function QrPassBox({
   if (!token) return null;
 
   return (
-    <div
-      className="editor-subcard"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: "1.25rem",
-        flexWrap: "wrap",
-        marginTop: "1rem",
-      }}
-    >
+    <div className="editor-subcard qr-pass-card">
       {qrUrl && (
         <img
           src={qrUrl}
           alt="Event QR Pass"
           width={140}
           height={140}
-          style={{
-            borderRadius: "8px",
-            background: "#ffffff",
-            padding: "6px",
-            border: "1px solid var(--color-border)",
-          }}
+          className="qr-pass-card__img"
         />
       )}
-      <div style={{ display: "grid", gap: "0.35rem" }}>
+      <div className="qr-pass-card__info">
         <span className="card-kicker">EVENT QR PASS</span>
-        <strong>Show this QR code at the check-in desk</strong>
-        <p style={{ margin: 0, fontSize: "0.85rem" }}>
-          Pass Token: <code>{token}</code>
+        <strong className="qr-pass-card__heading">
+          Show this QR code at the check-in desk
+        </strong>
+        <p className="qr-pass-card__meta qr-pass-card__token">
+          <span>Pass Token:</span> <code>{token}</code>
         </p>
-        <p style={{ margin: 0, fontSize: "0.85rem" }}>
+        <p className="qr-pass-card__meta">
           Status: <strong>{checkedIn ? "Checked In" : "Ready for Check-in"}</strong>
         </p>
       </div>

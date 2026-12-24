@@ -195,13 +195,13 @@ function EventCommunityExtras({ event }) {
   if (announcements.length === 0 && !pass) return null;
 
   return (
-    <section className="section section--transparent" style={{ paddingTop: 0 }}>
-      <div className="container" style={{ display: "grid", gap: "1.25rem" }}>
+    <section className="section section--transparent event-extras">
+      <div className="container event-extras__grid">
         {announcements.length > 0 && (
           <div className="panel-card">
             <span className="card-kicker">ANNOUNCEMENTS</span>
             <h3 className="panel-card__title">Event Updates</h3>
-            <div style={{ display: "grid", gap: "0.75rem" }}>
+            <div className="event-extras__list">
               {announcements.map((a) => (
                 <div key={a._id} className="editor-subcard">
                   <strong>{a.title}</strong>
@@ -222,57 +222,59 @@ function EventCommunityExtras({ event }) {
               initialCheckedIn={Boolean(pass.checkedIn)}
             />
 
-            <div style={{ marginTop: "1rem" }}>
+            <div className="event-team-section">
               {myTeam ? (
-                <div className="editor-subcard">
-                  <strong>Team: {myTeam.name}</strong> (Code:{" "}
-                  <code>{myTeam.inviteCode}</code>)
-                  <p style={{ margin: "0.35rem 0" }}>
+                <div className="editor-subcard event-team-card">
+                  <div>
+                    <strong>Team: {myTeam.name}</strong>{" "}
+                    <span className="event-team-card__code">
+                      (Code: <code>{myTeam.inviteCode}</code>)
+                    </span>
+                  </div>
+                  <p className="event-team-card__members">
                     Members:{" "}
                     {(myTeam.members || [])
                       .map((m) => m.name || m.email)
                       .join(", ")}
                   </p>
                   {String(myTeam.leaderId) === String(user?.id) && (
-                    <form
-                      onSubmit={handleInvite}
-                      style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginTop: "0.5rem" }}
-                    >
+                    <form onSubmit={handleInvite} className="event-team-form">
                       <input
                         type="email"
                         required
+                        className="event-team-form__input"
                         placeholder="Teammate email…"
                         value={inviteEmail}
                         onChange={(e) => setInviteEmail(e.target.value)}
                       />
-                      <button type="submit" className="btn btn--secondary btn--sm">
+                      <button
+                        type="submit"
+                        className="btn btn--secondary btn--sm event-team-form__btn"
+                      >
                         Send Team Invite
                       </button>
                     </form>
                   )}
                 </div>
               ) : (
-                <form
-                  onSubmit={handleCreateTeam}
-                  style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}
-                >
+                <form onSubmit={handleCreateTeam} className="event-team-form">
                   <input
                     type="text"
                     required
+                    className="event-team-form__input"
                     placeholder="Create a team name…"
                     value={teamName}
                     onChange={(e) => setTeamName(e.target.value)}
                   />
-                  <button type="submit" className="btn btn--secondary btn--sm">
+                  <button
+                    type="submit"
+                    className="btn btn--secondary btn--sm event-team-form__btn"
+                  >
                     Create Team
                   </button>
                 </form>
               )}
-              {teamMsg && (
-                <p style={{ marginTop: "0.5rem", fontSize: "0.88rem" }}>
-                  {teamMsg}
-                </p>
-              )}
+              {teamMsg && <p className="event-team-msg">{teamMsg}</p>}
             </div>
           </div>
         )}

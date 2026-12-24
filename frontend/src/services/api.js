@@ -31,11 +31,20 @@ export async function apiRequest(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
+  const fetchOptions = {
     ...options,
     headers,
     credentials: "include",
-  });
+  };
+  if (
+    fetchOptions.body &&
+    typeof fetchOptions.body === "object" &&
+    !(fetchOptions.body instanceof FormData)
+  ) {
+    fetchOptions.body = JSON.stringify(fetchOptions.body);
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, fetchOptions);
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {

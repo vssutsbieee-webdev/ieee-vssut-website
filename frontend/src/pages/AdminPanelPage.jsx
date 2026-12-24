@@ -265,6 +265,120 @@ function ArchiveCleanupPanel({ onDeleted }) {
   );
 }
 
+function ActivityAndApplicationsPanel() {
+  const [logs, setLogs] = useState([]);
+  const [apps, setApps] = useState([]);
+  const [open, setOpen] = useState(false);
+
+  const load = async () => {
+    try {
+      const [logRes, appRes] = await Promise.all([
+        apiRequest("/api/admin/activity-logs?limit=25"),
+        apiRequest("/api/join-team"),
+      ]);
+      if (Array.isArray(logRes?.items)) setLogs(logRes.items);
+      if (Array.isArray(appRes?.items)) setApps(appRes.items);
+    } catch {
+      // Ignore errors
+    }
+  };
+
+  return (
+    <div className="panel-card">
+      <div className="editor-section-head">
+        <div>
+          <span className="eyebrow">OPERATIONS &amp; AUDIT</span>
+          <h2 className="panel-card__title">
+            Team Applications &amp; Activity Logs
+          </h2>
+        </div>
+        <button
+          type="button"
+          className="btn btn--secondary"
+          onClick={() => {
+            const next = !open;
+            setOpen(next);
+            if (next) load();
+          }}
+        >
+          {open ? "Hide Panel" : "View Logs & Applications"}
+        </button>
+      </div>
+
+      {open && (
+        <div style={{ display: "grid", gap: "1.25rem", marginTop: "1rem" }}>
+          <div>
+            <h3 style={{ marginBottom: "0.5rem" }}>
+              Join Team Applications ({apps.length})
+            </h3>
+            {apps.length === 0 ? (
+              <p className="section-subtitle">No applications yet.</p>
+            ) : (
+              <div style={{ display: "grid", gap: "0.65rem" }}>
+                {apps.map((a) => (
+                  <div key={a._id} className="editor-item-row">
+                    <div>
+                      <strong>{a.name}</strong> · {a.preferredTeam} ({a.status})
+                      <p style={{ margin: 0, fontSize: "0.85rem" }}>
+                        {a.email}
+                        {a.branch ? ` · ${a.branch}` : ""}
+                        {a.year ? ` · ${a.year}` : ""}
+                      </p>
+                    </div>
+                    <select
+                      value={a.status}
+                      onChange={async (e) => {
+                        const status = e.target.value;
+                        await apiRequest(`/api/join-team/${a._id}`, {
+                          method: "PATCH",
+                          body: { status },
+                        });
+                        setApps((prev) =>
+                          prev.map((it) =>
+                            it._id === a._id ? { ...it, status } : it
+                          )
+                        );
+                      }}
+                    >
+                      <option value="pending">pending</option>
+                      <option value="shortlisted">shortlisted</option>
+                      <option value="accepted">accepted</option>
+                      <option value="rejected">rejected</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <h3 style={{ marginBottom: "0.5rem" }}>
+              Recent Activity Logs ({logs.length})
+            </h3>
+            {logs.length === 0 ? (
+              <p className="section-subtitle">No activity logs yet.</p>
+            ) : (
+              <div style={{ display: "grid", gap: "0.45rem" }}>
+                {logs.map((l) => (
+                  <div key={l._id} className="editor-subcard">
+                    <strong>{l.action}</strong> —{" "}
+                    <span>{l.actorEmail || "system"}</span>
+                    <span style={{ float: "right", fontSize: "0.8rem" }}>
+                      {l.createdAt
+                        ? new Date(l.createdAt).toLocaleString()
+                        : ""}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminPanelPage() {
   const { user: currentUser, hasPermission } = useAuth();
   const [users, setUsers] = useState([]);
@@ -574,6 +688,8 @@ export default function AdminPanelPage() {
           )}
 
           {hasPermission("contact") && <ContactInboxPanel />}
+
+          <ActivityAndApplicationsPanel />
 
           {currentUser?.role === "superadmin" && (
             <>
