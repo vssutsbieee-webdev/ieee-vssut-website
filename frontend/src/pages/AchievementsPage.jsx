@@ -1,20 +1,30 @@
 import { useEffect, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
-import { ArrowUpRightIcon, TrophyIcon } from "../components/Icons.jsx";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { ArrowUpRightIcon, CloseIcon, TrophyIcon } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import { apiRequest } from "../services/api.js";
 
-function AchievementPostCard({ item, isHighlighted }) {
+function AchievementPostCard({ item, isHighlighted, onOpen }) {
   const [imgFailed, setImgFailed] = useState(false);
   const showImage = Boolean(item.imageUrl) && !imgFailed;
 
   return (
     <article
       id={`achievement-${item._id}`}
-      className={`achievement-card achievement-post ${
+      className={`achievement-card achievement-post achievement-post--clickable ${
         isHighlighted ? "achievement-post--highlighted" : ""
       }`}
+      onClick={() => onOpen(item)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpen(item);
+        }
+      }}
+      tabIndex={0}
+      role="button"
+      aria-label={`Open achievement: ${item.title}`}
     >
       {showImage && (
         <div className="achievement-card__media">
@@ -45,17 +55,23 @@ function AchievementPostCard({ item, isHighlighted }) {
         {item.recipient && (
           <p className="achievement-card__recipient">{item.recipient}</p>
         )}
-        {item.link && (
-          <a
-            href={item.link}
-            target="_blank"
-            rel="noreferrer"
-            className="text-link achievement-card__link"
-          >
-            Learn more
-            <ArrowUpRightIcon size={14} />
-          </a>
-        )}
+        <div className="achievement-card__actions">
+          <span className="text-link achievement-card__link">
+            View full post
+          </span>
+          {item.link && (
+            <a
+              href={item.link}
+              target="_blank"
+              rel="noreferrer"
+              className="text-link achievement-card__link"
+              onClick={(e) => e.stopPropagation()}
+            >
+              Learn more
+              <ArrowUpRightIcon size={14} />
+            </a>
+          )}
+        </div>
       </div>
     </article>
   );
@@ -64,8 +80,11 @@ function AchievementPostCard({ item, isHighlighted }) {
 export default function AchievementsPage() {
   const { id } = useParams();
   const { hash } = useLocation();
+  const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState(null);
+  const [modalImgFailed, setModalImgFailed] = useState(false);
 
   const targetId =
     id || (hash.startsWith("#achievement-") ? hash.slice("#achievement-".length) : "");
@@ -90,12 +109,39 @@ export default function AchievementsPage() {
   }, []);
 
   useEffect(() => {
-    if (loading || !targetId) return;
+    if (loading || !targetId || items.length === 0) return;
+    const match = items.find((item) => item._id === targetId);
+    if (match) {
+      setModalImgFailed(false);
+      setSelected(match);
+    }
     const el = document.getElementById(`achievement-${targetId}`);
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-  }, [loading, targetId, items.length]);
+  }, [loading, targetId, items]);
+
+  useEffect(() => {
+    if (!selected) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setSelected(null);
+        if (id) navigate("/achievements", { replace: true });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected, id, navigate]);
+
+  const openModal = (item) => {
+    setModalImgFailed(false);
+    setSelected(item);
+  };
+
+  const closeModal = () => {
+    setSelected(null);
+    if (id) navigate("/achievements", { replace: true });
+  };
 
   return (
     <div className="events-page achievements-page">
@@ -120,6 +166,7 @@ export default function AchievementsPage() {
                   key={item._id || item.title}
                   item={item}
                   isHighlighted={Boolean(targetId) && item._id === targetId}
+                  onOpen={openModal}
                 />
               ))}
             </div>
@@ -136,6 +183,72 @@ export default function AchievementsPage() {
           )}
         </div>
       </section>
+
+      {selected && (
+        <div
+          className="upload-modal-backdrop achievement-modal-backdrop"
+          onClick={closeModal}
+          role="dialog"
+          aria-modal="true"
+          aria-label={selected.title}
+        >
+          <div
+            className="achievement-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="upload-modal__close achievement-modal__close"
+              onClick={closeModal}
+              aria-label="Close achievement details"
+            >
+              <CloseIcon size={18} />
+            </button>
+
+            {selected.imageUrl && !modalImgFailed && (
+              <div className="achievement-modal__media">
+                <img
+                  src={selected.imageUrl}
+                  alt={selected.title}
+                  className="achievement-modal__img"
+                  onError={() => setModalImgFailed(true)}
+                />
+              </div>
+            )}
+
+            <div className="achievement-modal__body">
+              <div className="achievement-modal__meta">
+                <span className="card-kicker">
+                  {selected.awardType || "Recognition"}
+                </span>
+                {selected.year && (
+                  <span className="achievement-card__year">{selected.year}</span>
+                )}
+              </div>
+              <h2 className="achievement-modal__title">{selected.title}</h2>
+              {selected.recipient && (
+                <p className="achievement-modal__recipient">
+                  <strong>Recipient:</strong> {selected.recipient}
+                </p>
+              )}
+              {selected.description && (
+                <p className="achievement-modal__desc">{selected.description}</p>
+              )}
+              {selected.link && (
+                <a
+                  href={selected.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn--primary btn--sm"
+                >
+                  Learn more
+                  <ArrowUpRightIcon size={14} />
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       <PageTicker label="Awards & Milestones" />
     </div>

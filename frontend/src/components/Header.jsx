@@ -33,6 +33,7 @@ const NAV_ITEMS = [
   { to: "/events", label: "EVENTS" },
   { to: "/societies", label: "SOCIETIES & AGs" },
   { to: "/gallery", label: "GALLERY" },
+  { to: "/achievements", label: "ACHIEVEMENTS" },
   { to: "/contact", label: "CONTACT" },
 ];
 

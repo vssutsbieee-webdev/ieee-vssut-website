@@ -8,6 +8,7 @@ const SITE_LINKS = [
   { label: "Events & activities", to: "/events" },
   { label: "Societies & affinity groups", to: "/societies" },
   { label: "Gallery", to: "/gallery" },
+  { label: "Achievements", to: "/achievements" },
   { label: "Contact", to: "/contact" },
 ];
 
