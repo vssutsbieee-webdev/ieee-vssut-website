@@ -2,13 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, PinIcon } from "./Icons.jsx";
 import { HeroCtaButton, normalizeHeroHref } from "./IntroHero3D.jsx";
 
-export default function HeroSlider({ slides = [] }) {
+export default function HeroSlider({ slides = [], loading = false }) {
   const activeSlides = slides.filter((s) => s.active !== false);
 
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [failedImages, setFailedImages] = useState({});
   const touchStartXRef = useRef(null);
+  const sliderRef = useRef(null);
 
   useEffect(() => {
     setIndex((prev) => (prev >= activeSlides.length ? 0 : prev));
@@ -30,6 +31,17 @@ export default function HeroSlider({ slides = [] }) {
     setIndex((prev) => (prev + 1) % activeSlides.length);
   }, [activeSlides.length]);
 
+  const onKeyDown = (e) => {
+    if (activeSlides.length <= 1) return;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      goPrev();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      goNext();
+    }
+  };
+
   const onTouchStart = (e) => {
     touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
   };
@@ -46,7 +58,27 @@ export default function HeroSlider({ slides = [] }) {
     }
   };
 
-  if (activeSlides.length === 0) return null;
+  // Reserve hero slider space while home content loads so lower sections never jump to the top
+  if (activeSlides.length === 0) {
+    if (!loading) return null;
+    return (
+      <section
+        id="home"
+        ref={sliderRef}
+        className="hero hero--unified hero--banner hero--loading"
+        aria-label="Loading featured highlights"
+        aria-busy="true"
+      >
+        <div className="hero__fallback-art" aria-hidden="true" />
+        <div className="hero__shimmer" aria-hidden="true" />
+        <div className="hero__bottom-bar">
+          <div className="container hero__bottom-inner">
+            <div className="hero__skeleton-line" aria-hidden="true" />
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const banner = activeSlides[index] || activeSlides[0];
   const imgSrc = banner.imageUrl || "";
@@ -57,18 +89,24 @@ export default function HeroSlider({ slides = [] }) {
 
   return (
     <section
+      id="home"
+      ref={sliderRef}
+      tabIndex={-1}
       className="hero hero--unified hero--banner"
       aria-label="Featured announcements slider"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
+      onKeyDown={onKeyDown}
     >
       {showImage ? (
         <img
           src={imgSrc}
           alt={banner.title}
           className="hero__bg-img hero__bg-img--clean"
+          fetchPriority="high"
+          decoding="async"
           onError={() =>
             setFailedImages((prev) => ({ ...prev, [imgSrc]: true }))
           }

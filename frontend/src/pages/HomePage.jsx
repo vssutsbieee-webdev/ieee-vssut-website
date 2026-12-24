@@ -8,14 +8,38 @@ import PageTicker from "../components/PageTicker.jsx";
 import ReachUsSection from "../components/ReachUsSection.jsx";
 import { apiRequest } from "../services/api.js";
 
+const HOME_CACHE_KEY = "ieee_vssut_home_cache";
+
+function readCachedHome() {
+  try {
+    const raw = localStorage.getItem(HOME_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function HomePage() {
-  const [homeContent, setHomeContent] = useState(null);
+  const [homeContent, setHomeContent] = useState(() => readCachedHome());
+  const [homeLoading, setHomeLoading] = useState(() => !readCachedHome());
   const [events, setEvents] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [achievements, setAchievements] = useState([]);
   const [contact, setContact] = useState(null);
   const [societiesCount, setSocietiesCount] = useState(6);
   const [membersCount, setMembersCount] = useState(0);
+
+  // Ensure opening/reloading the homepage always starts framed on the hero slider
+  useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    if (!window.location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -40,7 +64,16 @@ export default function HomePage() {
         if (!active) return;
         if (homeRes.status === "fulfilled" && homeRes.value?.data) {
           setHomeContent(homeRes.value.data);
+          try {
+            localStorage.setItem(
+              HOME_CACHE_KEY,
+              JSON.stringify(homeRes.value.data)
+            );
+          } catch {
+            // Ignore storage quota errors
+          }
         }
+        setHomeLoading(false);
         if (
           eventsRes.status === "fulfilled" &&
           Array.isArray(eventsRes.value?.items)
@@ -84,7 +117,7 @@ export default function HomePage() {
 
   return (
     <div className="events-page home-page">
-      <HeroSlider slides={homeContent?.slides || []} />
+      <HeroSlider slides={homeContent?.slides || []} loading={homeLoading} />
       <BranchOverview content={homeContent} />
       <EventsSection events={events} />
       <GalleryPreviewSection items={gallery} />
