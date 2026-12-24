@@ -6,7 +6,9 @@ import {
   logout,
   me,
   register,
+  requestSecondaryEmailVerification,
   updateProfile,
+  verifySecondaryEmail,
 } from "../controllers/authController.js";
 import { verifyAuth } from "../middleware/auth.js";
 
@@ -26,5 +28,7 @@ router.post("/google", authLimiter, googleAuth);
 router.post("/logout", logout);
 router.get("/me", verifyAuth, me);
 router.put("/profile", verifyAuth, updateProfile);
+router.post("/secondary-email", verifyAuth, requestSecondaryEmailVerification);
+router.get("/verify-secondary-email", verifySecondaryEmail);
 
 export default router;

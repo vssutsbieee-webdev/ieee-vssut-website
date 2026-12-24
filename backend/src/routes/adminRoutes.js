@@ -3,6 +3,7 @@ import {
   cleanupArchive,
   getAdminStats,
   importDefaults,
+  listActivityLogs,
   listUsers,
   updateUserAccess,
 } from "../controllers/adminController.js";
@@ -13,6 +14,7 @@ const router = Router();
 router.use(verifyAuth, requireRole("superadmin", "admin"));
 
 router.get("/stats", getAdminStats);
+router.get("/activity-logs", listActivityLogs);
 router.get("/users", listUsers);
 router.put("/users/:id/access", updateUserAccess);
 

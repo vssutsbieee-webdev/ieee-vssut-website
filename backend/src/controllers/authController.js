@@ -1,9 +1,11 @@
+import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
 import { deleteCloudinaryAsset } from "../config/cloudinary.js";
 import { buildEmptyPermissions } from "../constants/permissions.js";
 import User from "../models/User.js";
+import { sendEmail } from "../services/emailService.js";
 
 const googleClient = new OAuth2Client();
 
@@ -214,5 +216,79 @@ export async function updateProfile(req, res) {
   } catch (err) {
     console.error("Profile update error:", err);
     return res.status(500).json({ error: "Failed to update profile" });
+  }
+}
+
+
+export async function requestSecondaryEmailVerification(req, res) {
+  try {
+    const cleanEmail = String(req.body?.secondaryEmail || "")
+      .trim()
+      .toLowerCase();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.status(400).json({ error: "Valid secondary email is required" });
+    }
+    if (cleanEmail === req.user.email) {
+      return res
+        .status(400)
+        .json({ error: "Secondary email must differ from primary email" });
+    }
+
+    const token = crypto.randomBytes(24).toString("hex");
+    await User.findByIdAndUpdate(req.user._id, {
+      secondaryEmail: cleanEmail,
+      secondaryEmailVerified: false,
+      secondaryEmailToken: token,
+      secondaryEmailTokenExpires: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    });
+
+    await sendEmail({
+      to: cleanEmail,
+      subject: "Verify your secondary email — IEEE VSSUT SB",
+      html: `<p>Use this verification token to confirm your secondary email:</p><p><code>${token}</code></p>`,
+    });
+
+    return res.json({
+      message: "Verification email sent to secondary address",
+      secondaryEmail: cleanEmail,
+    });
+  } catch (err) {
+    return res
+      .status(500)
+      .json({ error: "Failed to initiate secondary email verification" });
+  }
+}
+
+export async function verifySecondaryEmail(req, res) {
+  try {
+    const token = String(req.query.token || req.body?.token || "").trim();
+    if (!token) {
+      return res.status(400).json({ error: "Verification token is required" });
+    }
+
+    const user = await User.findOne({ secondaryEmailToken: token }).select(
+      "+secondaryEmailToken +secondaryEmailTokenExpires"
+    );
+    if (!user) {
+      return res.status(404).json({ error: "Invalid verification token" });
+    }
+    if (
+      user.secondaryEmailTokenExpires &&
+      user.secondaryEmailTokenExpires < new Date()
+    ) {
+      return res.status(400).json({ error: "Verification token expired" });
+    }
+
+    user.secondaryEmailVerified = true;
+    user.secondaryEmailToken = "";
+    user.secondaryEmailTokenExpires = null;
+    await user.save();
+
+    return res.json({
+      message: "Secondary email verified",
+      user: user.toSafeJSON(),
+    });
+  } catch (err) {
+    return res.status(500).json({ error: "Verification failed" });
   }
 }

@@ -10,6 +10,8 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import AchievementsPage from "./pages/AchievementsPage.jsx";
+import CertificateVerifyPage from "./pages/CertificateVerifyPage.jsx";
+import JoinTeamPage from "./pages/JoinTeamPage.jsx";
 import AdminPanelPage from "./pages/AdminPanelPage.jsx";
 import CommitteePage from "./pages/CommitteePage.jsx";
 import ContactPage from "./pages/ContactPage.jsx";
@@ -65,6 +67,12 @@ function App() {
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/achievements" element={<AchievementsPage />} />
           <Route path="/achievements/:id" element={<AchievementsPage />} />
+          <Route path="/certificate" element={<CertificateVerifyPage />} />
+          <Route
+            path="/certificate/:certificateId"
+            element={<CertificateVerifyPage />}
+          />
+          <Route path="/join-team" element={<JoinTeamPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
           <Route path="/terms-of-service" element={<TermsOfServicePage />} />

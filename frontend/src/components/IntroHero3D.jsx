@@ -34,6 +34,19 @@ export function normalizeHeroHref(rawLink) {
   if (link.startsWith("#")) return { kind: "hash", href: link };
   if (link.startsWith("/")) return { kind: "internal", href: link };
   if (/^(https?:|mailto:|tel:)/i.test(link)) {
+    if (/^https?:/i.test(link) && typeof window !== "undefined") {
+      try {
+        const parsedUrl = new URL(link);
+        if (parsedUrl.origin === window.location.origin) {
+          return {
+            kind: "internal",
+            href: `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`,
+          };
+        }
+      } catch {
+        // Fallback to external link
+      }
+    }
     return {
       kind: /^https?:/i.test(link) ? "external" : "protocol",
       href: link,

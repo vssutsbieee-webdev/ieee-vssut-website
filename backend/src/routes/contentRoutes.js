@@ -6,6 +6,7 @@ import {
 import { requirePermission, verifyAuth } from "../middleware/auth.js";
 import AboutContent from "../models/AboutContent.js";
 import Achievement from "../models/Achievement.js";
+import BlogPost from "../models/BlogPost.js";
 import ContactInfo from "../models/ContactInfo.js";
 import ECMember from "../models/ECMember.js";
 import Event from "../models/Event.js";
@@ -96,6 +97,10 @@ mountCollection("/achievements", Achievement, "achievements", {
 mountCollection("/notices", Notice, "notices", {
   sortBy: { order: 1, createdAt: -1 },
   mediaFields: [{ urlKey: "imageUrl", publicIdKey: "imagePublicId" }],
+});
+mountCollection("/blogs", BlogPost, "home", {
+  sortBy: { order: 1, publishedAt: -1 },
+  mediaFields: [{ urlKey: "coverImage", publicIdKey: "coverImagePublicId" }],
 });
 
 export default router;

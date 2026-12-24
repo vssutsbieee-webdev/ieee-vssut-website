@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { apiRequest } from "../services/api.js";
 import { ArrowUpIcon, ArrowUpRightIcon } from "./Icons.jsx";
 
 const SITE_LINKS = [
@@ -9,6 +10,8 @@ const SITE_LINKS = [
   { label: "Societies & affinity groups", to: "/societies" },
   { label: "Gallery", to: "/gallery" },
   { label: "Achievements", to: "/achievements" },
+  { label: "Join the team", to: "/join-team" },
+  { label: "Verify certificate", to: "/certificate" },
   { label: "Contact", to: "/contact" },
 ];
 
@@ -40,6 +43,23 @@ function formatIstClock(date) {
 
 export default function Footer() {
   const [istTime, setIstTime] = useState(() => formatIstClock(new Date()));
+  const [subEmail, setSubEmail] = useState("");
+  const [subMsg, setSubMsg] = useState("");
+
+  const handleSubscribe = async (e) => {
+    e.preventDefault();
+    setSubMsg("");
+    try {
+      await apiRequest("/api/newsletter/subscribe", {
+        method: "POST",
+        body: { email: subEmail },
+      });
+      setSubEmail("");
+      setSubMsg("Subscribed!");
+    } catch (err) {
+      setSubMsg(err.message || "Subscription failed.");
+    }
+  };
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -109,6 +129,42 @@ export default function Footer() {
 
         <div className="site-footer__bottom">
           <div className="site-footer__bottom-left">
+            <form
+              onSubmit={handleSubscribe}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                flexWrap: "wrap",
+                marginBottom: "10px",
+              }}
+            >
+              <input
+                type="email"
+                required
+                aria-label="Newsletter email"
+                placeholder="Subscribe for branch updates…"
+                value={subEmail}
+                onChange={(e) => setSubEmail(e.target.value)}
+                style={{
+                  padding: "6px 10px",
+                  borderRadius: "4px",
+                  border: "1px solid rgba(125, 211, 252, 0.25)",
+                  background: "rgba(5, 20, 34, 0.65)",
+                  color: "#f1f5f9",
+                  fontSize: "12px",
+                  minWidth: "220px",
+                }}
+              />
+              <button type="submit" className="btn btn--primary btn--sm">
+                Subscribe
+              </button>
+              {subMsg && (
+                <span style={{ fontSize: "12px", color: "#7dd3fc" }}>
+                  {subMsg}
+                </span>
+              )}
+            </form>
             <p className="site-footer__copy">
               © 2026 IEEE – All rights reserved. · IEEE VSSUT Student Branch, Burla, Odisha
             </p>

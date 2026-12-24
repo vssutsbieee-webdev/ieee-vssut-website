@@ -7,10 +7,15 @@ import mongoose from "mongoose";
 import { bootstrapSuperAdmins } from "./config/bootstrapSuperAdmins.js";
 import { connectDB } from "./config/db.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import announcementRoutes from "./routes/announcementRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
+import certificateRoutes from "./routes/certificateRoutes.js";
+import communityRoutes from "./routes/communityRoutes.js";
 import contactMessageRoutes from "./routes/contactMessageRoutes.js";
 import contentRoutes from "./routes/contentRoutes.js";
+import newsletterRoutes from "./routes/newsletterRoutes.js";
 import registrationRoutes from "./routes/registrationRoutes.js";
+import teamRoutes from "./routes/teamRoutes.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
 import { isEmailConfigured } from "./services/emailService.js";
 
@@ -90,6 +95,11 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/uploads", uploadRoutes);
 app.use("/api", contactMessageRoutes);
 app.use("/api", registrationRoutes);
+app.use("/api", teamRoutes);
+app.use("/api", certificateRoutes);
+app.use("/api", announcementRoutes);
+app.use("/api", newsletterRoutes);
+app.use("/api", communityRoutes);
 app.use("/api", contentRoutes);
 
 // Global error fallback

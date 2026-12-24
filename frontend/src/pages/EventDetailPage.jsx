@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "../components/Icons.jsx";
 import PageTicker from "../components/PageTicker.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 import { apiRequest } from "../services/api.js";
 import {
   computeEventStatus,
@@ -110,6 +111,172 @@ function EventImageSlider({ images, title, intervalMs = 5000 }) {
             </div>
           )}
         </div>
+      </div>
+    </section>
+  );
+}
+
+function EventCommunityExtras({ event }) {
+  const { user } = useAuth();
+  const [announcements, setAnnouncements] = useState([]);
+  const [pass, setPass] = useState(null);
+  const [teams, setTeams] = useState([]);
+  const [teamName, setTeamName] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [teamMsg, setTeamMsg] = useState("");
+
+  useEffect(() => {
+    if (!event?._id) return undefined;
+    let active = true;
+    apiRequest(`/api/announcements/event/${event._id}`)
+      .then((d) => {
+        if (active && Array.isArray(d?.items)) setAnnouncements(d.items);
+      })
+      .catch(() => {});
+
+    if (user) {
+      apiRequest(`/api/events/${event._id}/registrations/pass`)
+        .then((d) => {
+          if (active && d?.pass) setPass(d.pass);
+        })
+        .catch(() => {});
+      apiRequest(`/api/teams/event/${event._id}`)
+        .then((d) => {
+          if (active && Array.isArray(d?.items)) setTeams(d.items);
+        })
+        .catch(() => {});
+    }
+    return () => {
+      active = false;
+    };
+  }, [event?._id, user]);
+
+  const myTeam = user
+    ? teams.find((t) =>
+        (t.members || []).some((m) => String(m.userId) === String(user.id))
+      )
+    : null;
+
+  const handleCreateTeam = async (e) => {
+    e.preventDefault();
+    setTeamMsg("");
+    try {
+      const d = await apiRequest("/api/teams", {
+        method: "POST",
+        body: { eventId: event._id, name: teamName },
+      });
+      if (d?.team) {
+        setTeams((prev) => [d.team, ...prev]);
+        setTeamName("");
+        setTeamMsg("Team created!");
+      }
+    } catch (err) {
+      setTeamMsg(err.message || "Could not create team.");
+    }
+  };
+
+  const handleInvite = async (e) => {
+    e.preventDefault();
+    if (!myTeam) return;
+    setTeamMsg("");
+    try {
+      await apiRequest(`/api/teams/${myTeam._id}/invite`, {
+        method: "POST",
+        body: { email: inviteEmail },
+      });
+      setInviteEmail("");
+      setTeamMsg("Invite sent!");
+    } catch (err) {
+      setTeamMsg(err.message || "Could not send invite.");
+    }
+  };
+
+  if (announcements.length === 0 && !pass) return null;
+
+  return (
+    <section className="section section--transparent" style={{ paddingTop: 0 }}>
+      <div className="container" style={{ display: "grid", gap: "1.25rem" }}>
+        {announcements.length > 0 && (
+          <div className="panel-card">
+            <span className="card-kicker">ANNOUNCEMENTS</span>
+            <h3 className="panel-card__title">Event Updates</h3>
+            <div style={{ display: "grid", gap: "0.75rem" }}>
+              {announcements.map((a) => (
+                <div key={a._id} className="editor-subcard">
+                  <strong>{a.title}</strong>
+                  <p style={{ margin: "0.25rem 0 0" }}>{a.message}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {pass && (
+          <div className="panel-card">
+            <span className="card-kicker">PARTICIPANT PASS</span>
+            <h3 className="panel-card__title">Your Event QR Pass</h3>
+            <p style={{ margin: "0.25rem 0" }}>
+              <strong>Pass Token:</strong> <code>{pass.qrToken}</code>
+            </p>
+            <p style={{ margin: "0.25rem 0" }}>
+              <strong>Check-in Status:</strong>{" "}
+              {pass.checkedIn ? "Checked In" : "Not Checked In Yet"}
+            </p>
+
+            <div style={{ marginTop: "1rem" }}>
+              {myTeam ? (
+                <div className="editor-subcard">
+                  <strong>Team: {myTeam.name}</strong> (Code:{" "}
+                  <code>{myTeam.inviteCode}</code>)
+                  <p style={{ margin: "0.35rem 0" }}>
+                    Members:{" "}
+                    {(myTeam.members || [])
+                      .map((m) => m.name || m.email)
+                      .join(", ")}
+                  </p>
+                  {String(myTeam.leaderId) === String(user?.id) && (
+                    <form
+                      onSubmit={handleInvite}
+                      style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginTop: "0.5rem" }}
+                    >
+                      <input
+                        type="email"
+                        required
+                        placeholder="Teammate email…"
+                        value={inviteEmail}
+                        onChange={(e) => setInviteEmail(e.target.value)}
+                      />
+                      <button type="submit" className="btn btn--secondary btn--sm">
+                        Send Team Invite
+                      </button>
+                    </form>
+                  )}
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleCreateTeam}
+                  style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}
+                >
+                  <input
+                    type="text"
+                    required
+                    placeholder="Create a team name…"
+                    value={teamName}
+                    onChange={(e) => setTeamName(e.target.value)}
+                  />
+                  <button type="submit" className="btn btn--secondary btn--sm">
+                    Create Team
+                  </button>
+                </form>
+              )}
+              {teamMsg && (
+                <p style={{ marginTop: "0.5rem", fontSize: "0.88rem" }}>
+                  {teamMsg}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -347,6 +514,8 @@ export default function EventDetailPage() {
           </div>
         </div>
       </section>
+
+      <EventCommunityExtras event={event} />
 
       <EventImageSlider images={event.images} title={event.title} />
 

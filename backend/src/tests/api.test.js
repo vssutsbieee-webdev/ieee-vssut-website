@@ -287,3 +287,65 @@ describe("CSV escaping, schema integrity & email fallback", () => {
     );
   });
 });
+
+
+describe("Extended features: teams, certificates, newsletter, secondary email, logs & community", () => {
+  let extServer;
+  let extBaseUrl;
+
+  before(async () => {
+    extServer = http.createServer(app);
+    await new Promise((resolve) => extServer.listen(0, "127.0.0.1", resolve));
+    const { port } = extServer.address();
+    extBaseUrl = `http://127.0.0.1:${port}`;
+  });
+
+  after(async () => {
+    await new Promise((resolve) => extServer.close(resolve));
+  });
+
+  test("protected new endpoints reject unauthenticated requests with 401", async () => {
+    const protectedEndpoints = [
+      ["POST", "/api/teams"],
+      ["POST", "/api/registrations/check-in"],
+      ["GET", "/api/certificates/my"],
+      ["POST", "/api/newsletter/notify"],
+      ["POST", "/api/auth/secondary-email"],
+      ["GET", "/api/admin/activity-logs"],
+      ["GET", "/api/join-team"],
+    ];
+
+    for (const [method, path] of protectedEndpoints) {
+      const res = await fetch(`${extBaseUrl}${path}`, { method });
+      assert.equal(
+        res.status,
+        401,
+        `Expected 401 for unauthenticated ${method} ${path}, got ${res.status}`
+      );
+    }
+  });
+
+  test("POST /api/newsletter/subscribe validates email format", async () => {
+    const res = await fetch(`${extBaseUrl}/api/newsletter/subscribe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "invalid-email" }),
+    });
+    assert.equal(res.status, 400);
+  });
+
+  test("POST /api/join-team validates required fields", async () => {
+    const res = await fetch(`${extBaseUrl}/api/join-team`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Test" }),
+    });
+    assert.equal(res.status, 400);
+  });
+
+  test("User.secondaryEmailToken is hidden from default queries", async () => {
+    const { default: User } = await import("../models/User.js");
+    const tokenPath = User.schema.path("secondaryEmailToken");
+    assert.equal(tokenPath.options.select, false);
+  });
+});

@@ -286,3 +286,18 @@ export async function importDefaults(_req, res) {
     return res.status(500).json({ error: "Failed to import default data" });
   }
 }
+
+
+export async function listActivityLogs(req, res) {
+  try {
+    const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50));
+    const ActivityLog = (await import("../models/ActivityLog.js")).default;
+    const items = await ActivityLog.find()
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .lean();
+    return res.json({ items });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to load activity logs" });
+  }
+}

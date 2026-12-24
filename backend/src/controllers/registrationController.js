@@ -1,6 +1,8 @@
+import crypto from "node:crypto";
 import mongoose from "mongoose";
 import Event from "../models/Event.js";
 import EventRegistration from "../models/EventRegistration.js";
+import { logActivity } from "../services/auditService.js";
 import { sendRegistrationReceipt } from "../services/emailService.js";
 import { getRegistrationWindow } from "../utils/eventTiming.js";
 
@@ -158,6 +160,7 @@ export async function submitRegistration(req, res) {
     const registration = await EventRegistration.create({
       eventId: event._id,
       userId: req.user._id,
+      qrToken: crypto.randomBytes(16).toString("hex"),
       fullName: String(fullName).trim(),
       email: String(email).trim().toLowerCase(),
       phone: String(phone).trim(),
@@ -324,5 +327,84 @@ export async function deleteEventRegistrations(req, res) {
     return res
       .status(500)
       .json({ error: "Failed to delete registration data" });
+  }
+}
+
+
+export async function getMyRegistrationPass(req, res) {
+  try {
+    const event = await findEventByParam(req.params.eventId);
+    if (!event) {
+      return res.status(404).json({ error: "Event not found" });
+    }
+    const reg = await EventRegistration.findOne({
+      eventId: event._id,
+      userId: req.user._id,
+    });
+    if (!reg) {
+      return res.status(404).json({ error: "Registration not found" });
+    }
+    if (!reg.qrToken) {
+      reg.qrToken = crypto.randomBytes(16).toString("hex");
+      await reg.save();
+    }
+    return res.json({
+      pass: {
+        registrationId: reg._id,
+        eventId: event._id,
+        eventTitle: event.title,
+        fullName: reg.fullName,
+        email: reg.email,
+        qrToken: reg.qrToken,
+        checkedIn: Boolean(reg.checkedIn),
+        checkedInAt: reg.checkedInAt,
+      },
+    });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to load QR pass" });
+  }
+}
+
+export async function checkInByQrToken(req, res) {
+  try {
+    const token = String(req.body?.qrToken || req.body?.token || "").trim();
+    if (!token) {
+      return res.status(400).json({ error: "qrToken is required" });
+    }
+    const reg = await EventRegistration.findOne({ qrToken: token }).populate(
+      "eventId",
+      "title slug"
+    );
+    if (!reg) {
+      return res.status(404).json({ error: "Invalid QR pass token" });
+    }
+    const alreadyCheckedIn = Boolean(reg.checkedIn);
+    if (!alreadyCheckedIn) {
+      reg.checkedIn = true;
+      reg.checkedInAt = new Date();
+      reg.checkedInBy = req.user._id;
+      await reg.save();
+
+      await logActivity({
+        req,
+        action: "registration.check_in",
+        resourceType: "EventRegistration",
+        resourceId: reg._id,
+        details: { eventId: reg.eventId?._id, email: reg.email },
+      });
+    }
+    return res.json({
+      alreadyCheckedIn,
+      registration: {
+        id: reg._id,
+        fullName: reg.fullName,
+        email: reg.email,
+        eventTitle: reg.eventId?.title || "",
+        checkedIn: reg.checkedIn,
+        checkedInAt: reg.checkedInAt,
+      },
+    });
+  } catch (err) {
+    return res.status(400).json({ error: err.message || "Check-in failed" });
   }
 }
