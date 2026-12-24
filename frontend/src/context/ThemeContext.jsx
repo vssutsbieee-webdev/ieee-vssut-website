@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 const THEME_KEY = "ieee_vssut_theme";
 
 const ThemeContext = createContext({
-  theme: "light",
+  theme: "dark",
   toggleTheme: () => {},
 });
 
@@ -15,7 +15,7 @@ export function ThemeProvider({ children }) {
     } catch {
       // Ignore storage errors
     }
-    return "light";
+    return "dark";
   });
 
   useEffect(() => {
