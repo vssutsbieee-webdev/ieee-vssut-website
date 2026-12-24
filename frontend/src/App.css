@@ -6369,10 +6369,19 @@
 }
 
 .hero--banner {
-  min-height: clamp(460px, 46vw, 560px);
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
+  background-color: #051422;
+}
+
+.hero__stage {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 44vw, 540px);
+  overflow: hidden;
+  background-color: #051422;
 }
 
 .hero__slide-actions {
@@ -6420,23 +6429,20 @@
   position: relative;
   z-index: 3;
   width: 100%;
-  padding-top: 0;
-  padding-bottom: 42px;
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  opacity: 0;
-  transform: translateY(10px);
-  pointer-events: none;
-  transition: opacity 0.28s ease, transform 0.28s ease;
+  padding-top: 14px;
+  padding-bottom: 18px;
+  background-color: #051422;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
 }
 
 .hero__bottom-inner {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 20px 26px;
+  padding: 16px 24px;
   border-radius: 16px;
   border: 1px solid rgba(157, 218, 252, 0.42);
   background:
@@ -6450,21 +6456,6 @@
   box-shadow:
     0 18px 40px rgba(5, 20, 34, 0.42),
     inset 0 1px 0 rgba(255, 255, 255, 0.32);
-}
-
-.hero--banner:hover .hero__bottom-bar,
-.hero--banner:focus-within .hero__bottom-bar {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-@media (hover: none) {
-  .hero__bottom-bar {
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
-  }
 }
 
 .hero__text-compact {
