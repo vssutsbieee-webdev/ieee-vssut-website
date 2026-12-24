@@ -64,41 +64,46 @@ export default function HeroSlider({ slides = [] }) {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      <div className="hero__stage">
-        {showImage ? (
-          <img
-            src={imgSrc}
-            alt={banner.title}
-            className="hero__bg-img hero__bg-img--clean"
-            onError={() =>
-              setFailedImages((prev) => ({ ...prev, [imgSrc]: true }))
-            }
-          />
-        ) : (
-          <div className="hero__fallback-art" aria-hidden="true" />
-        )}
+      {showImage ? (
+        <img
+          src={imgSrc}
+          alt={banner.title}
+          className="hero__bg-img hero__bg-img--clean"
+          onError={() =>
+            setFailedImages((prev) => ({ ...prev, [imgSrc]: true }))
+          }
+        />
+      ) : (
+        <div className="hero__fallback-art" aria-hidden="true" />
+      )}
 
-        {activeSlides.length > 1 && (
-          <>
-            <button
-              type="button"
-              className="hero__nav hero__nav--prev hero__nav--minimal"
-              aria-label="Previous slide"
-              onClick={goPrev}
-            >
-              <ArrowLeftIcon size={18} />
-            </button>
-            <button
-              type="button"
-              className="hero__nav hero__nav--next hero__nav--minimal"
-              aria-label="Next slide"
-              onClick={goNext}
-            >
-              <ArrowRightIcon size={18} />
-            </button>
+      {activeSlides.length > 1 && (
+        <>
+          <button
+            type="button"
+            className="hero__nav hero__nav--prev hero__nav--minimal"
+            aria-label="Previous slide"
+            onClick={goPrev}
+          >
+            <ArrowLeftIcon size={18} />
+          </button>
+          <button
+            type="button"
+            className="hero__nav hero__nav--next hero__nav--minimal"
+            aria-label="Next slide"
+            onClick={goNext}
+          >
+            <ArrowRightIcon size={18} />
+          </button>
+        </>
+      )}
 
+      <div className="hero__bottom-bar">
+        <div className="container hero__bottom-inner">
+          <h2 className="hero__title-sm">{banner.title}</h2>
+          {activeSlides.length > 1 && (
             <div
-              className="hero__dots hero__dots--compact"
+              className="hero__dots hero__dots--inline"
               role="tablist"
               aria-label="Hero slides"
             >
@@ -116,56 +121,7 @@ export default function HeroSlider({ slides = [] }) {
                 />
               ))}
             </div>
-          </>
-        )}
-      </div>
-
-      <div className="hero__bottom-bar">
-        <div className="container">
-          <div className="hero__bottom-inner">
-            <div className="hero__text-compact">
-              {banner.eyebrow && (
-                <span className="hero__eyebrow-sm">{banner.eyebrow}</span>
-              )}
-              <h2 className="hero__title-sm">{banner.title}</h2>
-              {banner.subtitle && (
-                <p className="hero__subtitle-sm">{banner.subtitle}</p>
-              )}
-              {(banner.ctaLabel || hasSecondary) && (
-                <div className="hero__banner-actions">
-                  <HeroCtaButton
-                    label={banner.ctaLabel}
-                    link={banner.ctaLink}
-                    className="btn btn--white btn--sm"
-                  >
-                    {normalizeHeroHref(banner.ctaLink).kind === "external" ? (
-                      <ArrowUpRightIcon size={14} />
-                    ) : (
-                      <ArrowRightIcon size={14} />
-                    )}
-                  </HeroCtaButton>
-                  <HeroCtaButton
-                    label={banner.secondaryCtaLabel}
-                    link={banner.secondaryCtaLink}
-                    className="btn btn--outline-light btn--sm"
-                  >
-                    {normalizeHeroHref(banner.secondaryCtaLink).kind === "external" ? (
-                      <ArrowUpRightIcon size={14} />
-                    ) : (
-                      <ArrowRightIcon size={14} />
-                    )}
-                  </HeroCtaButton>
-                </div>
-              )}
-            </div>
-
-            {banner.caption && (
-              <span className="hero__caption hero__caption--inline">
-                <PinIcon size={12} />
-                {banner.caption}
-              </span>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </section>
