@@ -12,7 +12,7 @@ const COMMUNITIES = [
     description:
       "Go deeper in a discipline, from computing and robotics to power and electronics.",
     cta: "Explore societies",
-    href: "https://www.ieee.org/communities/societies/",
+    href: "https://www.ieee.org/membership-catalog/",
     Icon: ChipIcon,
   },
   {
