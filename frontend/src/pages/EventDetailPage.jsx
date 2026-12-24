@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "../components/Icons.jsx";
 import PageTicker from "../components/PageTicker.jsx";
+import QrPassBox from "../components/QrPassBox.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { apiRequest } from "../services/api.js";
 import {
@@ -215,13 +216,11 @@ function EventCommunityExtras({ event }) {
           <div className="panel-card">
             <span className="card-kicker">PARTICIPANT PASS</span>
             <h3 className="panel-card__title">Your Event QR Pass</h3>
-            <p style={{ margin: "0.25rem 0" }}>
-              <strong>Pass Token:</strong> <code>{pass.qrToken}</code>
-            </p>
-            <p style={{ margin: "0.25rem 0" }}>
-              <strong>Check-in Status:</strong>{" "}
-              {pass.checkedIn ? "Checked In" : "Not Checked In Yet"}
-            </p>
+            <QrPassBox
+              eventId={event._id}
+              initialToken={pass.qrToken}
+              initialCheckedIn={Boolean(pass.checkedIn)}
+            />
 
             <div style={{ marginTop: "1rem" }}>
               {myTeam ? (

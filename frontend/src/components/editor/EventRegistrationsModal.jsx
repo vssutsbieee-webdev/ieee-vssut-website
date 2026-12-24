@@ -16,6 +16,16 @@ export default function EventRegistrationsModal({ event, onClose }) {
   const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
 
+  // QR Check-in, Certificates & Announcements state
+  const [scanToken, setScanToken] = useState("");
+  const [checkingIn, setCheckingIn] = useState(false);
+  const [issuingCerts, setIssuingCerts] = useState(false);
+  const [showAnnouncementForm, setShowAnnouncementForm] = useState(false);
+  const [annTitle, setAnnTitle] = useState("");
+  const [annMessage, setAnnMessage] = useState("");
+  const [annNotify, setAnnNotify] = useState(false);
+  const [postingAnn, setPostingAnn] = useState(false);
+
   const eventId = event?._id || event?.slug;
 
   const loadRegistrations = useCallback(async () => {
@@ -88,6 +98,80 @@ export default function EventRegistrationsModal({ event, onClose }) {
     }
   };
 
+  const handleCheckIn = async (e) => {
+    e.preventDefault();
+    if (!scanToken.trim()) return;
+    setCheckingIn(true);
+    setError("");
+    setNotice("");
+    try {
+      const res = await apiRequest("/api/registrations/check-in", {
+        method: "POST",
+        body: { qrToken: scanToken.trim() },
+      });
+      setNotice(
+        res.alreadyCheckedIn
+          ? `${res.registration?.fullName || "Participant"} was already checked in.`
+          : `Checked in ${res.registration?.fullName || "Participant"}!`
+      );
+      setScanToken("");
+      await loadRegistrations();
+    } catch (err) {
+      setError(err.message || "QR check-in failed.");
+    } finally {
+      setCheckingIn(false);
+    }
+  };
+
+  const handleIssueCertificates = async () => {
+    setIssuingCerts(true);
+    setError("");
+    setNotice("");
+    try {
+      const res = await apiRequest(
+        `/api/certificates/issue/${encodeURIComponent(eventId)}`,
+        {
+          method: "POST",
+          body: { checkedInOnly: false },
+        }
+      );
+      setNotice(res.message || "Certificates issued!");
+    } catch (err) {
+      setError(err.message || "Failed to issue certificates.");
+    } finally {
+      setIssuingCerts(false);
+    }
+  };
+
+  const handlePostAnnouncement = async (e) => {
+    e.preventDefault();
+    setPostingAnn(true);
+    setError("");
+    setNotice("");
+    try {
+      await apiRequest(
+        `/api/announcements/event/${encodeURIComponent(eventId)}`,
+        {
+          method: "POST",
+          body: {
+            title: annTitle,
+            message: annMessage,
+            notifyRegistered: annNotify,
+          },
+        }
+      );
+      setNotice("Announcement published!");
+      setAnnTitle("");
+      setAnnMessage("");
+      setAnnNotify(false);
+      setShowAnnouncementForm(false);
+    } catch (err) {
+      setError(err.message || "Failed to post announcement.");
+    } finally {
+      setPostingAnn(false);
+    }
+  };
+
   const customFields = data?.event?.customFields || event?.customFields || [];
   const items = data?.items || [];
   const mode = data?.event?.mode || event?.mode || "Offline";
@@ -148,6 +232,23 @@ export default function EventRegistrationsModal({ event, onClose }) {
             {exporting ? "Exporting…" : "Export to CSV"}
           </button>
 
+          <button
+            type="button"
+            className="btn btn--secondary"
+            disabled={issuingCerts || items.length === 0}
+            onClick={handleIssueCertificates}
+          >
+            {issuingCerts ? "Issuing…" : "Issue Certificates"}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={() => setShowAnnouncementForm((prev) => !prev)}
+          >
+            {showAnnouncementForm ? "Hide Announcement" : "Post Announcement"}
+          </button>
+
           {isAdmin && (
             <button
               type="button"
@@ -159,6 +260,69 @@ export default function EventRegistrationsModal({ event, onClose }) {
             </button>
           )}
         </div>
+
+        <form
+          onSubmit={handleCheckIn}
+          style={{
+            display: "flex",
+            gap: "0.5rem",
+            flexWrap: "wrap",
+            alignItems: "center",
+          }}
+        >
+          <input
+            type="text"
+            placeholder="Scan or paste participant QR pass token…"
+            value={scanToken}
+            onChange={(e) => setScanToken(e.target.value)}
+            style={{ flex: "1 1 240px" }}
+          />
+          <button
+            type="submit"
+            className="btn btn--secondary btn--sm"
+            disabled={checkingIn}
+          >
+            {checkingIn ? "Checking in…" : "Check-In QR"}
+          </button>
+        </form>
+
+        {showAnnouncementForm && (
+          <form
+            className="editor-subcard"
+            onSubmit={handlePostAnnouncement}
+            style={{ display: "grid", gap: "0.65rem" }}
+          >
+            <input
+              type="text"
+              required
+              placeholder="Announcement title…"
+              value={annTitle}
+              onChange={(e) => setAnnTitle(e.target.value)}
+            />
+            <textarea
+              rows={3}
+              required
+              placeholder="Announcement message…"
+              value={annMessage}
+              onChange={(e) => setAnnMessage(e.target.value)}
+            />
+            <label className="admin-perm-check">
+              <input
+                type="checkbox"
+                checked={annNotify}
+                onChange={(e) => setAnnNotify(e.target.checked)}
+              />
+              <span>Email all registered participants</span>
+            </label>
+            <button
+              type="submit"
+              className="btn btn--primary btn--sm"
+              disabled={postingAnn}
+            >
+              {postingAnn ? "Publishing…" : "Publish Announcement"}
+            </button>
+          </form>
+        )}
 
         {isAdmin && showDeleteConfirm && (
           <form className="cleanup-confirm-box" onSubmit={handleDeleteAll}>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeftIcon, PinIcon } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
+import QrPassBox from "../components/QrPassBox.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { apiRequest } from "../services/api.js";
 import {
@@ -223,6 +224,12 @@ export default function EventRegistrationPage() {
                   </strong>
                 </div>
               </div>
+
+              <QrPassBox
+                eventId={event._id || id}
+                initialToken={confirmed.qrToken || ""}
+                initialCheckedIn={Boolean(confirmed.checkedIn)}
+              />
 
               <div className="form-actions">
                 <Link to="/events" className="btn btn--primary">
