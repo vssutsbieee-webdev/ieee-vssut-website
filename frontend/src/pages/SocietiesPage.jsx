@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import ActionStrip from "../components/ActionStrip.jsx";
 import {
   ArrowUpRightIcon,
   BriefcaseIcon,
@@ -171,14 +170,6 @@ export default function SocietiesPage() {
           </div>
         </div>
       </section>
-
-      <ActionStrip
-        eyebrow="IEEE MEMBERSHIP"
-        title="Ready to join a chapter?"
-        description="Become an IEEE student member to access technical societies, digital libraries, and global competitions."
-        ctaLabel="Become an IEEE member"
-        href="https://www.ieee.org/membership/join/index.html"
-      />
 
       <PageTicker label="Societies & Affinity Groups" />
     </div>
