@@ -7468,3 +7468,75 @@
   width: 24px;
   background: var(--accent, #38bdf8);
 }
+
+
+/* Dark Mode for Image Upload & Crop Dialogs */
+[data-theme="dark"] .upload-modal__head h3,
+[data-theme="dark"] .upload-modal__spec-line strong,
+[data-theme="dark"] .crop-controls__label,
+[data-theme="dark"] .crop-slider strong {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .upload-modal__spec-line,
+[data-theme="dark"] .upload-modal__tab,
+[data-theme="dark"] .crop-slider span,
+[data-theme="dark"] .crop-stage__hint,
+[data-theme="dark"] .crop-skip-check {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .upload-modal__close {
+  background: #0b2239;
+  border-color: rgba(125, 211, 252, 0.22);
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .upload-modal__close:hover {
+  background: #12314f;
+  border-color: rgba(125, 211, 252, 0.4);
+}
+
+[data-theme="dark"] .upload-modal__tabs {
+  border-bottom-color: rgba(125, 211, 252, 0.16);
+}
+
+[data-theme="dark"] .upload-modal__tab--active {
+  color: #38bdf8;
+  border-bottom-color: #38bdf8;
+}
+
+[data-theme="dark"] .upload-dropzone {
+  background: #091a2c;
+  border-color: rgba(125, 211, 252, 0.25);
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .upload-dropzone--over,
+[data-theme="dark"] .upload-dropzone:hover {
+  background: #0d253d;
+  border-color: #38bdf8;
+}
+
+[data-theme="dark"] .crop-controls {
+  background: #091a2c;
+  border-color: rgba(125, 211, 252, 0.16);
+}
+
+[data-theme="dark"] .crop-pill {
+  background: #0f2942;
+  border-color: rgba(125, 211, 252, 0.22);
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .crop-pill:hover:not(:disabled) {
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .crop-pill--active,
+[data-theme="dark"] .crop-pill--active:hover:not(:disabled) {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
