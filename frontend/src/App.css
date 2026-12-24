@@ -8036,3 +8036,49 @@
     padding-block: 44px;
   }
 }
+
+
+/* Achievements Page & Post Highlighting */
+.achievements__head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.achievement-post {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.achievement-post--highlighted {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24), 0 18px 36px rgba(6, 27, 48, 0.16);
+}
+
+.achievement-card__title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.achievement-card__title-link:hover {
+  color: var(--color-ieee-blue);
+}
+
+.achievement-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 8px;
+}

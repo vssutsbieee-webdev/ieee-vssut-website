@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -46,15 +47,21 @@ export default function AchievementsSection({ items = [] }) {
       aria-labelledby="achievements-heading"
     >
       <div className="container">
-        <div className="section-head">
-          <span className="eyebrow">ACHIEVEMENTS</span>
-          <h2 id="achievements-heading" className="section-heading">
-            Awards &amp; milestones
-          </h2>
-          <p className="section-subtitle">
-            Recognitions, international showcases, and major milestones earned
-            by IEEE VSSUT Student Branch.
-          </p>
+        <div className="section-head achievements__head-row">
+          <div>
+            <span className="eyebrow">ACHIEVEMENTS</span>
+            <h2 id="achievements-heading" className="section-heading">
+              Awards &amp; milestones
+            </h2>
+            <p className="section-subtitle">
+              Recognitions, international showcases, and major milestones earned
+              by IEEE VSSUT Student Branch.
+            </p>
+          </div>
+          <Link to="/achievements" className="text-link">
+            View all achievements
+            <ArrowRightIcon size={14} />
+          </Link>
         </div>
 
         {current ? (
@@ -81,7 +88,11 @@ export default function AchievementsSection({ items = [] }) {
               className="achievement-card achievement-card--slide"
             >
               {showImage && (
-                <div className="achievement-card__media">
+                <Link
+                  to={current._id ? `/achievements/${current._id}` : "/achievements"}
+                  className="achievement-card__media"
+                  aria-label={`View ${current.title} on Achievements page`}
+                >
                   <img
                     src={imgSrc}
                     alt={current.title}
@@ -91,7 +102,7 @@ export default function AchievementsSection({ items = [] }) {
                       setFailedImages((prev) => ({ ...prev, [imgSrc]: true }))
                     }
                   />
-                </div>
+                </Link>
               )}
 
               <div className="achievement-card__body">
@@ -108,7 +119,14 @@ export default function AchievementsSection({ items = [] }) {
                 <span className="card-kicker">
                   {current.awardType || "Recognition"}
                 </span>
-                <h3 className="achievement-card__title">{current.title}</h3>
+                <h3 className="achievement-card__title">
+                  <Link
+                    to={current._id ? `/achievements/${current._id}` : "/achievements"}
+                    className="achievement-card__title-link"
+                  >
+                    {current.title}
+                  </Link>
+                </h3>
                 {current.description && (
                   <p className="achievement-card__desc">{current.description}</p>
                 )}
@@ -117,17 +135,26 @@ export default function AchievementsSection({ items = [] }) {
                     {current.recipient}
                   </p>
                 )}
-                {current.link && (
-                  <a
-                    href={current.link}
-                    target="_blank"
-                    rel="noreferrer"
+                <div className="achievement-card__actions">
+                  <Link
+                    to={current._id ? `/achievements/${current._id}` : "/achievements"}
                     className="text-link achievement-card__link"
                   >
-                    Learn more
-                    <ArrowUpRightIcon size={14} />
-                  </a>
-                )}
+                    Read post
+                    <ArrowRightIcon size={14} />
+                  </Link>
+                  {current.link && (
+                    <a
+                      href={current.link}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-link achievement-card__link"
+                    >
+                      Learn more
+                      <ArrowUpRightIcon size={14} />
+                    </a>
+                  )}
+                </div>
               </div>
             </article>
 

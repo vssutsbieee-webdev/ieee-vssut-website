@@ -9,6 +9,7 @@ import NoticePopupModal from "./components/NoticePopupModal.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
+import AchievementsPage from "./pages/AchievementsPage.jsx";
 import AdminPanelPage from "./pages/AdminPanelPage.jsx";
 import CommitteePage from "./pages/CommitteePage.jsx";
 import ContactPage from "./pages/ContactPage.jsx";
@@ -62,6 +63,8 @@ function App() {
           />
           <Route path="/societies" element={<SocietiesPage />} />
           <Route path="/gallery" element={<GalleryPage />} />
+          <Route path="/achievements" element={<AchievementsPage />} />
+          <Route path="/achievements/:id" element={<AchievementsPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
           <Route path="/terms-of-service" element={<TermsOfServicePage />} />
