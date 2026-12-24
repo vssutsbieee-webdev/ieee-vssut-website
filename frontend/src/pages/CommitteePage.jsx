@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import ActionStrip from "../components/ActionStrip.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import { apiRequest } from "../services/api.js";
@@ -158,10 +157,19 @@ export default function CommitteePage() {
         });
       });
 
-    const coordinators = Array.from(coordMap.entries()).map(([title, members]) => ({
-      title,
-      members,
-    }));
+    const coordOrder = (title) => {
+      const t = title.toLowerCase();
+      if (t === "coordinators") return 0;
+      if (t === "assistant coordinators") return 1;
+      return 2;
+    };
+
+    const coordinators = Array.from(coordMap.entries())
+      .map(([title, members]) => ({
+        title,
+        members,
+      }))
+      .sort((a, b) => coordOrder(a.title) - coordOrder(b.title));
 
     return {
       branchCounsellor: bc
@@ -494,14 +502,6 @@ export default function CommitteePage() {
           </div>
         </section>
       )}
-
-      <ActionStrip
-        eyebrow="REACH OUT"
-        title="Questions for the committee?"
-        description="Get in touch regarding membership, chapter coordination, sponsorship, or upcoming branch events."
-        ctaLabel="Contact the branch"
-        to="/contact"
-      />
 
       <PageTicker label="Executive Committee" />
     </div>

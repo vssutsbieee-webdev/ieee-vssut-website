@@ -16,7 +16,7 @@
    -------------------------------------------------------------------------- */
 .utility-bar {
   background-color: var(--color-utility-bg);
-  min-height: 34px;
+  min-height: 28px;
   display: flex;
   align-items: center;
 }
@@ -31,7 +31,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 0;
-  padding: 6px 0;
+  padding: 3px 0;
 }
 
 .utility-nav__item {
@@ -84,9 +84,9 @@
 .masthead__inner {
   position: relative;
   z-index: 1;
-  min-height: 148px;
-  padding-top: 22px;
-  padding-bottom: 22px;
+  min-height: 88px;
+  padding-top: 10px;
+  padding-bottom: 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
