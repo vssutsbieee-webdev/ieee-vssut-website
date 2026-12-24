@@ -6777,7 +6777,7 @@
 }
 
 .hero--banner {
-  min-height: clamp(440px, 48vw, 580px);
+  min-height: clamp(360px, 42vw, 560px);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -6814,8 +6814,8 @@
 }
 
 .hero__bg-img--clean {
-  object-fit: contain;
-  object-position: center;
+  object-fit: cover;
+  object-position: center 22%;
   background-color: #051422;
 }
 
