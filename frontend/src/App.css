@@ -366,15 +366,18 @@
     color 0.15s ease, transform 0.15s ease;
 }
 
-.btn--white {
-  background-color: var(--color-white);
-  color: var(--color-navy-deep);
-  border: 1px solid var(--color-white);
+.btn--white,
+[data-theme="dark"] .btn--white {
+  background-color: #ffffff;
+  color: #09243b;
+  border: 1px solid #ffffff;
 }
 
-.btn--white:hover {
-  background-color: var(--color-utility-bg);
-  border-color: var(--color-utility-bg);
+.btn--white:hover,
+[data-theme="dark"] .btn--white:hover {
+  background-color: #e2eef7;
+  border-color: #e2eef7;
+  color: #09243b;
 }
 
 .btn--primary {
