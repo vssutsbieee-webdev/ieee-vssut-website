@@ -1,6 +1,44 @@
-import { ArrowUpRightIcon, TrophyIcon } from "./Icons.jsx";
+import { useEffect, useState } from "react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  TrophyIcon,
+} from "./Icons.jsx";
 
 export default function AchievementsSection({ items = [] }) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [failedImages, setFailedImages] = useState({});
+
+  useEffect(() => {
+    setIndex((prev) => (prev >= items.length ? 0 : prev));
+  }, [items.length]);
+
+  useEffect(() => {
+    if (paused || items.length <= 1) return undefined;
+    const prefersReduced =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || false;
+    if (prefersReduced) return undefined;
+
+    const timer = setInterval(() => {
+      setIndex((prev) => (prev + 1) % items.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [paused, items.length]);
+
+  const current = items[index] || items[0] || null;
+  const imgSrc = current?.imageUrl || "";
+  const showImage = Boolean(imgSrc) && !failedImages[imgSrc];
+
+  const goPrev = () => {
+    setIndex((prev) => (prev - 1 + items.length) % items.length);
+  };
+
+  const goNext = () => {
+    setIndex((prev) => (prev + 1) % items.length);
+  };
+
   return (
     <section
       id="achievements"
@@ -19,36 +57,69 @@ export default function AchievementsSection({ items = [] }) {
           </p>
         </div>
 
-        {items.length > 0 ? (
-          <div className="achievements-grid">
-            {items.map((item) => (
-              <article
-                key={item._id || item.title}
-                className="achievement-card"
+        {current ? (
+          <div
+            className="achievements-carousel"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            aria-roledescription="carousel"
+            aria-label="Awards and milestones"
+          >
+            {items.length > 1 && (
+              <button
+                type="button"
+                className="achievements-carousel__nav achievements-carousel__nav--prev"
+                onClick={goPrev}
+                aria-label="Previous achievement"
               >
+                <ArrowLeftIcon size={17} />
+              </button>
+            )}
+
+            <article
+              key={current._id || current.title || index}
+              className="achievement-card achievement-card--slide"
+            >
+              {showImage && (
+                <div className="achievement-card__media">
+                  <img
+                    src={imgSrc}
+                    alt={current.title}
+                    className="achievement-card__img"
+                    loading="lazy"
+                    onError={() =>
+                      setFailedImages((prev) => ({ ...prev, [imgSrc]: true }))
+                    }
+                  />
+                </div>
+              )}
+
+              <div className="achievement-card__body">
                 <div className="achievement-card__top">
                   <div className="icon-badge" aria-hidden="true">
                     <TrophyIcon size={20} />
                   </div>
-                  {item.year && (
-                    <span className="achievement-card__year">{item.year}</span>
+                  {current.year && (
+                    <span className="achievement-card__year">
+                      {current.year}
+                    </span>
                   )}
                 </div>
                 <span className="card-kicker">
-                  {item.awardType || "Recognition"}
+                  {current.awardType || "Recognition"}
                 </span>
-                <h3 className="achievement-card__title">{item.title}</h3>
-                {item.description && (
-                  <p className="achievement-card__desc">{item.description}</p>
+                <h3 className="achievement-card__title">{current.title}</h3>
+                {current.description && (
+                  <p className="achievement-card__desc">{current.description}</p>
                 )}
-                {item.recipient && (
+                {current.recipient && (
                   <p className="achievement-card__recipient">
-                    {item.recipient}
+                    {current.recipient}
                   </p>
                 )}
-                {item.link && (
+                {current.link && (
                   <a
-                    href={item.link}
+                    href={current.link}
                     target="_blank"
                     rel="noreferrer"
                     className="text-link achievement-card__link"
@@ -57,8 +128,41 @@ export default function AchievementsSection({ items = [] }) {
                     <ArrowUpRightIcon size={14} />
                   </a>
                 )}
-              </article>
-            ))}
+              </div>
+            </article>
+
+            {items.length > 1 && (
+              <button
+                type="button"
+                className="achievements-carousel__nav achievements-carousel__nav--next"
+                onClick={goNext}
+                aria-label="Next achievement"
+              >
+                <ArrowRightIcon size={17} />
+              </button>
+            )}
+
+            {items.length > 1 && (
+              <div
+                className="achievements-carousel__dots"
+                role="tablist"
+                aria-label="Achievement slides"
+              >
+                {items.map((item, i) => (
+                  <button
+                    key={item._id || item.title || i}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === index}
+                    aria-label={`View achievement ${i + 1}: ${item.title}`}
+                    className={`achievements-carousel__dot ${
+                      i === index ? "achievements-carousel__dot--active" : ""
+                    }`}
+                    onClick={() => setIndex(i)}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         ) : (
           <div className="panel-card">
