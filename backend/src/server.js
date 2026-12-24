@@ -64,6 +64,15 @@ app.use(
 app.use(express.json({ limit: "2mb" }));
 app.use(cookieParser());
 
+// Zero-body keep-alive endpoint to minimize Render egress
+app.head("/api/ping", (_req, res) => {
+  res.status(204).end();
+});
+
+app.get("/api/ping", (_req, res) => {
+  res.status(204).end();
+});
+
 app.get("/api/health", (_req, res) => {
   const dbStates = ["disconnected", "connected", "connecting", "disconnecting"];
   res.json({

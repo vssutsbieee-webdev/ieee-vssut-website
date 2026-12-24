@@ -7,6 +7,8 @@ const heroSlideSchema = new mongoose.Schema(
     subtitle: { type: String, default: "" },
     imageUrl: { type: String, default: "" },
     imagePublicId: { type: String, default: "" },
+    imagePosition: { type: String, default: "center 22%" },
+    mobileImagePosition: { type: String, default: "center 22%" },
     caption: { type: String, default: "VSSUT CAMPUS, BURLA" },
     ctaLabel: { type: String, default: "Explore the branch" },
     ctaLink: { type: String, default: "/about" },

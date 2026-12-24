@@ -323,6 +323,30 @@ function HomeForm({ data, setData, onSave, saving }) {
               />
             </div>
             <div className="form-field">
+              <label htmlFor={`slide-pos-${idx}`}>Desktop Focus (object-position)</label>
+              <input
+                id={`slide-pos-${idx}`}
+                type="text"
+                placeholder="e.g. center 22% or 50% 30%"
+                value={slide.imagePosition || ""}
+                onChange={(e) =>
+                  updateSlide(idx, { imagePosition: e.target.value })
+                }
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor={`slide-pos-mob-${idx}`}>Mobile Focus (object-position)</label>
+              <input
+                id={`slide-pos-mob-${idx}`}
+                type="text"
+                placeholder="e.g. center 22% or 60% 20%"
+                value={slide.mobileImagePosition || ""}
+                onChange={(e) =>
+                  updateSlide(idx, { mobileImagePosition: e.target.value })
+                }
+              />
+            </div>
+            <div className="form-field">
               <label>Caption Badge</label>
               <CreatableSelect
                 id={`slide-caption-${idx}`}

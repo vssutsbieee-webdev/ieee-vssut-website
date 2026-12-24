@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, PinIcon } from "./Icons.jsx";
+import { ArrowLeftIcon, ArrowRightIcon } from "./Icons.jsx";
 import { HeroCtaButton, normalizeHeroHref } from "./IntroHero3D.jsx";
 
 export default function HeroSlider({ slides = [], loading = false }) {
@@ -19,7 +19,7 @@ export default function HeroSlider({ slides = [], loading = false }) {
     if (paused || activeSlides.length <= 1) return undefined;
     const timer = setInterval(() => {
       setIndex((prev) => (prev + 1) % activeSlides.length);
-    }, 6500);
+    }, 5500);
     return () => clearInterval(timer);
   }, [paused, activeSlides.length]);
 
@@ -58,68 +58,104 @@ export default function HeroSlider({ slides = [], loading = false }) {
     }
   };
 
-  // Reserve hero slider space while home content loads so lower sections never jump to the top
   if (activeSlides.length === 0) {
     if (!loading) return null;
     return (
       <section
         id="home"
         ref={sliderRef}
-        className="hero hero--unified hero--banner hero--loading"
+        className="hero hero--cinematic hero--loading"
         aria-label="Loading featured highlights"
         aria-busy="true"
       >
         <div className="hero__fallback-art" aria-hidden="true" />
         <div className="hero__shimmer" aria-hidden="true" />
-        <div className="hero__bottom-bar">
-          <div className="container hero__bottom-inner">
-            <div className="hero__skeleton-line" aria-hidden="true" />
-          </div>
-        </div>
       </section>
     );
   }
-
-  const banner = activeSlides[index] || activeSlides[0];
-  const imgSrc = banner.imageUrl || "";
-  const showImage = Boolean(imgSrc) && !failedImages[imgSrc];
-  const hasSecondary =
-    Boolean(banner.secondaryCtaLabel?.trim()) &&
-    normalizeHeroHref(banner.secondaryCtaLink).kind !== "none";
 
   return (
     <section
       id="home"
       ref={sliderRef}
-      tabIndex={-1}
-      className="hero hero--unified hero--banner"
-      aria-label="Featured announcements slider"
+      tabIndex={0}
+      className="hero hero--cinematic"
+      aria-roledescription="carousel"
+      aria-label="Featured event highlights"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       onKeyDown={onKeyDown}
     >
-      {showImage ? (
-        <img
-          src={imgSrc}
-          alt={banner.title}
-          className="hero__bg-img hero__bg-img--clean"
-          fetchPriority="high"
-          decoding="async"
-          onError={() =>
-            setFailedImages((prev) => ({ ...prev, [imgSrc]: true }))
-          }
-        />
-      ) : (
-        <div className="hero__fallback-art" aria-hidden="true" />
-      )}
+      <div className="hero__slides" aria-live="polite">
+        {activeSlides.map((slide, i) => {
+          const isActive = i === index;
+          const imgSrc = slide.imageUrl || "";
+          const showImage = Boolean(imgSrc) && !failedImages[imgSrc];
+          const hasCta = normalizeHeroHref(slide.ctaLink).kind !== "none";
+          const ctaText = slide.ctaLabel?.trim() || "Know More";
+
+          return (
+            <div
+              key={slide._id || slide.title || i}
+              className={`hero__slide ${isActive ? "is-active" : ""}`}
+              aria-hidden={!isActive}
+            >
+              {showImage ? (
+                <img
+                  src={imgSrc}
+                  alt={slide.title || "IEEE VSSUT event highlight"}
+                  className="hero__bg-img hero__bg-img--cinematic"
+                  style={{
+                    "--hero-pos": slide.imagePosition || "center 22%",
+                    "--hero-pos-mobile":
+                      slide.mobileImagePosition || slide.imagePosition || "center 22%",
+                  }}
+                  fetchPriority={i === 0 ? "high" : "auto"}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                  onError={() =>
+                    setFailedImages((prev) => ({ ...prev, [imgSrc]: true }))
+                  }
+                />
+              ) : (
+                <div className="hero__fallback-art" aria-hidden="true" />
+              )}
+
+              <div className="hero__scrim" aria-hidden="true" />
+
+              <div className="hero__cinematic-content">
+                <div className="container hero__cinematic-inner">
+                  <div className="hero__cinematic-copy">
+                    <h2 className="hero__title-cinematic">{slide.title}</h2>
+                    {slide.subtitle && (
+                      <p className="hero__desc-cinematic">{slide.subtitle}</p>
+                    )}
+                    {hasCta && (
+                      <div className="hero__cinematic-cta">
+                        <HeroCtaButton
+                          link={slide.ctaLink}
+                          label={ctaText}
+                          className="hero__know-more"
+                        >
+                          <ArrowRightIcon size={15} />
+                        </HeroCtaButton>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
 
       {activeSlides.length > 1 && (
         <>
           <button
             type="button"
-            className="hero__nav hero__nav--prev hero__nav--minimal"
+            className="hero__nav hero__nav--prev hero__nav--cinematic"
             aria-label="Previous slide"
             onClick={goPrev}
           >
@@ -127,41 +163,34 @@ export default function HeroSlider({ slides = [], loading = false }) {
           </button>
           <button
             type="button"
-            className="hero__nav hero__nav--next hero__nav--minimal"
+            className="hero__nav hero__nav--next hero__nav--cinematic"
             aria-label="Next slide"
             onClick={goNext}
           >
             <ArrowRightIcon size={18} />
           </button>
+
+          <div
+            className="hero__dots hero__dots--cinematic"
+            role="tablist"
+            aria-label="Hero slides"
+          >
+            {activeSlides.map((item, i) => (
+              <button
+                key={item._id || item.title || i}
+                type="button"
+                role="tab"
+                aria-selected={i === index}
+                aria-label={`Go to slide ${i + 1}`}
+                className={`hero__dot hero__dot--cinematic ${
+                  i === index ? "hero__dot--active" : ""
+                }`}
+                onClick={() => setIndex(i)}
+              />
+            ))}
+          </div>
         </>
       )}
-
-      <div className="hero__bottom-bar">
-        <div className="container hero__bottom-inner">
-          <h2 className="hero__title-sm">{banner.title}</h2>
-          {activeSlides.length > 1 && (
-            <div
-              className="hero__dots hero__dots--inline"
-              role="tablist"
-              aria-label="Hero slides"
-            >
-              {activeSlides.map((item, i) => (
-                <button
-                  key={item._id || item.title || i}
-                  type="button"
-                  role="tab"
-                  aria-selected={i === index}
-                  aria-label={`Go to slide ${i + 1}`}
-                  className={`hero__dot hero__dot--sm ${
-                    i === index ? "hero__dot--active" : ""
-                  }`}
-                  onClick={() => setIndex(i)}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
     </section>
   );
 }
