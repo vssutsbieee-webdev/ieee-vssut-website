@@ -9015,14 +9015,13 @@
 /* 6. Achievements 3D Carousel */
 .achievements-carousel--3d {
   perspective: 1100px;
-  display: grid;
-  grid-template-columns: minmax(140px, 0.42fr) minmax(0, 1fr) minmax(140px, 0.42fr);
-  align-items: center;
-  gap: 16px;
 }
 
 .achievement-3d-wing {
-  padding: 18px;
+  position: absolute;
+  top: 50%;
+  width: 200px;
+  padding: 16px;
   border-radius: 12px;
   border: 1px solid var(--color-border);
   background: var(--color-white);
@@ -9031,22 +9030,31 @@
   display: grid;
   gap: 6px;
   cursor: pointer;
-  opacity: 0.72;
+  opacity: 0.78;
   transition: transform 0.28s ease, opacity 0.22s ease, border-color 0.22s ease;
+  z-index: 1;
 }
 
 [data-theme="dark"] .achievement-3d-wing {
-  background: rgba(13, 34, 56, 0.9);
+  background: rgba(13, 34, 56, 0.92);
   border-color: rgba(125, 211, 252, 0.18);
   color: #e2e8f0;
 }
 
 .achievement-3d-wing--prev {
-  transform: rotateY(16deg) scale(0.9);
+  right: calc(100% + 28px);
+  transform: translateY(-50%) rotateY(16deg) scale(0.92);
 }
 
 .achievement-3d-wing--next {
-  transform: rotateY(-16deg) scale(0.9);
+  left: calc(100% + 28px);
+  transform: translateY(-50%) rotateY(-16deg) scale(0.92);
+}
+
+@media (max-width: 1220px) {
+  .achievement-3d-wing {
+    display: none;
+  }
 }
 
 .achievement-3d-wing:hover {
@@ -9743,7 +9751,7 @@
 .achievement-flip__inner {
   position: relative;
   width: 100%;
-  min-height: 360px;
+  min-height: 440px;
   transform-style: preserve-3d;
   transition: transform 0.6s ease;
 }
@@ -9758,6 +9766,15 @@
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.achievement-flip__face::-webkit-scrollbar {
+  display: none;
+}
+
+.achievement-flip__front {
+  overflow: hidden;
 }
 
 .achievement-flip__back {
