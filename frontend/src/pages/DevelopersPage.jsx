@@ -94,27 +94,37 @@ export default function DevelopersPage() {
             </p>
           </div>
 
-          <div
-            className="org-grid"
-            style={{
-              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-            }}
-          >
-            {LEAD_DEVELOPERS.map((dev) => (
-              <article key={dev.name} className="org-card org-card--lead">
+          <OrbitCardStage
+            items={LEAD_DEVELOPERS}
+            title="Core Leadership"
+            ariaLabel="Lead developers 3D rotating showcase"
+            prevLabel="Previous lead developer"
+            nextLabel="Next lead developer"
+            renderGridCard={(dev) => (
+              <article key={dev.name} className="org-matrix-card">
                 <div className="org-avatar org-avatar--lg">
                   <span className="org-avatar__initials" aria-hidden="true">
                     {dev.initials}
                   </span>
                 </div>
-                <h3 className="org-card__name org-card__name--lg">
-                  {dev.name}
-                </h3>
-                <p className="org-card__role">{dev.role}</p>
+                <h4 className="org-matrix-card__primary">{dev.name}</h4>
+                <p className="org-matrix-card__secondary">{dev.role}</p>
                 <span className="org-card__scope">{dev.specialty}</span>
               </article>
-            ))}
-          </div>
+            )}
+            renderOrbitCard={(dev, { isCenter }) => (
+              <>
+                <div className={`org-avatar ${isCenter ? "org-avatar--lg" : ""}`}>
+                  <span className="org-avatar__initials" aria-hidden="true">
+                    {dev.initials}
+                  </span>
+                </div>
+                <h4 className="org-matrix-card__primary">{dev.name}</h4>
+                <p className="org-matrix-card__secondary">{dev.role}</p>
+                <span className="org-card__scope">{dev.specialty}</span>
+              </>
+            )}
+          />
         </div>
       </section>
 

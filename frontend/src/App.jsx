@@ -67,6 +67,7 @@ function RouteTransition({ children }) {
 
 function App() {
   const showSplash = shouldLoadIntroSplash();
+  const { pathname } = useLocation();
 
   return (
     <ThemeProvider>
@@ -84,7 +85,7 @@ function App() {
         <AmbientBackdrop />
         <Header />
         <main id="main-content" tabIndex={-1}>
-          <RouteBoundary>
+          <RouteBoundary resetKey={pathname}>
             <RouteTransition>
               <Routes>
               <Route path="/" element={<HomePage />} />

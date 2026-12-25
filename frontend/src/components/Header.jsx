@@ -34,7 +34,6 @@ const NAV_ITEMS = [
   { to: "/societies", label: "SOCIETIES & AGs" },
   { to: "/gallery", label: "GALLERY" },
   { to: "/achievements", label: "ACHIEVEMENTS" },
-  { to: "/developers", label: "DEVELOPERS" },
   { to: "/contact", label: "CONTACT" },
 ];
 

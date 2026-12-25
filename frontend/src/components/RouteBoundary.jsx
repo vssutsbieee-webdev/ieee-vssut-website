@@ -10,6 +10,12 @@ class ChunkErrorBoundary extends Component {
     return { hasError: true };
   }
 
+  componentDidUpdate(prevProps) {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false });
+    }
+  }
+
   componentDidCatch() {
     try {
       const key = "ieee_chunk_reload_once";
@@ -62,9 +68,9 @@ export function RouteLoadingFallback() {
   );
 }
 
-export default function RouteBoundary({ children }) {
+export default function RouteBoundary({ children, resetKey }) {
   return (
-    <ChunkErrorBoundary>
+    <ChunkErrorBoundary resetKey={resetKey}>
       <Suspense fallback={<RouteLoadingFallback />}>{children}</Suspense>
     </ChunkErrorBoundary>
   );

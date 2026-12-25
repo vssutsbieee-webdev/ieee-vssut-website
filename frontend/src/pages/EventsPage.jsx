@@ -253,13 +253,10 @@ export default function EventsPage() {
       return true;
     });
 
-    if (viewParam === "timeline") {
-      return [...list].sort((a, b) =>
-        String(b.eventDate || "").localeCompare(String(a.eventDate || ""))
-      );
-    }
-    return list;
-  }, [events, activeFilter, societyParam, yearParam, viewParam]);
+    return [...list].sort((a, b) =>
+      String(b.eventDate || "").localeCompare(String(a.eventDate || ""))
+    );
+  }, [events, activeFilter, societyParam, yearParam]);
 
   const updateParams = (updates) => {
     const next = new URLSearchParams(searchParams);
