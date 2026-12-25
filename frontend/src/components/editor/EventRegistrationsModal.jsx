@@ -2,7 +2,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { apiRequest, downloadCsvRequest } from "../../services/api.js";
 import { CloseIcon } from "../Icons.jsx";
-import CertificateWordEditor from "./CertificateWordEditor.jsx";
+
+function normalizePreviewTemplateUrl(rawUrl = "") {
+  const clean = String(rawUrl || "").trim();
+  const slidesMatch = clean.match(
+    /https?:\/\/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]+)/i
+  );
+  if (slidesMatch) {
+    const slideIdMatch = clean.match(/[?#&]slide=id\.([a-zA-Z0-9_-]+)/i);
+    const pageParam =
+      slideIdMatch && slideIdMatch[1] !== "p"
+        ? `?pageid=id.${slideIdMatch[1]}`
+        : "";
+    return `https://docs.google.com/presentation/d/${slidesMatch[1]}/export/png${pageParam}`;
+  }
+  return clean;
+}
 
 export default function EventRegistrationsModal({ event, onClose }) {
   const { isAdmin } = useAuth();
@@ -532,15 +547,6 @@ export default function EventRegistrationsModal({ event, onClose }) {
                 />
               </div>
 
-              {!tpl.templateUrl && (
-                <CertificateWordEditor
-                  tpl={tpl}
-                  setTpl={setTpl}
-                  eventTitle={event?.title}
-                  certRole={certRole}
-                />
-              )}
-
               {tpl.templateUrl && (
                 <>
                   <div className="editor-grid-2">
@@ -601,7 +607,7 @@ export default function EventRegistrationsModal({ event, onClose }) {
                     }}
                   >
                     <img
-                      src={tpl.templateUrl}
+                      src={normalizePreviewTemplateUrl(tpl.templateUrl)}
                       alt="Certificate template preview"
                       style={{ width: "100%", display: "block" }}
                     />

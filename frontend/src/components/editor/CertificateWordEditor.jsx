@@ -135,6 +135,7 @@ export default function CertificateWordEditor({
   setTpl,
   eventTitle,
   certRole,
+  backgroundUrl = "",
 }) {
   const [selectedId, setSelectedId] = useState(null);
   const [editingId, setEditingId] = useState(null);
@@ -550,7 +551,9 @@ export default function CertificateWordEditor({
       {/* Freeform Interactive 1000x707 Document Canvas */}
       <div
         ref={canvasRef}
-        className={`cert-doc-canvas cert-word-paper--${borderStyle}`}
+        className={`cert-doc-canvas ${
+          backgroundUrl ? "" : `cert-word-paper--${borderStyle}`
+        }`}
         style={{
           "--cert-primary": primaryColor,
           "--cert-accent": accentColor,
@@ -563,6 +566,21 @@ export default function CertificateWordEditor({
           setEditingId(null);
         }}
       >
+        {backgroundUrl && (
+          <img
+            src={backgroundUrl}
+            alt="Certificate template background"
+            draggable={false}
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "fill",
+              pointerEvents: "none",
+            }}
+          />
+        )}
         {elements.map((el) => {
           const isSelected = selectedId === el.id;
           const isEditing = editingId === el.id;

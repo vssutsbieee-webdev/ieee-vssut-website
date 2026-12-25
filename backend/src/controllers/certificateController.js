@@ -87,7 +87,12 @@ function normalizeTemplateUrl(rawUrl = "") {
     /https?:\/\/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]+)/i
   );
   if (slidesMatch) {
-    return `https://docs.google.com/presentation/d/${slidesMatch[1]}/export/png`;
+    const slideIdMatch = clean.match(/[?#&]slide=id\.([a-zA-Z0-9_-]+)/i);
+    const pageParam =
+      slideIdMatch && slideIdMatch[1] !== "p"
+        ? `?pageid=id.${slideIdMatch[1]}`
+        : "";
+    return `https://docs.google.com/presentation/d/${slidesMatch[1]}/export/png${pageParam}`;
   }
   return clean;
 }

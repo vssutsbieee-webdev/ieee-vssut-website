@@ -53,6 +53,120 @@ async function tryEmbedRemoteImage(pdfDoc, url) {
   }
 }
 
+async function drawElementsOnPage({
+  pdfDoc,
+  page,
+  width,
+  height,
+  elements,
+  certificate,
+  event,
+  qrImage,
+  issuedLabel,
+  defaultColor,
+  defaultAccent,
+}) {
+  const fontMap = {
+    helvetica: {
+      regular: await pdfDoc.embedFont(StandardFonts.Helvetica),
+      bold: await pdfDoc.embedFont(StandardFonts.HelveticaBold),
+      italic: await pdfDoc.embedFont(StandardFonts.HelveticaOblique),
+      boldItalic: await pdfDoc.embedFont(StandardFonts.HelveticaBoldOblique),
+    },
+    times: {
+      regular: await pdfDoc.embedFont(StandardFonts.TimesRoman),
+      bold: await pdfDoc.embedFont(StandardFonts.TimesRomanBold),
+      italic: await pdfDoc.embedFont(StandardFonts.TimesRomanItalic),
+      boldItalic: await pdfDoc.embedFont(StandardFonts.TimesRomanBoldItalic),
+    },
+    courier: {
+      regular: await pdfDoc.embedFont(StandardFonts.Courier),
+      bold: await pdfDoc.embedFont(StandardFonts.CourierBold),
+      italic: await pdfDoc.embedFont(StandardFonts.CourierOblique),
+      boldItalic: await pdfDoc.embedFont(StandardFonts.CourierBoldOblique),
+    },
+  };
+
+  const replaceVars = (raw = "") =>
+    String(raw)
+      .replace(/\{name\}/gi, String(certificate.recipientName || "Participant"))
+      .replace(/\{role\}/gi, String(certificate.role || "Participant"))
+      .replace(
+        /\{event\}/gi,
+        String(certificate.eventTitle || event?.title || "IEEE VSSUT Event")
+      )
+      .replace(/\{id\}/gi, String(certificate.certificateId || ""))
+      .replace(/\{date\}/gi, issuedLabel);
+
+  for (const el of elements) {
+    if (!el || !el.type) continue;
+    const xPct = Number(el.x) ?? 50;
+    const yPct = Number(el.y) ?? 50;
+    const px = (xPct / 100) * width;
+    const py = height - (yPct / 100) * height;
+
+    if (el.type === "text") {
+      const textVal = replaceVars(el.text || "");
+      if (!textVal) continue;
+      const fam = fontMap[el.fontFamily] || fontMap.helvetica;
+      const f =
+        el.bold && el.italic
+          ? fam.boldItalic
+          : el.bold
+          ? fam.bold
+          : el.italic
+          ? fam.italic
+          : fam.regular;
+      const sz = Math.max(8, Math.min(80, Number(el.fontSize) || 16));
+      const tw = f.widthOfTextAtSize(textVal, sz);
+      const drawX =
+        el.align === "left"
+          ? px
+          : el.align === "right"
+          ? px - tw
+          : px - tw / 2;
+      page.drawText(textVal, {
+        x: Math.max(18, Math.min(width - tw - 18, drawX)),
+        y: Math.max(16, Math.min(height - sz - 12, py - sz * 0.35)),
+        size: sz,
+        font: f,
+        color: hexToRgb(el.color, defaultColor),
+      });
+    } else if (el.type === "line") {
+      const lineW = Math.max(40, Math.min(900, Number(el.width) || 320));
+      page.drawLine({
+        start: { x: px - lineW / 2, y: py },
+        end: { x: px + lineW / 2, y: py },
+        thickness: Math.max(0.5, Number(el.thickness) || 1.5),
+        color: hexToRgb(el.color, defaultAccent),
+      });
+    } else if (el.type === "qr") {
+      const qrSz = Math.max(40, Math.min(200, Number(el.width) || 95));
+      page.drawImage(qrImage, {
+        x: Math.max(14, Math.min(width - qrSz - 14, px - qrSz / 2)),
+        y: Math.max(14, Math.min(height - qrSz - 14, py - qrSz / 2)),
+        width: qrSz,
+        height: qrSz,
+      });
+    } else if (el.type === "image" && el.src) {
+      const img = await tryEmbedRemoteImage(pdfDoc, el.src);
+      if (img) {
+        const maxW = Math.max(30, Math.min(450, Number(el.width) || 120));
+        const maxH = maxW * 0.75;
+        const ratio = Math.min(maxW / img.width, maxH / img.height);
+        const w = img.width * ratio;
+        const h = img.height * ratio;
+        page.drawImage(img, {
+          x: Math.max(12, Math.min(width - w - 12, px - w / 2)),
+          y: Math.max(12, Math.min(height - h - 12, py - h / 2)),
+          width: w,
+          height: h,
+        });
+      }
+    }
+  }
+}
+
 /**
  * Generates a personalized PDF certificate Buffer for a Certificate + Event.
  * Uses the event's uploaded template image if configured, or a branded fallback layout.
@@ -60,6 +174,13 @@ async function tryEmbedRemoteImage(pdfDoc, url) {
 export async function buildCertificatePdf({ certificate, event }) {
   const pdfDoc = await PDFDocument.create();
   const tpl = event?.certificateTemplate || {};
+  const issuedLabel = certificate.issuedAt
+    ? new Date(certificate.issuedAt).toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+    : new Date().toLocaleDateString("en-IN");
   const family = String(tpl.fontFamily || "helvetica").toLowerCase();
   const boldFont = await pdfDoc.embedFont(
     family === "times"
@@ -102,6 +223,24 @@ export async function buildCertificatePdf({ certificate, event }) {
     const page = pdfDoc.addPage([width, height]);
 
     page.drawImage(embeddedImg, { x: 0, y: 0, width, height });
+
+    if (Array.isArray(tpl.elements) && tpl.elements.length > 0) {
+      await drawElementsOnPage({
+        pdfDoc,
+        page,
+        width,
+        height,
+        elements: tpl.elements,
+        certificate,
+        event,
+        qrImage,
+        issuedLabel,
+        defaultColor: hexToRgb(tpl.color, rgb(0.04, 0.15, 0.25)),
+        defaultAccent: hexToRgb(tpl.accentColor, rgb(0, 0.38, 0.61)),
+      });
+      const bytes = await pdfDoc.save();
+      return Buffer.from(bytes);
+    }
 
     const textColor = hexToRgb(tpl.color);
     const fontSize = Math.max(12, Math.min(96, Number(tpl.fontSize) || 36));
@@ -237,114 +376,20 @@ export async function buildCertificatePdf({ certificate, event }) {
     drawFittedImage(logoLeftImg, 64, height - 135, 110, 72);
     drawFittedImage(logoRightImg, width - 174, height - 135, 110, 72);
 
-    const issuedLabel = certificate.issuedAt
-      ? new Date(certificate.issuedAt).toLocaleDateString("en-IN", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        })
-      : new Date().toLocaleDateString("en-IN");
-
     if (Array.isArray(tpl.elements) && tpl.elements.length > 0) {
-      const fontMap = {
-        helvetica: {
-          regular: await pdfDoc.embedFont(StandardFonts.Helvetica),
-          bold: await pdfDoc.embedFont(StandardFonts.HelveticaBold),
-          italic: await pdfDoc.embedFont(StandardFonts.HelveticaOblique),
-          boldItalic: await pdfDoc.embedFont(StandardFonts.HelveticaBoldOblique),
-        },
-        times: {
-          regular: await pdfDoc.embedFont(StandardFonts.TimesRoman),
-          bold: await pdfDoc.embedFont(StandardFonts.TimesRomanBold),
-          italic: await pdfDoc.embedFont(StandardFonts.TimesRomanItalic),
-          boldItalic: await pdfDoc.embedFont(StandardFonts.TimesRomanBoldItalic),
-        },
-        courier: {
-          regular: await pdfDoc.embedFont(StandardFonts.Courier),
-          bold: await pdfDoc.embedFont(StandardFonts.CourierBold),
-          italic: await pdfDoc.embedFont(StandardFonts.CourierOblique),
-          boldItalic: await pdfDoc.embedFont(StandardFonts.CourierBoldOblique),
-        },
-      };
-
-      const replaceVars = (raw = "") =>
-        String(raw)
-          .replace(/\{name\}/gi, String(certificate.recipientName || "Participant"))
-          .replace(/\{role\}/gi, String(certificate.role || "Participant"))
-          .replace(
-            /\{event\}/gi,
-            String(certificate.eventTitle || event?.title || "IEEE VSSUT Event")
-          )
-          .replace(/\{id\}/gi, String(certificate.certificateId || ""))
-          .replace(/\{date\}/gi, issuedLabel);
-
-      for (const el of tpl.elements) {
-        if (!el || !el.type) continue;
-        const xPct = Number(el.x) ?? 50;
-        const yPct = Number(el.y) ?? 50;
-        const px = (xPct / 100) * width;
-        const py = height - (yPct / 100) * height;
-
-        if (el.type === "text") {
-          const textVal = replaceVars(el.text || "");
-          if (!textVal) continue;
-          const fam = fontMap[el.fontFamily] || fontMap.helvetica;
-          const f =
-            el.bold && el.italic
-              ? fam.boldItalic
-              : el.bold
-              ? fam.bold
-              : el.italic
-              ? fam.italic
-              : fam.regular;
-          const sz = Math.max(8, Math.min(80, Number(el.fontSize) || 16));
-          const tw = f.widthOfTextAtSize(textVal, sz);
-          const drawX =
-            el.align === "left"
-              ? px
-              : el.align === "right"
-              ? px - tw
-              : px - tw / 2;
-          page.drawText(textVal, {
-            x: Math.max(18, Math.min(width - tw - 18, drawX)),
-            y: Math.max(16, Math.min(height - sz - 12, py - sz * 0.35)),
-            size: sz,
-            font: f,
-            color: hexToRgb(el.color, navy),
-          });
-        } else if (el.type === "line") {
-          const lineW = Math.max(40, Math.min(900, Number(el.width) || 320));
-          page.drawLine({
-            start: { x: px - lineW / 2, y: py },
-            end: { x: px + lineW / 2, y: py },
-            thickness: Math.max(0.5, Number(el.thickness) || 1.5),
-            color: hexToRgb(el.color, ieeeBlue),
-          });
-        } else if (el.type === "qr") {
-          const qrSz = Math.max(40, Math.min(200, Number(el.width) || 95));
-          page.drawImage(qrImage, {
-            x: Math.max(14, Math.min(width - qrSz - 14, px - qrSz / 2)),
-            y: Math.max(14, Math.min(height - qrSz - 14, py - qrSz / 2)),
-            width: qrSz,
-            height: qrSz,
-          });
-        } else if (el.type === "image" && el.src) {
-          const img = await tryEmbedRemoteImage(pdfDoc, el.src);
-          if (img) {
-            const maxW = Math.max(30, Math.min(450, Number(el.width) || 120));
-            const maxH = maxW * 0.75;
-            const ratio = Math.min(maxW / img.width, maxH / img.height);
-            const w = img.width * ratio;
-            const h = img.height * ratio;
-            page.drawImage(img, {
-              x: Math.max(12, Math.min(width - w - 12, px - w / 2)),
-              y: Math.max(12, Math.min(height - h - 12, py - h / 2)),
-              width: w,
-              height: h,
-            });
-          }
-        }
-      }
+      await drawElementsOnPage({
+        pdfDoc,
+        page,
+        width,
+        height,
+        elements: tpl.elements,
+        certificate,
+        event,
+        qrImage,
+        issuedLabel,
+        defaultColor: navy,
+        defaultAccent: ieeeBlue,
+      });
 
       const bytes = await pdfDoc.save();
       return Buffer.from(bytes);
