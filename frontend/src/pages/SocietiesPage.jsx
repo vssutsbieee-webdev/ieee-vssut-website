@@ -124,54 +124,64 @@ export default function SocietiesPage() {
                   className="society-constellation"
                   aria-label="Society constellation around IEEE VSSUT"
                 >
-                  <svg
-                    className="society-constellation__lines"
-                    viewBox="0 0 600 420"
-                    aria-hidden="true"
-                  >
+                  <div className="society-constellation__stage">
+                    <svg
+                      className="society-constellation__lines"
+                      viewBox="0 0 600 420"
+                      aria-hidden="true"
+                    >
+                      {chapters.map((chapter, idx) => {
+                        const angle = (idx / chapters.length) * Math.PI * 2 - Math.PI / 2;
+                        const x = 300 + Math.cos(angle) * 185;
+                        const y = 210 + Math.sin(angle) * 145;
+                        return (
+                          <line
+                            key={chapter._id || chapter.code || idx}
+                            x1="300"
+                            y1="210"
+                            x2={x}
+                            y2={y}
+                            stroke="currentColor"
+                            strokeWidth="1.4"
+                            strokeOpacity="0.35"
+                          />
+                        );
+                      })}
+                    </svg>
+
+                    <div className="society-constellation__center">
+                      <strong>IEEE VSSUT</strong>
+                      <span>Student Branch</span>
+                    </div>
+
                     {chapters.map((chapter, idx) => {
                       const angle = (idx / chapters.length) * Math.PI * 2 - Math.PI / 2;
-                      const x = 300 + Math.cos(angle) * 185;
-                      const y = 210 + Math.sin(angle) * 145;
+                      const leftPct = 50 + Math.cos(angle) * 32;
+                      const topPct = 50 + Math.sin(angle) * 34;
+                      const isSelected = selectedNode?._id === chapter._id;
                       return (
-                        <line
+                        <button
                           key={chapter._id || chapter.code || idx}
-                          x1="300"
-                          y1="210"
-                          x2={x}
-                          y2={y}
-                          stroke="currentColor"
-                          strokeWidth="1.4"
-                          strokeOpacity="0.35"
-                        />
+                          type="button"
+                          style={{ left: `${leftPct}%`, top: `${topPct}%` }}
+                          className={`society-constellation__node ${
+                            isSelected ? "is-selected" : ""
+                          }`}
+                          onClick={() => setSelectedNode(chapter)}
+                        >
+                          {chapter.logo && (
+                            <img
+                              src={chapter.logo}
+                              alt=""
+                              className="society-constellation__logo"
+                              loading="lazy"
+                            />
+                          )}
+                          <strong>{chapter.code || chapter.name}</strong>
+                        </button>
                       );
                     })}
-                  </svg>
-
-                  <div className="society-constellation__center">
-                    <strong>IEEE VSSUT</strong>
-                    <span>Student Branch</span>
                   </div>
-
-                  {chapters.map((chapter, idx) => {
-                    const angle = (idx / chapters.length) * Math.PI * 2 - Math.PI / 2;
-                    const leftPct = 50 + Math.cos(angle) * 32;
-                    const topPct = 50 + Math.sin(angle) * 34;
-                    const isSelected = selectedNode?._id === chapter._id;
-                    return (
-                      <button
-                        key={chapter._id || chapter.code || idx}
-                        type="button"
-                        style={{ left: `${leftPct}%`, top: `${topPct}%` }}
-                        className={`society-constellation__node ${
-                          isSelected ? "is-selected" : ""
-                        }`}
-                        onClick={() => setSelectedNode(chapter)}
-                      >
-                        <strong>{chapter.code || chapter.name}</strong>
-                      </button>
-                    );
-                  })}
 
                   {selectedNode && (
                     <div className="society-constellation__detail">
