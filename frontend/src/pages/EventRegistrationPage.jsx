@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeftIcon, PinIcon } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import QrPassBox from "../components/QrPassBox.jsx";
@@ -12,6 +12,8 @@ import {
 
 export default function EventRegistrationPage() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const initialTeamCode = (searchParams.get("teamCode") || "").trim();
   const { user } = useAuth();
 
   const [event, setEvent] = useState(null);
@@ -20,6 +22,12 @@ export default function EventRegistrationPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [teamMode, setTeamMode] = useState(
+    initialTeamCode ? "join" : "individual"
+  );
+  const [teamName, setTeamName] = useState("");
+  const [teamCode, setTeamCode] = useState(initialTeamCode);
+  const [teamSummary, setTeamSummary] = useState(null);
 
   const [form, setForm] = useState({
     fullName: "",
@@ -104,6 +112,27 @@ export default function EventRegistrationPage() {
           body: JSON.stringify(form),
         }
       );
+      if (teamMode === "create" && teamName.trim()) {
+        try {
+          const teamRes = await apiRequest("/api/teams", {
+            method: "POST",
+            body: { eventId: event?._id || id, name: teamName.trim() },
+          });
+          if (teamRes?.team) setTeamSummary(teamRes.team);
+        } catch {
+          // Registration succeeded; user can also manage team on event page
+        }
+      } else if (teamMode === "join" && teamCode.trim()) {
+        try {
+          const joinRes = await apiRequest(
+            `/api/teams/join-code/${encodeURIComponent(teamCode.trim())}`,
+            { method: "POST" }
+          );
+          if (joinRes?.team) setTeamSummary(joinRes.team);
+        } catch {
+          // Registration succeeded; user can retry joining on event page
+        }
+      }
       setSubmittedReg(res.registration);
     } catch (err) {
       if (err.status === 409 && err.data?.registration) {
@@ -225,11 +254,24 @@ export default function EventRegistrationPage() {
                 </div>
               </div>
 
-              <QrPassBox
-                eventId={event._id || id}
-                initialToken={confirmed.qrToken || ""}
-                initialCheckedIn={Boolean(confirmed.checkedIn)}
-              />
+              {mode !== "Online" && (
+                <QrPassBox
+                  eventId={event._id || id}
+                  initialToken={confirmed.qrToken || ""}
+                  initialCheckedIn={Boolean(confirmed.checkedIn)}
+                />
+              )}
+
+              {teamSummary && (
+                <div className="editor-subcard" style={{ marginTop: "0.75rem" }}>
+                  <strong>Team Confirmed: {teamSummary.name}</strong>{" "}
+                  {teamSummary.inviteCode && (
+                    <span>
+                      (Invite Code: <code>{teamSummary.inviteCode}</code>)
+                    </span>
+                  )}
+                </div>
+              )}
 
               <div className="form-actions">
                 <Link to="/events" className="btn btn--primary">
@@ -254,8 +296,68 @@ export default function EventRegistrationPage() {
             </div>
           ) : (
             <form className="panel-card auth-form" onSubmit={handleSubmit}>
+              <div className="unstop-stepper" aria-label="Registration steps">
+                <span className="unstop-step is-active">1. Participation</span>
+                <span className="unstop-step is-active">2. Details</span>
+                <span className="unstop-step">3. Confirmation</span>
+              </div>
               <span className="eyebrow">PARTICIPANT DETAILS</span>
               <h2 className="panel-card__title">Complete Your Registration</h2>
+
+              <div className="unstop-mode-box">
+                <span className="card-kicker">PARTICIPATION TYPE</span>
+                <div className="unstop-mode-pills" role="radiogroup" aria-label="Participation type">
+                  <button
+                    type="button"
+                    className={`admin-role-pill ${teamMode === "individual" ? "is-active" : ""}`}
+                    onClick={() => setTeamMode("individual")}
+                  >
+                    Individual
+                  </button>
+                  <button
+                    type="button"
+                    className={`admin-role-pill ${teamMode === "create" ? "is-active" : ""}`}
+                    onClick={() => setTeamMode("create")}
+                  >
+                    Create a Team
+                  </button>
+                  <button
+                    type="button"
+                    className={`admin-role-pill ${teamMode === "join" ? "is-active" : ""}`}
+                    onClick={() => setTeamMode("join")}
+                  >
+                    Join via Code
+                  </button>
+                </div>
+
+                {teamMode === "create" && (
+                  <div className="form-field" style={{ marginTop: "0.65rem" }}>
+                    <label htmlFor="unstop-team-name">Team Name</label>
+                    <input
+                      id="unstop-team-name"
+                      type="text"
+                      required
+                      placeholder="Enter your team name…"
+                      value={teamName}
+                      onChange={(e) => setTeamName(e.target.value)}
+                    />
+                  </div>
+                )}
+
+                {teamMode === "join" && (
+                  <div className="form-field" style={{ marginTop: "0.65rem" }}>
+                    <label htmlFor="unstop-team-code">Team Invite Code</label>
+                    <input
+                      id="unstop-team-code"
+                      type="text"
+                      required
+                      placeholder="Paste team invite code (e.g. 1D45838E7F59)…"
+                      value={teamCode}
+                      onChange={(e) => setTeamCode(e.target.value)}
+                    />
+                  </div>
+                )}
+              </div>
 
               {error && (
                 <div className="alert alert--error" role="alert">

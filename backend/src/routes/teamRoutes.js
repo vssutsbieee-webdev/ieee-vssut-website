@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   createTeam,
+  joinTeamByInviteCode,
   joinTeamByToken,
   listEventTeams,
   sendTeamInvite,
@@ -13,5 +14,6 @@ router.get("/teams/event/:eventId", verifyAuth, listEventTeams);
 router.post("/teams", verifyAuth, createTeam);
 router.post("/teams/:teamId/invite", verifyAuth, sendTeamInvite);
 router.post("/teams/join/:token", verifyAuth, joinTeamByToken);
+router.post("/teams/join-code/:code", verifyAuth, joinTeamByInviteCode);
 
 export default router;

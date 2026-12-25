@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "../components/Icons.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import QrPassBox from "../components/QrPassBox.jsx";
@@ -120,12 +120,15 @@ function EventImageSlider({ images, title, intervalMs = 5000 }) {
 
 function EventCommunityExtras({ event }) {
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const teamCodeParam = (searchParams.get("teamCode") || "").trim();
   const [announcements, setAnnouncements] = useState([]);
   const [pass, setPass] = useState(null);
   const [teams, setTeams] = useState([]);
   const [teamName, setTeamName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
   const [teamMsg, setTeamMsg] = useState("");
+  const [joiningByCode, setJoiningByCode] = useState(false);
 
   useEffect(() => {
     if (!event?._id) return undefined;
@@ -193,7 +196,52 @@ function EventCommunityExtras({ event }) {
     }
   };
 
-  if (announcements.length === 0 && !pass) return null;
+  const handleCopyInviteLink = async () => {
+    if (!myTeam?.inviteCode || typeof window === "undefined") return;
+    const url = `${window.location.origin}/events/${encodeURIComponent(
+      event.slug || event._id
+    )}?teamCode=${encodeURIComponent(myTeam.inviteCode)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setTeamMsg("Team invite link copied! Share it with your teammates.");
+    } catch {
+      setTeamMsg(`Share this invite link: ${url}`);
+    }
+  };
+
+  const handleJoinByCode = async () => {
+    if (!teamCodeParam) return;
+    setJoiningByCode(true);
+    setTeamMsg("");
+    try {
+      const res = await apiRequest(
+        `/api/teams/join-code/${encodeURIComponent(teamCodeParam)}`,
+        { method: "POST" }
+      );
+      if (res?.team) {
+        setTeams((prev) => {
+          const exists = prev.some((t) => t._id === res.team._id);
+          return exists
+            ? prev.map((t) => (t._id === res.team._id ? res.team : t))
+            : [res.team, ...prev];
+        });
+        setTeamMsg(
+          res.alreadyMember
+            ? `You are already in team ${res.team.name}.`
+            : `Joined team ${res.team.name}!`
+        );
+        const next = new URLSearchParams(searchParams);
+        next.delete("teamCode");
+        setSearchParams(next, { replace: true });
+      }
+    } catch (err) {
+      setTeamMsg(err.message || "Could not join team.");
+    } finally {
+      setJoiningByCode(false);
+    }
+  };
+
+  if (announcements.length === 0 && !pass && !teamCodeParam) return null;
 
   return (
     <section className="section section--transparent event-extras">
@@ -215,22 +263,40 @@ function EventCommunityExtras({ event }) {
 
         {pass && (
           <div className="panel-card">
-            <span className="card-kicker">PARTICIPANT PASS</span>
-            <h3 className="panel-card__title">Your Event QR Pass</h3>
-            <QrPassBox
-              eventId={event._id}
-              initialToken={pass.qrToken}
-              initialCheckedIn={Boolean(pass.checkedIn)}
-            />
+            {event.mode !== "Online" ? (
+              <>
+                <span className="card-kicker">PARTICIPANT PASS</span>
+                <h3 className="panel-card__title">Your Event QR Pass</h3>
+                <QrPassBox
+                  eventId={event._id}
+                  initialToken={pass.qrToken}
+                  initialCheckedIn={Boolean(pass.checkedIn)}
+                />
+              </>
+            ) : (
+              <>
+                <span className="card-kicker">PARTICIPATION</span>
+                <h3 className="panel-card__title">Team &amp; Registration</h3>
+              </>
+            )}
 
             <div className="event-team-section">
               {myTeam ? (
                 <div className="editor-subcard event-team-card">
-                  <div>
-                    <strong>Team: {myTeam.name}</strong>{" "}
-                    <span className="event-team-card__code">
-                      (Code: <code>{myTeam.inviteCode}</code>)
-                    </span>
+                  <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
+                    <div>
+                      <strong>Team: {myTeam.name}</strong>{" "}
+                      <span className="event-team-card__code">
+                        (Code: <code>{myTeam.inviteCode}</code>)
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn--primary btn--sm"
+                      onClick={handleCopyInviteLink}
+                    >
+                      Copy Invite Link
+                    </button>
                   </div>
                   <p className="event-team-card__members">
                     Members:{" "}
@@ -255,6 +321,33 @@ function EventCommunityExtras({ event }) {
                         Send Team Invite
                       </button>
                     </form>
+                  )}
+                </div>
+              ) : teamCodeParam ? (
+                <div className="editor-subcard event-team-card" style={{ display: "grid", gap: "0.6rem" }}>
+                  <div>
+                    <strong>Team Invitation</strong>{" "}
+                    <span className="event-team-card__code">
+                      (Code: <code>{teamCodeParam}</code>)
+                    </span>
+                  </div>
+                  {user ? (
+                    <div>
+                      <button
+                        type="button"
+                        className="btn btn--primary btn--sm"
+                        disabled={joiningByCode}
+                        onClick={handleJoinByCode}
+                      >
+                        {joiningByCode ? "Joining…" : "Accept & Join Team"}
+                      </button>
+                    </div>
+                  ) : (
+                    <div>
+                      <Link to="/login" className="btn btn--primary btn--sm">
+                        Sign In to Join Team
+                      </Link>
+                    </div>
                   )}
                 </div>
               ) : (

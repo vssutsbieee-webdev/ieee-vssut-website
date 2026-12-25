@@ -12774,3 +12774,55 @@ h1[data-text-anim="ready"],
   padding: 2px 6px;
   min-width: 160px;
 }
+
+/* Unstop-Style Registration Stepper & Participation Selector */
+.unstop-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.unstop-step {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--color-slate-muted);
+  background: rgba(15, 23, 42, 0.05);
+}
+
+.unstop-step.is-active {
+  color: var(--color-ieee-blue);
+  background: rgba(0, 98, 155, 0.12);
+}
+
+[data-theme="dark"] .unstop-step {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .unstop-step.is-active {
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.16);
+}
+
+.unstop-mode-box {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-tint);
+  display: grid;
+  gap: 8px;
+}
+
+[data-theme="dark"] .unstop-mode-box {
+  background: #091a2c;
+  border-color: rgba(125, 211, 252, 0.16);
+}
+
+.unstop-mode-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

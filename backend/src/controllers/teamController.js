@@ -192,3 +192,51 @@ export async function joinTeamByToken(req, res) {
     return res.status(400).json({ error: err.message || "Failed to join team" });
   }
 }
+
+export async function joinTeamByInviteCode(req, res) {
+  try {
+    const code = String(req.params.code || "").trim().toUpperCase();
+    if (!code) {
+      return res.status(400).json({ error: "Invite code is required" });
+    }
+    const team = await EventTeam.findOne({ inviteCode: code });
+    if (!team) {
+      return res.status(404).json({ error: "Team not found for this invite link" });
+    }
+    if (team.members.some((m) => String(m.userId) === String(req.user._id))) {
+      return res.json({ team, alreadyMember: true });
+    }
+    if (team.members.length >= team.maxSize) {
+      return res.status(400).json({ error: "Team is already full" });
+    }
+
+    const alreadyInOtherTeam = await EventTeam.findOne({
+      eventId: team.eventId,
+      "members.userId": req.user._id,
+    });
+    if (alreadyInOtherTeam) {
+      return res
+        .status(409)
+        .json({ error: "You are already a member of a team for this event" });
+    }
+
+    team.members.push({
+      userId: req.user._id,
+      name: req.user.name,
+      email: req.user.email,
+    });
+    await team.save();
+
+    await logActivity({
+      req,
+      action: "team.join_by_code",
+      resourceType: "EventTeam",
+      resourceId: team._id,
+      details: { userId: req.user._id, code },
+    });
+
+    return res.json({ team });
+  } catch (err) {
+    return res.status(400).json({ error: err.message || "Failed to join team" });
+  }
+}
