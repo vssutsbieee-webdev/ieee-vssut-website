@@ -8423,15 +8423,15 @@
    Scroll-Driven 3D Story, Ambient Backdrop & Living Circuit
    ========================================================================== */
 
-/* Route Transition (< 300ms) */
+/* Route Transition (< 200ms, keeps content visible immediately) */
 .route-transition {
-  animation: ieeeRouteIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ieeeRouteIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes ieeeRouteIn {
   from {
-    opacity: 0;
-    transform: translate3d(0, 6px, 0);
+    opacity: 0.96;
+    transform: translate3d(0, 4px, 0);
   }
   to {
     opacity: 1;

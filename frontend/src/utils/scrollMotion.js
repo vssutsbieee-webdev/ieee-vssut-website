@@ -232,15 +232,8 @@ export function useGlobalTextAnimations(pathname) {
           el.style.setProperty("--text-anim-delay", getAnimRoleDelay(el));
 
           const rect = el.getBoundingClientRect();
-          // Reveal elements already above or inside the initial viewport with a quick frame transition
-          if (rect.top < vh * 0.96 && rect.bottom > 0) {
-            el.setAttribute("data-text-anim", "ready");
-            window.requestAnimationFrame(() => {
-              window.requestAnimationFrame(() => {
-                el.setAttribute("data-text-anim", "in");
-              });
-            });
-          } else if (rect.bottom <= 0) {
+          // Reveal elements already above or inside the initial viewport immediately so route switches never flash blank
+          if (rect.top < vh * 0.96) {
             el.setAttribute("data-text-anim", "in");
           } else {
             el.setAttribute("data-text-anim", "ready");

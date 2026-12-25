@@ -9,30 +9,30 @@ import NoticePopupModal from "./components/NoticePopupModal.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import RouteBoundary from "./components/RouteBoundary.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
+import AboutPage from "./pages/AboutPage.jsx";
+import AchievementsPage from "./pages/AchievementsPage.jsx";
+import CertificateVerifyPage from "./pages/CertificateVerifyPage.jsx";
+import CommitteePage from "./pages/CommitteePage.jsx";
+import ContactPage from "./pages/ContactPage.jsx";
+import DevelopersPage from "./pages/DevelopersPage.jsx";
+import EventDetailPage from "./pages/EventDetailPage.jsx";
+import EventsPage from "./pages/EventsPage.jsx";
+import GalleryPage from "./pages/GalleryPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
+import JoinTeamPage from "./pages/JoinTeamPage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import PrivacyPolicyPage from "./pages/PrivacyPolicyPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
+import SocietiesPage from "./pages/SocietiesPage.jsx";
+import TermsOfServicePage from "./pages/TermsOfServicePage.jsx";
 import { useGlobalTextAnimations } from "./utils/scrollMotion.js";
 import "./App.css";
 
 const IntroSplash = lazy(() => import("./components/IntroSplash.jsx"));
-const AboutPage = lazy(() => import("./pages/AboutPage.jsx"));
-const AchievementsPage = lazy(() => import("./pages/AchievementsPage.jsx"));
 const AdminPanelPage = lazy(() => import("./pages/AdminPanelPage.jsx"));
-const CertificateVerifyPage = lazy(() => import("./pages/CertificateVerifyPage.jsx"));
-const CommitteePage = lazy(() => import("./pages/CommitteePage.jsx"));
-const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
-const DevelopersPage = lazy(() => import("./pages/DevelopersPage.jsx"));
 const EditorPanelPage = lazy(() => import("./pages/EditorPanelPage.jsx"));
-const EventDetailPage = lazy(() => import("./pages/EventDetailPage.jsx"));
 const EventRegistrationPage = lazy(() => import("./pages/EventRegistrationPage.jsx"));
-const EventsPage = lazy(() => import("./pages/EventsPage.jsx"));
-const GalleryPage = lazy(() => import("./pages/GalleryPage.jsx"));
-const JoinTeamPage = lazy(() => import("./pages/JoinTeamPage.jsx"));
-const LoginPage = lazy(() => import("./pages/LoginPage.jsx"));
-const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage.jsx"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage.jsx"));
-const RegisterPage = lazy(() => import("./pages/RegisterPage.jsx"));
-const SocietiesPage = lazy(() => import("./pages/SocietiesPage.jsx"));
-const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage.jsx"));
 
 function shouldLoadIntroSplash() {
   try {

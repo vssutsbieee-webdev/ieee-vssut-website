@@ -321,42 +321,9 @@ function ChapterOrbitStage({ members, chapterLabel, groupTitle }) {
 export default function CommitteePage() {
   const [dbMembers, setDbMembers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeSection, setActiveSection] = useState("authorising");
   const [selectedChapterId, setSelectedChapterId] = useState("student-branch");
   const [sessionFilter, setSessionFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-
-  useEffect(() => {
-    const ids = [
-      ["panel-authorising", "authorising"],
-      ["panel-committees", "committees"],
-      ["panel-coordinators", "coordinators"],
-    ];
-    if (!("IntersectionObserver" in window)) return undefined;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const top = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        const match = ids.find(([elId]) => elId === top?.target?.id);
-        if (match) setActiveSection(match[1]);
-      },
-      { threshold: [0.2, 0.45], rootMargin: "-18% 0px -45% 0px" }
-    );
-    ids.forEach(([elId]) => {
-      const el = document.getElementById(elId);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, [loading]);
-
-  const jumpTo = (elId, key) => {
-    setActiveSection(key);
-    const el = document.getElementById(elId);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
 
   useEffect(() => {
     let active = true;
@@ -535,41 +502,12 @@ export default function CommitteePage() {
         cardText="CASS, Computer Society, Sensors Council, ComSoc, IES, and WIE Affinity Group."
       />
 
-      {/* Unified Scroll Jump Bar + Search & Session Controls */}
+      {/* Search & Session Controls */}
       <div className="events-filter-bar org-tabs-bar">
         <div
           className="container events-filter-bar__inner org-tabs-bar__inner"
-          role="navigation"
-          aria-label="Committee sections"
+          aria-label="Committee filters"
         >
-          <button
-            type="button"
-            onClick={() => jumpTo("panel-authorising", "authorising")}
-            className={`events-filter-pill org-tab-btn ${
-              activeSection === "authorising" ? "events-filter-pill--active org-tab-btn--active" : ""
-            }`}
-          >
-            Authorising Body
-          </button>
-          <button
-            type="button"
-            onClick={() => jumpTo("panel-committees", "committees")}
-            className={`events-filter-pill org-tab-btn ${
-              activeSection === "committees" ? "events-filter-pill--active org-tab-btn--active" : ""
-            }`}
-          >
-            Student Branch &amp; Other Chapters
-          </button>
-          <button
-            type="button"
-            onClick={() => jumpTo("panel-coordinators", "coordinators")}
-            className={`events-filter-pill org-tab-btn ${
-              activeSection === "coordinators" ? "events-filter-pill--active org-tab-btn--active" : ""
-            }`}
-          >
-            Coordinators &amp; Asst. Coordinators
-          </button>
-
           <div className="org-controls-bar">
             <input
               type="search"
