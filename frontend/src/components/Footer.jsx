@@ -198,7 +198,7 @@ export default function Footer() {
 
           <div className="site-footer__col">
             <h3 className="site-footer__col-heading">ON THIS SITE</h3>
-            <ul className="site-footer__list">
+            <ul className="site-footer__list site-footer__list--two-col">
               {SITE_LINKS.map((link) => (
                 <li key={link.label}>
                   <Link to={link.to} className="site-footer__link">
