@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import AchievementsSection from "../components/AchievementsSection.jsx";
-import AmbientBackdrop from "../components/AmbientBackdrop.jsx";
 import BranchOverview from "../components/BranchOverview.jsx";
 import CircuitDivider from "../components/CircuitDivider.jsx";
 import DomainMarquee from "../components/DomainMarquee.jsx";
 import EventsSection from "../components/EventsSection.jsx";
 import GalleryPreviewSection from "../components/GalleryPreviewSection.jsx";
 import HeroSlider from "../components/HeroSlider.jsx";
+import IeeeJourneyDeck from "../components/IeeeJourneyDeck.jsx";
 import NextEventCountdown from "../components/NextEventCountdown.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import ReachUsSection from "../components/ReachUsSection.jsx";
@@ -169,7 +169,6 @@ export default function HomePage() {
       className="events-page home-page home-page--scroll-story"
       data-active-ground={activeGround}
     >
-      <AmbientBackdrop />
       <ScrollCircuitSpine />
       <HeroSlider slides={homeContent?.slides || []} loading={homeLoading} />
       <NextEventCountdown events={events} />
@@ -177,6 +176,7 @@ export default function HomePage() {
       <DomainMarquee />
       <CircuitDivider />
       <EventsSection events={events} />
+      <IeeeJourneyDeck />
       <CircuitDivider />
       <GalleryPreviewSection items={gallery} />
       <CircuitDivider />

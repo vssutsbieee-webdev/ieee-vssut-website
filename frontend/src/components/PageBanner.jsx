@@ -63,8 +63,20 @@ export default function PageBanner({
     );
   };
 
+  const watermarkWord = (
+    typeof eyebrow === "string" && eyebrow.trim()
+      ? eyebrow.trim().split(/[\s·/]+/)[0]
+      : typeof title === "string" && title.trim()
+      ? title.trim().split(/\s+/)[0]
+      : "IEEE"
+  ).toUpperCase();
+
   return (
     <section ref={bannerRef} className="events-hero page-banner page-banner--parallax">
+      <div className="watermark-frame watermark-frame--banner" aria-hidden="true">
+        <span className="watermark-frame__word">{watermarkWord}</span>
+        <span className="watermark-frame__word is-hollow">IEEE VSSUT</span>
+      </div>
       <div
         className="events-hero__orb events-hero__orb--left"
         aria-hidden="true"

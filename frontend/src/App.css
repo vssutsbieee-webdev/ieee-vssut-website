@@ -8483,6 +8483,34 @@
   z-index: 1;
 }
 
+/* Global Stuket-Style Ground Crossfades Across All Pages */
+.events-page {
+  position: relative;
+  --ieee-ground: #ffffff;
+  background-color: var(--ieee-ground);
+  transition: --ieee-ground 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.events-page .section--white {
+  background-color: rgba(255, 255, 255, 0.72);
+}
+
+.events-page .section--tint {
+  background-color: rgba(239, 246, 250, 0.72);
+}
+
+[data-theme="dark"] .events-page {
+  --ieee-ground: #07192b;
+}
+
+[data-theme="dark"] .events-page .section--white {
+  background-color: rgba(7, 25, 43, 0.72);
+}
+
+[data-theme="dark"] .events-page .section--tint {
+  background-color: rgba(9, 36, 59, 0.72);
+}
+
 .home-page--scroll-story .section--white,
 .home-page--scroll-story .section--tint {
   background-color: transparent;
@@ -10460,7 +10488,27 @@ h1[data-text-anim="ready"],
   .home-page--scroll-story .quick-links__item,
   .home-page--scroll-story .events-split__col,
   .home-page--scroll-story .gallery-wall-3d__slot,
-  .home-page--scroll-story .reach-us__detail-card {
+  .home-page--scroll-story .reach-us__detail-card,
+  .events-page .events-poster-grid > *,
+  .events-page .org-grid > *,
+  .events-page .societies__grid > *,
+  .events-page .achievements-grid > *,
+  .events-page .gallery-grid > *,
+  .events-page .pillars-grid > *,
+  .events-page .pillar-card,
+  .events-page .leader-msg-card,
+  .events-page .org-section-group,
+  .events-page .org-matrix-card,
+  .events-page .chapter-card,
+  .events-page .info-card,
+  .events-page .stat-box,
+  .events-page .event-detail__sidebar,
+  .events-page .event-detail__briefing,
+  .events-page .event-detail__reg-box,
+  .events-page .reach-us__detail-card,
+  .events-page .reach-us__map-card,
+  .events-page .section-head,
+  .footer__grid > * {
     animation: ieeeCardRise linear both;
     animation-timeline: view();
     animation-range: entry 4% cover 24%;
@@ -10469,12 +10517,30 @@ h1[data-text-anim="ready"],
   .home-page--scroll-story .quick-links__item:nth-child(2),
   .home-page--scroll-story .events-split__col:nth-child(2),
   .home-page--scroll-story .gallery-wall-3d__slot:nth-child(2),
-  .home-page--scroll-story .reach-us__detail-card:nth-child(2) {
+  .home-page--scroll-story .reach-us__detail-card:nth-child(2),
+  .events-page .events-poster-grid > *:nth-child(2),
+  .events-page .org-grid > *:nth-child(2),
+  .events-page .societies__grid > *:nth-child(2),
+  .events-page .achievements-grid > *:nth-child(2),
+  .events-page .gallery-grid > *:nth-child(2),
+  .events-page .pillars-grid > *:nth-child(2),
+  .events-page .org-matrix-card:nth-child(2),
+  .events-page .stat-box:nth-child(2),
+  .footer__grid > *:nth-child(2) {
     animation-range: entry 8% cover 28%;
   }
 
   .home-page--scroll-story .quick-links__item:nth-child(3),
-  .home-page--scroll-story .gallery-wall-3d__slot:nth-child(3) {
+  .home-page--scroll-story .gallery-wall-3d__slot:nth-child(3),
+  .events-page .events-poster-grid > *:nth-child(3),
+  .events-page .org-grid > *:nth-child(3),
+  .events-page .societies__grid > *:nth-child(3),
+  .events-page .achievements-grid > *:nth-child(3),
+  .events-page .gallery-grid > *:nth-child(3),
+  .events-page .pillars-grid > *:nth-child(3),
+  .events-page .org-matrix-card:nth-child(3),
+  .events-page .stat-box:nth-child(3),
+  .footer__grid > *:nth-child(3) {
     animation-range: entry 12% cover 32%;
   }
 
@@ -10626,7 +10692,335 @@ h1[data-text-anim="ready"],
   .home-page--scroll-story .quick-links__item,
   .home-page--scroll-story .events-split__col,
   .home-page--scroll-story .gallery-wall-3d__slot,
-  .home-page--scroll-story .reach-us__detail-card {
+  .home-page--scroll-story .reach-us__detail-card,
+  .events-page .events-poster-grid > *,
+  .events-page .org-grid > *,
+  .events-page .societies__grid > *,
+  .events-page .achievements-grid > *,
+  .events-page .gallery-grid > *,
+  .events-page .pillars-grid > *,
+  .events-page .pillar-card,
+  .events-page .leader-msg-card,
+  .events-page .org-section-group,
+  .events-page .org-matrix-card,
+  .events-page .chapter-card,
+  .events-page .info-card,
+  .events-page .stat-box,
+  .events-page .event-detail__sidebar,
+  .events-page .event-detail__briefing,
+  .events-page .event-detail__reg-box,
+  .events-page .reach-us__detail-card,
+  .events-page .reach-us__map-card,
+  .events-page .section-head,
+  .footer__grid > * {
     animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Stuket-Style Pinned Split-Screen Stacked Card Deck & Watermark Frame
+   ========================================================================== */
+.ieee-deck-stage {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(165deg, #04182a 0%, #072642 60%, #041627 100%);
+  color: #f1f5f9;
+  border-top: 1px solid rgba(56, 189, 248, 0.16);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+}
+
+@media (min-width: 1024px) {
+  .ieee-deck-stage {
+    height: 280vh;
+  }
+
+  .ieee-deck-sticky {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    padding-block: 72px 48px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .ieee-deck-stage {
+    padding-block: 56px;
+  }
+}
+
+.ieee-deck-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 40px;
+  align-items: center;
+}
+
+.ieee-deck-heading {
+  font-size: clamp(1.75rem, 3.2vw, 2.65rem);
+  line-height: 1.15;
+  color: #ffffff;
+  margin: 8px 0 12px;
+}
+
+.ieee-deck-sub {
+  margin: 0 0 24px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #cbd5e1;
+}
+
+.ieee-deck-index {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.ieee-deck-index__btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(125, 211, 252, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: #e2e8f0;
+  text-align: left;
+  cursor: pointer;
+  opacity: 0.42;
+  transition: opacity 0.28s ease, border-color 0.28s ease,
+    background-color 0.28s ease, transform 0.28s ease;
+}
+
+.ieee-deck-index__btn:hover,
+.ieee-deck-index__btn.is-active {
+  opacity: 1;
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(0, 98, 155, 0.22);
+  transform: translateX(4px);
+}
+
+.ieee-deck-index__num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.ieee-deck-index__title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ieee-deck {
+  position: relative;
+  height: min(62svh, 460px);
+  min-height: 360px;
+}
+
+.ieee-deck-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 60px rgba(2, 10, 20, 0.42);
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.ieee-deck-card.is-upcoming {
+  opacity: 0;
+  transform: translate3d(0, 56px, 0) scale(0.96);
+  pointer-events: none;
+}
+
+.ieee-deck-card.is-active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  z-index: 2;
+}
+
+.ieee-deck-card.is-passed {
+  opacity: 0;
+  transform: translate3d(0, -48px, 0) scale(0.97);
+  pointer-events: none;
+}
+
+.ieee-deck-card--ice {
+  background: linear-gradient(145deg, #eff6fa 0%, #dceef8 100%);
+  color: #07192b;
+}
+
+.ieee-deck-card--blue {
+  background: linear-gradient(145deg, #bfe3f7 0%, #8fd0f3 100%);
+  color: #061b30;
+}
+
+.ieee-deck-card--slate {
+  background: linear-gradient(145deg, #ffffff 0%, #e6f2fa 100%);
+  color: #07192b;
+}
+
+.ieee-deck-card--navy {
+  background: linear-gradient(145deg, #09243b 0%, #041423 100%);
+  color: #f8fafc;
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+.ieee-deck-card__top,
+.ieee-deck-card__body,
+.ieee-deck-card__foot {
+  position: relative;
+  z-index: 1;
+}
+
+.ieee-deck-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ieee-deck-card__kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+.ieee-deck-card__num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.72;
+}
+
+.ieee-deck-card__body h3 {
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  line-height: 1.2;
+  margin: 0 0 12px;
+}
+
+.ieee-deck-card__body p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  opacity: 0.88;
+}
+
+/* Layered Typographic Watermark Frame */
+.watermark-frame {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  z-index: 0;
+  user-select: none;
+}
+
+.watermark-frame__word {
+  font-size: 32cqw;
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: rgba(56, 189, 248, 0.08);
+  white-space: nowrap;
+}
+
+.watermark-frame__word:nth-child(2) {
+  margin-left: 14%;
+}
+
+.watermark-frame__word.is-hollow {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(56, 189, 248, 0.14);
+}
+
+.watermark-frame--banner {
+  opacity: 0.55;
+}
+
+.watermark-frame--banner .watermark-frame__word {
+  font-size: clamp(4.5rem, 16cqw, 11rem);
+  color: rgba(56, 189, 248, 0.06);
+}
+
+.watermark-frame--banner .watermark-frame__word.is-hollow {
+  color: transparent;
+  -webkit-text-stroke: 1.25px rgba(125, 211, 252, 0.11);
+}
+
+@media (max-width: 1023px) {
+  .ieee-deck-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .ieee-deck-index {
+    display: none;
+  }
+
+  .ieee-deck {
+    height: auto;
+    min-height: 0;
+    display: grid;
+    gap: 16px;
+  }
+
+  .ieee-deck-card {
+    position: relative;
+    inset: auto;
+    padding: 24px 20px;
+    gap: 18px;
+  }
+
+  .ieee-deck-card.is-upcoming,
+  .ieee-deck-card.is-passed,
+  .ieee-deck-card.is-active {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ieee-deck-stage {
+    height: auto;
+    padding-block: 56px;
+  }
+
+  .ieee-deck-sticky {
+    position: static;
+    min-height: 0;
+    padding-block: 0;
+  }
+
+  .ieee-deck {
+    height: auto;
+    display: grid;
+    gap: 16px;
+  }
+
+  .ieee-deck-card {
+    position: relative;
+    inset: auto;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
   }
 }

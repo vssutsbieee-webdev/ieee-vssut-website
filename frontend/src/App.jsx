@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Footer from "./components/Footer.jsx";
+import AmbientBackdrop from "./components/AmbientBackdrop.jsx";
 import Header from "./components/Header.jsx";
 import InstallAppPrompt from "./components/InstallAppPrompt.jsx";
 import MembershipBand from "./components/MembershipBand.jsx";
@@ -83,6 +84,7 @@ function App() {
           </Suspense>
         )}
         <NoticePopupModal />
+        <AmbientBackdrop />
         <Header />
         <main id="main-content" tabIndex={-1}>
           <RouteBoundary>
