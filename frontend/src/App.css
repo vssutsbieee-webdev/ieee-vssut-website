@@ -5787,12 +5787,16 @@
    -------------------------------------------------------------------------- */
 .achievements-carousel {
   position: relative;
-  max-width: 760px;
+  max-width: 680px;
   margin: 0 auto;
 }
 
 .achievement-card--slide {
   padding: 0;
+  border-radius: 18px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-white);
+  box-shadow: 0 22px 48px rgba(4, 24, 42, 0.2);
   overflow: hidden;
   animation: achievementFade 0.35s ease;
 }
@@ -5811,7 +5815,7 @@
 .achievement-card__media {
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: 360px;
+  max-height: 290px;
   overflow: hidden;
   background-color: var(--color-navy-hero);
   border-bottom: 1px solid var(--color-border);
@@ -5837,18 +5841,24 @@
   top: 50%;
   transform: translateY(-50%);
   z-index: 3;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   border: 1px solid var(--color-border-strong);
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--color-white);
   color: var(--color-navy-deep);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 22px rgba(9, 36, 59, 0.14);
+  box-shadow: 0 8px 22px rgba(9, 36, 59, 0.18);
   transition: background-color 0.15s ease, color 0.15s ease,
-    border-color 0.15s ease;
+    border-color 0.15s ease, transform 0.15s ease;
+}
+
+[data-theme="dark"] .achievements-carousel__nav {
+  background: rgba(10, 32, 54, 0.92);
+  border-color: rgba(125, 211, 252, 0.28);
+  color: #e2e8f0;
 }
 
 .achievements-carousel__nav:hover {
@@ -9917,7 +9927,7 @@
 .achievement-flip__inner {
   position: relative;
   width: 100%;
-  min-height: 440px;
+  min-height: 480px;
   transform-style: preserve-3d;
   transition: transform 0.6s ease;
 }

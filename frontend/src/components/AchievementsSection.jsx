@@ -61,7 +61,7 @@ export default function AchievementsSection({ items = [] }) {
       aria-labelledby="achievements-heading"
     >
       <div className="container">
-        <div className="section-head achievements__head-row">
+        <div className="section-head section-head--row achievements__head-row">
           <div>
             <span className="eyebrow">ACHIEVEMENTS</span>
             <h2 id="achievements-heading" className="section-heading">
@@ -72,9 +72,9 @@ export default function AchievementsSection({ items = [] }) {
               by IEEE VSSUT Student Branch.
             </p>
           </div>
-          <Link to="/achievements" className="text-link">
+          <Link to="/achievements" className="btn btn--secondary">
             View all achievements
-            <ArrowRightIcon size={14} />
+            <ArrowRightIcon size={15} />
           </Link>
         </div>
 

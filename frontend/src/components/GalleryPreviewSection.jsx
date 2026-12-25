@@ -1,38 +1,8 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import CurvedGalleryCarousel from "./CurvedGalleryCarousel.jsx";
 import { ArrowRightIcon, CloseIcon } from "./Icons.jsx";
 import { useEditorialReveal, useSectionScrollVar } from "../utils/scrollMotion.js";
-
-function GalleryThumb({ item, onOpen }) {
-  const [imgFailed, setImgFailed] = useState(false);
-  return (
-    <button
-      type="button"
-      className="gallery-tile"
-      onClick={() => onOpen(item)}
-      aria-label={`Preview ${item.title}`}
-    >
-      {item.imageUrl && !imgFailed ? (
-        <img
-          src={item.imageUrl}
-          alt={item.title}
-          className="gallery-tile__img"
-          loading="lazy"
-          onError={() => setImgFailed(true)}
-        />
-      ) : (
-        <div className="gallery-tile__placeholder">
-          <span>{item.category || "GALLERY"}</span>
-          <strong>{item.title}</strong>
-        </div>
-      )}
-      <div className="gallery-tile__overlay">
-        <span className="gallery-tile__cat">{item.eventTag || item.category}</span>
-        <strong className="gallery-tile__title">{item.title}</strong>
-      </div>
-    </button>
-  );
-}
 
 export default function GalleryPreviewSection({ items = [] }) {
   const [activeItem, setActiveItem] = useState(null);
@@ -67,17 +37,10 @@ export default function GalleryPreviewSection({ items = [] }) {
         </div>
 
         {previewItems.length > 0 ? (
-          <div className="gallery-grid">
-            {previewItems.map((item, idx) => (
-              <div
-                key={item._id || item.title}
-                className="gallery-wall-3d__slot"
-                style={{ "--tile-idx": idx }}
-              >
-                <GalleryThumb item={item} onOpen={setActiveItem} />
-              </div>
-            ))}
-          </div>
+          <CurvedGalleryCarousel
+            items={previewItems}
+            onOpenLightbox={(idx) => setActiveItem(previewItems[idx] || null)}
+          />
         ) : (
           <div className="panel-card">
             <p className="section-subtitle">
