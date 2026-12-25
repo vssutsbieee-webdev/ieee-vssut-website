@@ -6,7 +6,6 @@ import CircuitDivider from "../components/CircuitDivider.jsx";
 import EventsSection from "../components/EventsSection.jsx";
 import GalleryPreviewSection from "../components/GalleryPreviewSection.jsx";
 import HeroSlider from "../components/HeroSlider.jsx";
-import LivingCircuitSection from "../components/LivingCircuitSection.jsx";
 import NextEventCountdown from "../components/NextEventCountdown.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import ReachUsSection from "../components/ReachUsSection.jsx";
@@ -139,8 +138,6 @@ export default function HomePage() {
       <BranchOverview content={homeContent} />
       <CircuitDivider />
       <EventsSection events={events} />
-      <CircuitDivider />
-      <LivingCircuitSection events={events} />
       <CircuitDivider />
       <GalleryPreviewSection items={gallery} />
       <CircuitDivider />
