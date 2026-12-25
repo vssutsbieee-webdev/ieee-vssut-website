@@ -991,6 +991,8 @@
    10. Footer
    -------------------------------------------------------------------------- */
 .site-footer {
+  position: relative;
+  z-index: 2;
   margin-top: auto;
   background-color: var(--color-navy-footer);
   color: var(--color-footer-text);
