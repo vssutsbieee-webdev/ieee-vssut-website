@@ -6,13 +6,14 @@ const SPLASH_KEY = "ieee_vssut_intro_seen_v1";
 export default function IntroSplash() {
   const [phase, setPhase] = useState(() => {
     try {
-      if (sessionStorage.getItem(SPLASH_KEY) === "1") return "done";
+      if (localStorage.getItem(SPLASH_KEY) === "1") return "done";
       if (
         typeof window !== "undefined" &&
         window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
       ) {
         return "done";
       }
+      localStorage.setItem(SPLASH_KEY, "1");
     } catch {
       return "done";
     }
@@ -23,11 +24,6 @@ export default function IntroSplash() {
     setPhase("exit");
     setTimeout(() => {
       setPhase("done");
-      try {
-        sessionStorage.setItem(SPLASH_KEY, "1");
-      } catch {
-        // Ignore storage errors
-      }
     }, 480);
   };
 
@@ -40,11 +36,6 @@ export default function IntroSplash() {
 
     const doneTimer = setTimeout(() => {
       setPhase("done");
-      try {
-        sessionStorage.setItem(SPLASH_KEY, "1");
-      } catch {
-        // Ignore storage errors
-      }
     }, 2500);
 
     return () => {

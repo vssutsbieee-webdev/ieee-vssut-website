@@ -36,7 +36,7 @@ const ProfilePage = lazy(() => import("./pages/ProfilePage.jsx"));
 
 function shouldLoadIntroSplash() {
   try {
-    if (sessionStorage.getItem("ieee_vssut_intro_seen_v1") === "1") {
+    if (localStorage.getItem("ieee_vssut_intro_seen_v1") === "1") {
       return false;
     }
     if (
