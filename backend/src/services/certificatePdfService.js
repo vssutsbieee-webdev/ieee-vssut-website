@@ -44,10 +44,22 @@ function getVerifyUrl(certificateId) {
  */
 export async function buildCertificatePdf({ certificate, event }) {
   const pdfDoc = await PDFDocument.create();
-  const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-  const regularFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
-
   const tpl = event?.certificateTemplate || {};
+  const family = String(tpl.fontFamily || "helvetica").toLowerCase();
+  const boldFont = await pdfDoc.embedFont(
+    family === "times"
+      ? StandardFonts.TimesRomanBold
+      : family === "courier"
+      ? StandardFonts.CourierBold
+      : StandardFonts.HelveticaBold
+  );
+  const regularFont = await pdfDoc.embedFont(
+    family === "times"
+      ? StandardFonts.TimesRoman
+      : family === "courier"
+      ? StandardFonts.Courier
+      : StandardFonts.Helvetica
+  );
   const qrDataUrl = await QRCode.toDataURL(getVerifyUrl(certificate.certificateId), {
     width: 240,
     margin: 1,
@@ -125,12 +137,12 @@ export async function buildCertificatePdf({ certificate, event }) {
       });
     }
   } else {
-    // Branded IEEE VSSUT Student Branch fallback certificate (A4 Landscape 1000x707)
+    // Branded IEEE VSSUT Student Branch editable certificate (A4 Landscape 1000x707)
     const width = 1000;
     const height = 707;
     const page = pdfDoc.addPage([width, height]);
-    const navy = rgb(0.03, 0.16, 0.25);
-    const ieeeBlue = rgb(0, 0.38, 0.61);
+    const navy = hexToRgb(tpl.color, rgb(0.03, 0.16, 0.25));
+    const ieeeBlue = hexToRgb(tpl.accentColor, rgb(0, 0.38, 0.61));
     const slate = rgb(0.32, 0.38, 0.45);
 
     page.drawRectangle({ x: 0, y: 0, width, height, color: rgb(0.985, 0.99, 1) });
@@ -152,16 +164,27 @@ export async function buildCertificatePdf({ certificate, event }) {
     });
 
     const drawCentered = (text, y, size, font, color) => {
-      const w = font.widthOfTextAtSize(text, size);
-      page.drawText(text, { x: (width - w) / 2, y, size, font, color });
+      const safe = String(text || "");
+      if (!safe) return;
+      const w = font.widthOfTextAtSize(safe, size);
+      page.drawText(safe, { x: (width - w) / 2, y, size, font, color });
     };
 
-    drawCentered("IEEE VSSUT STUDENT BRANCH", 585, 16, boldFont, ieeeBlue);
-    drawCentered("CERTIFICATE OF PARTICIPATION", 525, 34, boldFont, navy);
-    drawCentered("This certificate is proudly presented to", 460, 15, regularFont, slate);
+    const orgLabel = tpl.orgLabel || "IEEE VSSUT STUDENT BRANCH";
+    const certTitle = tpl.certTitle || "CERTIFICATE OF PARTICIPATION";
+    const introLine = tpl.introLine || "This certificate is proudly presented to";
+    const rawBody = tpl.bodyLine || "for active participation as {role} in";
+    const bodyText = rawBody.replace(/\{role\}/gi, certificate.role || "Participant");
+    const eventHeading =
+      tpl.eventSubtitle || certificate.eventTitle || event?.title || "IEEE VSSUT Event";
+
+    drawCentered(orgLabel, 585, 16, boldFont, ieeeBlue);
+    drawCentered(certTitle, 525, 34, boldFont, navy);
+    drawCentered(introLine, 460, 15, regularFont, slate);
 
     const recipient = String(certificate.recipientName || "Participant");
-    drawCentered(recipient, 390, 38, boldFont, navy);
+    const nameSize = Math.max(22, Math.min(54, Number(tpl.fontSize) || 38));
+    drawCentered(recipient, 390, nameSize, boldFont, navy);
     page.drawLine({
       start: { x: 240, y: 374 },
       end: { x: 760, y: 374 },
@@ -169,20 +192,41 @@ export async function buildCertificatePdf({ certificate, event }) {
       color: ieeeBlue,
     });
 
-    drawCentered(
-      `for active participation as ${certificate.role || "Participant"} in`,
-      328,
-      15,
-      regularFont,
-      slate
-    );
-    drawCentered(
-      String(certificate.eventTitle || event?.title || "IEEE VSSUT Event"),
-      278,
-      24,
-      boldFont,
-      ieeeBlue
-    );
+    drawCentered(bodyText, 328, 15, regularFont, slate);
+    drawCentered(eventHeading, 278, 24, boldFont, ieeeBlue);
+
+    if (tpl.signatureLeft) {
+      page.drawLine({
+        start: { x: 260, y: 184 },
+        end: { x: 440, y: 184 },
+        thickness: 1,
+        color: slate,
+      });
+      const sigW = regularFont.widthOfTextAtSize(tpl.signatureLeft, 12);
+      page.drawText(tpl.signatureLeft, {
+        x: 350 - sigW / 2,
+        y: 164,
+        size: 12,
+        font: regularFont,
+        color: navy,
+      });
+    }
+    if (tpl.signatureRight) {
+      page.drawLine({
+        start: { x: 560, y: 184 },
+        end: { x: 740, y: 184 },
+        thickness: 1,
+        color: slate,
+      });
+      const sigW = regularFont.widthOfTextAtSize(tpl.signatureRight, 12);
+      page.drawText(tpl.signatureRight, {
+        x: 650 - sigW / 2,
+        y: 164,
+        size: 12,
+        font: regularFont,
+        color: navy,
+      });
+    }
 
     const issuedLabel = certificate.issuedAt
       ? new Date(certificate.issuedAt).toLocaleDateString("en-IN", {

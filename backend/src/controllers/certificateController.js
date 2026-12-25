@@ -119,6 +119,35 @@ export async function saveCertificateTemplate(req, res) {
       qrY: Number(body.qrY ?? event.certificateTemplate?.qrY ?? 82),
       qrSize: Number(body.qrSize ?? event.certificateTemplate?.qrSize ?? 96),
       showQr: body.showQr === undefined ? true : Boolean(body.showQr),
+      orgLabel: String(
+        body.orgLabel ?? event.certificateTemplate?.orgLabel ?? "IEEE VSSUT STUDENT BRANCH"
+      ).trim(),
+      certTitle: String(
+        body.certTitle ?? event.certificateTemplate?.certTitle ?? "CERTIFICATE OF PARTICIPATION"
+      ).trim(),
+      introLine: String(
+        body.introLine ?? event.certificateTemplate?.introLine ?? "This certificate is proudly presented to"
+      ).trim(),
+      bodyLine: String(
+        body.bodyLine ?? event.certificateTemplate?.bodyLine ?? "for active participation as {role} in"
+      ).trim(),
+      eventSubtitle: String(
+        body.eventSubtitle ?? event.certificateTemplate?.eventSubtitle ?? ""
+      ).trim(),
+      signatureLeft: String(
+        body.signatureLeft ?? event.certificateTemplate?.signatureLeft ?? ""
+      ).trim(),
+      signatureRight: String(
+        body.signatureRight ?? event.certificateTemplate?.signatureRight ?? ""
+      ).trim(),
+      accentColor: String(
+        body.accentColor ?? event.certificateTemplate?.accentColor ?? "#00629B"
+      ).trim(),
+      fontFamily: ["helvetica", "times", "courier"].includes(
+        String(body.fontFamily || "").toLowerCase()
+      )
+        ? String(body.fontFamily).toLowerCase()
+        : event.certificateTemplate?.fontFamily || "helvetica",
     };
     await event.save();
 

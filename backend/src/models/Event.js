@@ -33,6 +33,15 @@ const certificateTemplateSchema = new mongoose.Schema(
     qrY: { type: Number, default: 82 },
     qrSize: { type: Number, default: 96 },
     showQr: { type: Boolean, default: true },
+    orgLabel: { type: String, default: "IEEE VSSUT STUDENT BRANCH", trim: true },
+    certTitle: { type: String, default: "CERTIFICATE OF PARTICIPATION", trim: true },
+    introLine: { type: String, default: "This certificate is proudly presented to", trim: true },
+    bodyLine: { type: String, default: "for active participation as {role} in", trim: true },
+    eventSubtitle: { type: String, default: "", trim: true },
+    signatureLeft: { type: String, default: "", trim: true },
+    signatureRight: { type: String, default: "", trim: true },
+    accentColor: { type: String, default: "#00629B", trim: true },
+    fontFamily: { type: String, enum: ["helvetica", "times", "courier"], default: "helvetica" },
   },
   { _id: false }
 );
