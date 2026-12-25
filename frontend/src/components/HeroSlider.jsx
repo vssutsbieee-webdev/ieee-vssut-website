@@ -1,10 +1,7 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import HeroWaveCanvas from "./HeroWaveCanvas.jsx";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeftIcon, ArrowRightIcon } from "./Icons.jsx";
 import { HeroCtaButton, normalizeHeroHref } from "./IntroHero3D.jsx";
 import { getPrefersReducedMotion } from "../utils/scrollMotion.js";
-
-const HeroDepthWave3D = lazy(() => import("./HeroDepthWave3D.jsx"));
 
 export default function HeroSlider({ slides = [], loading = false }) {
   const activeSlides = slides.filter((s) => s.active !== false);
@@ -123,9 +120,6 @@ export default function HeroSlider({ slides = [], loading = false }) {
       onTouchEnd={onTouchEnd}
       onKeyDown={onKeyDown}
     >
-      <Suspense fallback={<HeroWaveCanvas />}>
-        <HeroDepthWave3D scrollProgressRef={exitProgressRef} />
-      </Suspense>
       <div className="hero__slides" aria-live="polite">
         {activeSlides.map((slide, i) => {
           const isActive = i === index;
