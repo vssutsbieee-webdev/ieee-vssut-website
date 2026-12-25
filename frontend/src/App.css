@@ -8468,9 +8468,15 @@
   align-items: start;
 }
 
-.studio-sidebar__card {
+.studio-sidebar {
   position: sticky;
   top: 20px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.studio-sidebar__card {
   background: var(--color-white);
   border: 1px solid var(--color-border);
   border-radius: 14px;
@@ -8631,8 +8637,13 @@
     gap: 16px;
   }
 
-  .studio-sidebar__card {
+  .studio-sidebar {
     position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .studio-sidebar__card {
     padding: 12px;
     gap: 10px;
   }
@@ -8677,5 +8688,600 @@
 
   .stats-strip--6 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   New Features: Sponsors, Countdown, Dividers, Flips, Carousels, Constellation, Timeline
+   -------------------------------------------------------------------------- */
+/* C: Hero Wireframe Wave */
+.hero__wave-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* I: Circuit-Trace SVG Divider */
+.circuit-divider {
+  width: 100%;
+  color: rgba(0, 98, 155, 0.28);
+  line-height: 0;
+  overflow: hidden;
+}
+
+[data-theme="dark"] .circuit-divider {
+  color: rgba(101, 193, 250, 0.24);
+}
+
+.circuit-divider__svg {
+  width: 100%;
+  height: 24px;
+  display: block;
+}
+
+.circuit-divider__path {
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+  transition: stroke-dashoffset 1.2s ease-out;
+}
+
+.circuit-divider.is-drawn .circuit-divider__path {
+  stroke-dashoffset: 0;
+}
+
+/* L: Next Event Countdown */
+.countdown-band {
+  background: var(--color-surface-tint);
+  border-bottom: 1px solid var(--color-border);
+  padding: 20px 0;
+}
+
+[data-theme="dark"] .countdown-band {
+  background: #091a2c;
+  border-bottom-color: rgba(125, 211, 252, 0.16);
+}
+
+.countdown-band__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.countdown-band__title {
+  margin: 4px 0 2px;
+  font-size: 1.25rem;
+  color: var(--color-navy-deep);
+}
+
+.countdown-band__meta {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--color-slate-muted);
+}
+
+.countdown-band__timer {
+  display: flex;
+  gap: 10px;
+}
+
+.countdown-unit {
+  min-width: 60px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  text-align: center;
+}
+
+[data-theme="dark"] .countdown-unit {
+  background: #0d2238;
+  border-color: rgba(125, 211, 252, 0.2);
+}
+
+.countdown-unit strong {
+  display: block;
+  font-size: 1.25rem;
+  line-height: 1.1;
+  color: var(--color-ieee-blue);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="dark"] .countdown-unit strong {
+  color: #38bdf8;
+}
+
+.countdown-unit span {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-slate-muted);
+}
+
+/* AA: Sponsors & Collaborators */
+.sponsors-groups {
+  display: grid;
+  gap: 28px;
+}
+
+.sponsors-group__label {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-slate-muted);
+}
+
+.sponsors-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.sponsor-logo-item {
+  height: 76px;
+  min-width: 140px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sponsor-logo-item__img {
+  max-height: 48px;
+  max-width: 150px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.sponsor-logo-item__text {
+  font-weight: 700;
+  color: #09243b;
+  font-size: 0.95rem;
+}
+
+/* N & D: Events Filters & Timeline Tunnel */
+.events-filter-bar__wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.events-filter-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.events-view-toggle {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.events-results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  font-size: 0.92rem;
+  color: var(--color-slate-muted);
+}
+
+.timeline-tunnel {
+  position: relative;
+  display: grid;
+  gap: 24px;
+  padding: 12px 0;
+}
+
+.timeline-tunnel::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-border-strong);
+  transform: translateX(-50%);
+}
+
+.timeline-node {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  align-items: center;
+}
+
+.timeline-node__dot {
+  position: absolute;
+  left: 50%;
+  top: 24px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-ieee-blue);
+  border: 2px solid var(--color-white);
+  transform: translateX(-50%);
+}
+
+.timeline-node.is-left .timeline-node__card {
+  grid-column: 1;
+}
+
+.timeline-node.is-right .timeline-node__card {
+  grid-column: 2;
+}
+
+.timeline-node__card {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: grid;
+  gap: 8px;
+}
+
+[data-theme="dark"] .timeline-node__card {
+  background: rgba(13, 34, 56, 0.9);
+  border-color: rgba(125, 211, 252, 0.16);
+}
+
+.timeline-node__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.timeline-node__date {
+  font-size: 0.82rem;
+  color: var(--color-slate-muted);
+}
+
+.timeline-node__title {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--color-navy-deep);
+}
+
+.timeline-node__venue,
+.timeline-node__desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-slate-body);
+}
+
+.timeline-node__actions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* H: Flipping Achievement Cards */
+.achievement-flip {
+  perspective: 1200px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.achievement-flip__inner {
+  position: relative;
+  width: 100%;
+  min-height: 360px;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+}
+
+.achievement-flip.is-flipped .achievement-flip__inner {
+  transform: rotateY(180deg);
+}
+
+.achievement-flip__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow-y: auto;
+}
+
+.achievement-flip__back {
+  transform: rotateY(180deg);
+}
+
+.achievement-flip__hint {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  color: var(--color-slate-muted);
+}
+
+/* G: Curved Gallery Carousel */
+.curved-carousel {
+  outline: none;
+  display: grid;
+  gap: 20px;
+}
+
+.curved-carousel__stage {
+  position: relative;
+  height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1100px;
+  overflow: hidden;
+}
+
+.curved-carousel__card {
+  position: absolute;
+  width: min(420px, 76vw);
+  height: 320px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  background: #061b30;
+  padding: 0;
+  transform:
+    translateX(calc(var(--offset) * 230px))
+    translateZ(calc(var(--abs) * -140px))
+    rotateY(calc(var(--offset) * -14deg));
+  opacity: calc(1 - var(--abs) * 0.28);
+  z-index: calc(10 - var(--abs));
+  transition: transform 0.45s ease, opacity 0.45s ease;
+}
+
+.curved-carousel__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.curved-carousel__meta {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 14px 16px;
+  background: linear-gradient(to top, rgba(6, 27, 48, 0.9), transparent);
+  color: #ffffff;
+  text-align: left;
+  display: grid;
+  gap: 2px;
+}
+
+.curved-carousel__meta span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7dd3fc;
+}
+
+.curved-carousel__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.curved-carousel__counter {
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* B: Society Constellation */
+.society-constellation {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  height: 420px;
+  margin: 0 auto 36px;
+  border-radius: 18px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-tint);
+  overflow: hidden;
+}
+
+[data-theme="dark"] .society-constellation {
+  background: #091a2c;
+  border-color: rgba(125, 211, 252, 0.16);
+}
+
+.society-constellation__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--color-ieee-blue);
+  pointer-events: none;
+}
+
+.society-constellation__center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: var(--color-ieee-blue);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: 0 12px 28px rgba(0, 98, 155, 0.35);
+}
+
+.society-constellation__center span {
+  font-size: 0.72rem;
+  opacity: 0.88;
+}
+
+.society-constellation__node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-white);
+  color: var(--color-navy-deep);
+  font-size: 0.82rem;
+  box-shadow: 0 6px 16px rgba(6, 27, 48, 0.1);
+}
+
+[data-theme="dark"] .society-constellation__node {
+  background: #0d2238;
+  color: #f1f5f9;
+}
+
+.society-constellation__node.is-selected {
+  background: var(--color-ieee-blue);
+  color: #ffffff;
+  border-color: var(--color-ieee-blue);
+}
+
+.society-constellation__detail {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(6, 27, 48, 0.9);
+  color: #f1f5f9;
+  display: grid;
+  gap: 2px;
+  font-size: 0.85rem;
+}
+
+.society-constellation__detail p {
+  margin: 0;
+  color: #cbd5e1;
+}
+
+/* E: Membership Flip Card */
+.membership-card-wrap {
+  perspective: 1000px;
+  width: min(320px, 100%);
+}
+
+.membership-flip {
+  cursor: pointer;
+  width: 100%;
+  height: 170px;
+}
+
+.membership-flip__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.55s ease;
+}
+
+.membership-flip.is-flipped .membership-flip__inner {
+  transform: rotateY(180deg);
+}
+
+.membership-flip__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 14px;
+  padding: 18px 20px;
+  background: rgba(6, 27, 48, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.membership-flip__back {
+  transform: rotateY(180deg);
+}
+
+.membership-flip__tag {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+
+.membership-flip__hint {
+  font-size: 0.78rem;
+  opacity: 0.8;
+  margin-top: 4px;
+}
+
+.membership-flip__list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 0.82rem;
+  display: grid;
+  gap: 3px;
+}
+
+@media (max-width: 768px) {
+  .society-constellation {
+    display: none;
+  }
+
+  .timeline-tunnel::before {
+    left: 12px;
+  }
+
+  .timeline-node {
+    grid-template-columns: 1fr;
+    padding-left: 32px;
+  }
+
+  .timeline-node__dot {
+    left: 12px;
+  }
+
+  .timeline-node.is-left .timeline-node__card,
+  .timeline-node.is-right .timeline-node__card {
+    grid-column: 1;
+  }
+
+  .curved-carousel__stage {
+    height: 290px;
+  }
+
+  .curved-carousel__card {
+    height: 240px;
+    transform:
+      translateX(calc(var(--offset) * 145px))
+      translateZ(calc(var(--abs) * -90px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circuit-divider__path,
+  .achievement-flip__inner,
+  .membership-flip__inner,
+  .curved-carousel__card {
+    transition: none;
+  }
+
+  .society-constellation {
+    display: none;
   }
 }

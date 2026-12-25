@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowRightIcon,
+  ArrowUpRightIcon,
   ChevronRightIcon,
   ImageIcon,
 } from "../components/Icons.jsx";
+import { getEventFeedbackUrl } from "../data/eventFeedback.js";
 import { EVENT_STATUS_FILTERS } from "../data/events.js";
 import { apiRequest } from "../services/api.js";
 import {
@@ -12,6 +14,15 @@ import {
   formatIstDeadline,
   isRegistrationClosed,
 } from "../utils/eventTiming.js";
+
+function extractEventYear(event) {
+  if (event?.eventDate && /^\d{4}/.test(event.eventDate)) {
+    return event.eventDate.slice(0, 4);
+  }
+  const text = `${event?.displayDate || ""} ${event?.dateRange || ""}`;
+  const match = text.match(/\b(20\d{2})\b/);
+  return match ? match[1] : "";
+}
 
 function EventPosterCard({ event, index }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -21,6 +32,7 @@ function EventPosterCard({ event, index }) {
   const effectiveStatus = computeEventStatus(event);
   const regClosed = isRegistrationClosed(event);
   const deadlineLabel = formatIstDeadline(event.registrationDeadline);
+  const feedbackUrl = effectiveStatus === "past" ? getEventFeedbackUrl(event) : "";
 
   return (
     <article
@@ -63,29 +75,41 @@ function EventPosterCard({ event, index }) {
 
       <div className="event-poster-card__bottom">
         <span className="event-poster-card__rule" aria-hidden="true" />
-        <p className="event-poster-card__date">{event.dateRange}</p>
+        <p className="event-poster-card__date">{event.dateRange || event.displayDate}</p>
         <h2 className="event-poster-card__title">{event.title}</h2>
-        {!regClosed && deadlineLabel && (
+        {effectiveStatus !== "past" && deadlineLabel && !regClosed && (
           <p className="event-poster-card__deadline">Closes: {deadlineLabel}</p>
         )}
         <div className="event-poster-card__actions">
-          {!regClosed ? (
+          {effectiveStatus !== "past" && event.registrationEnabled !== false && !regClosed && (
             <Link
               to={`/events/${eventKey}/register`}
               className="event-poster-card__btn event-poster-card__btn--primary"
             >
-              <span>Register Now</span>
-              <ArrowRightIcon size={15} />
+              <span>Register</span>
+              <ChevronRightIcon size={15} />
             </Link>
-          ) : effectiveStatus !== "past" ? (
+          )}
+          {effectiveStatus !== "past" && regClosed && (
             <span className="event-poster-card__btn event-poster-card__btn--closed">
               Registration Closed
             </span>
-          ) : null}
+          )}
+          {feedbackUrl && (
+            <a
+              href={feedbackUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="event-poster-card__btn event-poster-card__btn--primary"
+            >
+              <span>Give feedback</span>
+              <ArrowUpRightIcon size={14} />
+            </a>
+          )}
           <Link to={`/events/${eventKey}`} className="event-poster-card__btn">
             <span className="event-poster-card__btn-left">
-              <ImageIcon size={16} />
-              View Details
+              <ImageIcon size={15} />
+              <span>View in Detail</span>
             </span>
             <ChevronRightIcon size={15} />
           </Link>
@@ -95,30 +119,80 @@ function EventPosterCard({ event, index }) {
   );
 }
 
-const VALID_FILTER_IDS = new Set(EVENT_STATUS_FILTERS.map((f) => f.id));
+function EventTimelineView({ events }) {
+  return (
+    <div className="timeline-tunnel" aria-label="Event timeline">
+      {events.map((ev, idx) => {
+        const key = ev.slug || ev.id || ev._id;
+        const status = computeEventStatus(ev);
+        const feedbackUrl = status === "past" ? getEventFeedbackUrl(ev) : "";
+        return (
+          <div
+            key={key}
+            className={`timeline-node ${idx % 2 === 0 ? "is-left" : "is-right"}`}
+          >
+            <div className="timeline-node__dot" aria-hidden="true" />
+            <article className="timeline-node__card">
+              <div className="timeline-node__meta">
+                <span className={`event-status-pill event-status-pill--${status}`}>
+                  {status}
+                </span>
+                <span className="timeline-node__date">
+                  {ev.displayDate || ev.dateRange || "TBA"}
+                </span>
+              </div>
+              <h2 className="timeline-node__title">
+                <Link to={`/events/${key}`}>{ev.title}</Link>
+              </h2>
+              {ev.venue && <p className="timeline-node__venue">{ev.venue}</p>}
+              {ev.description && (
+                <p className="timeline-node__desc">{ev.description}</p>
+              )}
+              <div className="timeline-node__actions">
+                <Link to={`/events/${key}`} className="text-link">
+                  View Details
+                  <ArrowRightIcon size={14} />
+                </Link>
+                {feedbackUrl && (
+                  <a
+                    href={feedbackUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-link"
+                  >
+                    Give feedback
+                    <ArrowUpRightIcon size={14} />
+                  </a>
+                )}
+              </div>
+            </article>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function EventsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const statusParam = searchParams.get("status") || "all";
+  const societyParam = searchParams.get("society") || "all";
+  const yearParam = searchParams.get("year") || "all";
+  const viewParam = searchParams.get("view") === "timeline" ? "timeline" : "grid";
+
+  const activeFilter = EVENT_STATUS_FILTERS.some((f) => f.id === statusParam)
+    ? statusParam
+    : "all";
+
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  const rawStatus = (searchParams.get("status") || "all").toLowerCase();
-  const activeFilter = VALID_FILTER_IDS.has(rawStatus) ? rawStatus : "all";
-
-  const handleFilterChange = (filterId) => {
-    if (filterId === "all") {
-      setSearchParams({});
-    } else {
-      setSearchParams({ status: filterId });
-    }
-  };
 
   useEffect(() => {
     let active = true;
     apiRequest("/api/events")
-      .then((res) => {
-        if (active && Array.isArray(res?.items)) {
-          setEvents(res.items);
+      .then((data) => {
+        if (active && Array.isArray(data?.items)) {
+          setEvents(data.items);
         }
       })
       .catch(() => {
@@ -132,13 +206,69 @@ export default function EventsPage() {
     };
   }, []);
 
-  const filteredEvents =
-    activeFilter === "all"
-      ? events
-      : events.filter((event) => computeEventStatus(event) === activeFilter);
+  const societyOptions = useMemo(() => {
+    const set = new Set();
+    events.forEach((ev) => {
+      (ev.managedBy || []).forEach((s) => {
+        if (s) set.add(s);
+      });
+    });
+    return Array.from(set).sort();
+  }, [events]);
+
+  const yearOptions = useMemo(() => {
+    const set = new Set();
+    events.forEach((ev) => {
+      const y = extractEventYear(ev);
+      if (y) set.add(y);
+    });
+    return Array.from(set).sort((a, b) => b.localeCompare(a));
+  }, [events]);
+
+  const filteredEvents = useMemo(() => {
+    const list = events.filter((ev) => {
+      if (activeFilter !== "all" && computeEventStatus(ev) !== activeFilter) {
+        return false;
+      }
+      if (
+        societyParam !== "all" &&
+        !(ev.managedBy || []).includes(societyParam)
+      ) {
+        return false;
+      }
+      if (yearParam !== "all" && extractEventYear(ev) !== yearParam) {
+        return false;
+      }
+      return true;
+    });
+
+    if (viewParam === "timeline") {
+      return [...list].sort((a, b) =>
+        String(b.eventDate || "").localeCompare(String(a.eventDate || ""))
+      );
+    }
+    return list;
+  }, [events, activeFilter, societyParam, yearParam, viewParam]);
+
+  const updateParams = (updates) => {
+    const next = new URLSearchParams(searchParams);
+    Object.entries(updates).forEach(([k, v]) => {
+      if (!v || v === "all" || (k === "view" && v === "grid")) {
+        next.delete(k);
+      } else {
+        next.set(k, v);
+      }
+    });
+    setSearchParams(next, { replace: true });
+  };
+
+  const hasActiveFilters =
+    activeFilter !== "all" || societyParam !== "all" || yearParam !== "all";
 
   const filterLabel =
-    EVENT_STATUS_FILTERS.find((f) => f.id === activeFilter)?.label || "All";
+    activeFilter === "all"
+      ? "All"
+      : EVENT_STATUS_FILTERS.find((f) => f.id === activeFilter)?.label || "All";
 
   return (
     <div className="events-page">
@@ -164,30 +294,103 @@ export default function EventsPage() {
       </section>
 
       <div className="events-filter-bar">
-        <div
-          className="container events-filter-bar__inner"
-          role="tablist"
-          aria-label="Filter events by status"
-        >
-          {EVENT_STATUS_FILTERS.map((filter) => (
-            <button
-              key={filter.id}
-              type="button"
-              role="tab"
-              aria-selected={activeFilter === filter.id}
-              onClick={() => handleFilterChange(filter.id)}
-              className={`events-filter-pill ${
-                activeFilter === filter.id ? "events-filter-pill--active" : ""
-              }`}
+        <div className="container events-filter-bar__wrap">
+          <div
+            className="events-filter-bar__inner"
+            role="tablist"
+            aria-label="Filter events by status"
+          >
+            {EVENT_STATUS_FILTERS.map((filter) => (
+              <button
+                key={filter.id}
+                type="button"
+                role="tab"
+                aria-selected={activeFilter === filter.id}
+                onClick={() => updateParams({ status: filter.id })}
+                className={`events-filter-pill ${
+                  activeFilter === filter.id ? "events-filter-pill--active" : ""
+                }`}
+              >
+                {filter.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="events-filter-controls">
+            <select
+              aria-label="Filter by society"
+              value={societyParam}
+              onChange={(e) => updateParams({ society: e.target.value })}
+              className="admin-select"
             >
-              {filter.label}
-            </button>
-          ))}
+              <option value="all">All Societies</option>
+              {societyOptions.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Filter by year"
+              value={yearParam}
+              onChange={(e) => updateParams({ year: e.target.value })}
+              className="admin-select"
+            >
+              <option value="all">All Years</option>
+              {yearOptions.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+
+            <div className="events-view-toggle" role="group" aria-label="View mode">
+              <button
+                type="button"
+                className={`events-filter-pill ${
+                  viewParam === "grid" ? "events-filter-pill--active" : ""
+                }`}
+                onClick={() => updateParams({ view: "grid" })}
+              >
+                Grid
+              </button>
+              <button
+                type="button"
+                className={`events-filter-pill ${
+                  viewParam === "timeline" ? "events-filter-pill--active" : ""
+                }`}
+                onClick={() => updateParams({ view: "timeline" })}
+              >
+                Timeline
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
       <section className="events-grid-section">
         <div className="container">
+          {!loading && (
+            <div className="events-results-bar">
+              <span>
+                Showing <strong>{filteredEvents.length}</strong>{" "}
+                {filteredEvents.length === 1 ? "event" : "events"}
+              </span>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() =>
+                    updateParams({ status: "all", society: "all", year: "all" })
+                  }
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+          )}
+
           {loading ? (
             <div className="events-empty">
               <div className="events-empty__card">
@@ -195,20 +398,35 @@ export default function EventsPage() {
               </div>
             </div>
           ) : filteredEvents.length > 0 ? (
-            <div className="events-poster-grid">
-              {filteredEvents.map((event, index) => (
-                <EventPosterCard
-                  key={event._id || event.slug || event.id}
-                  event={event}
-                  index={index}
-                />
-              ))}
-            </div>
+            viewParam === "timeline" ? (
+              <EventTimelineView events={filteredEvents} />
+            ) : (
+              <div className="events-poster-grid">
+                {filteredEvents.map((event, index) => (
+                  <EventPosterCard
+                    key={event._id || event.slug || event.id}
+                    event={event}
+                    index={index}
+                  />
+                ))}
+              </div>
+            )
           ) : (
             <div className="events-empty">
               <div className="events-empty__card">
                 <h2>No Events Found</h2>
-                <p>No {filterLabel.toLowerCase()} events at the moment.</p>
+                <p>No events match your current filters.</p>
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={() =>
+                      updateParams({ status: "all", society: "all", year: "all" })
+                    }
+                  >
+                    Clear filters
+                  </button>
+                )}
               </div>
             </div>
           )}

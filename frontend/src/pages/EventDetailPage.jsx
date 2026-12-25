@@ -4,6 +4,7 @@ import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "../components/I
 import PageTicker from "../components/PageTicker.jsx";
 import QrPassBox from "../components/QrPassBox.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { getEventFeedbackUrl } from "../data/eventFeedback.js";
 import { apiRequest } from "../services/api.js";
 import {
   computeEventStatus,
@@ -452,6 +453,17 @@ export default function EventDetailPage() {
                     This event has concluded. Check the Events directory for
                     upcoming workshops, seminars, and competitions.
                   </p>
+                  {getEventFeedbackUrl(event) && (
+                    <a
+                      href={getEventFeedbackUrl(event)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn--primary"
+                    >
+                      Give feedback
+                      <ArrowUpRightIcon size={15} />
+                    </a>
+                  )}
                 </>
               ) : regClosed ? (
                 <>

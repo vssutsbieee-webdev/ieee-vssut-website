@@ -3,6 +3,7 @@ import ActionStrip from "../components/ActionStrip.jsx";
 import { ArrowUpRightIcon, PinIcon } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import PageTicker from "../components/PageTicker.jsx";
+import { ALUMNI_SPOTLIGHT } from "../data/alumni.js";
 import { apiRequest } from "../services/api.js";
 
 const DEFAULT_ABOUT = {
@@ -223,6 +224,56 @@ export default function AboutPage() {
                   <blockquote className="leader-msg-card__quote">
                     {msg.message}
                   </blockquote>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {Array.isArray(ALUMNI_SPOTLIGHT) && ALUMNI_SPOTLIGHT.length > 0 && (
+        <section className="section section--tint alumni-spotlight">
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow">ALUMNI SPOTLIGHT</span>
+              <h2 className="section-heading">Where our alumni are now</h2>
+            </div>
+            <div className="leader-messages__grid">
+              {ALUMNI_SPOTLIGHT.map((alumnus, idx) => (
+                <article key={alumnus.name || idx} className="leader-msg-card">
+                  <div className="leader-msg-card__head">
+                    <LeaderAvatar name={alumnus.name} photo={alumnus.photo} />
+                    <div className="leader-msg-card__meta">
+                      {alumnus.batch && (
+                        <span className="leader-msg-card__role">
+                          Batch of {alumnus.batch}
+                          {alumnus.role ? ` · ${alumnus.role}` : ""}
+                        </span>
+                      )}
+                      <h3 className="leader-msg-card__name">{alumnus.name}</h3>
+                      {alumnus.currentPosition && (
+                        <p className="leader-msg-card__org">
+                          {alumnus.currentPosition}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  {alumnus.advice && (
+                    <blockquote className="leader-msg-card__quote">
+                      {alumnus.advice}
+                    </blockquote>
+                  )}
+                  {alumnus.linkedin && (
+                    <a
+                      href={alumnus.linkedin}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-link"
+                    >
+                      LinkedIn Profile
+                      <ArrowUpRightIcon size={14} />
+                    </a>
+                  )}
                 </article>
               ))}
             </div>

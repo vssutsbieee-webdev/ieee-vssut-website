@@ -3,7 +3,11 @@ import {
   createCollectionController,
   createSingletonController,
 } from "../controllers/contentController.js";
-import { requirePermission, verifyAuth } from "../middleware/auth.js";
+import {
+  requirePermission,
+  requireRole,
+  verifyAuth,
+} from "../middleware/auth.js";
 import AboutContent from "../models/AboutContent.js";
 import Achievement from "../models/Achievement.js";
 import BlogPost from "../models/BlogPost.js";
@@ -14,6 +18,7 @@ import GalleryItem from "../models/GalleryItem.js";
 import HomeContent from "../models/HomeContent.js";
 import Notice from "../models/Notice.js";
 import Society from "../models/Society.js";
+import Sponsor from "../models/Sponsor.js";
 import { enrichEventWithTiming } from "../utils/eventTiming.js";
 
 const router = Router();
@@ -102,5 +107,30 @@ mountCollection("/blogs", BlogPost, "home", {
   sortBy: { order: 1, publishedAt: -1 },
   mediaFields: [{ urlKey: "coverImage", publicIdKey: "coverImagePublicId" }],
 });
+
+const sponsorCtrl = createCollectionController(Sponsor, {
+  sortBy: { order: 1, createdAt: 1 },
+  mediaFields: [{ urlKey: "logo", publicIdKey: "logoPublicId" }],
+});
+router.get("/sponsors", sponsorCtrl.list);
+router.get("/sponsors/:id", sponsorCtrl.getByIdOrSlug);
+router.post(
+  "/sponsors",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  sponsorCtrl.create
+);
+router.put(
+  "/sponsors/:id",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  sponsorCtrl.update
+);
+router.delete(
+  "/sponsors/:id",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  sponsorCtrl.remove
+);
 
 export default router;

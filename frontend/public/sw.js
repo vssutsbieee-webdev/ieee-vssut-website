@@ -1,4 +1,4 @@
-const CACHE_NAME = "ieee-vssut-v1";
+const CACHE_NAME = "ieee-vssut-v2";
 const APP_SHELL = [
   "/",
   "/offline.html",

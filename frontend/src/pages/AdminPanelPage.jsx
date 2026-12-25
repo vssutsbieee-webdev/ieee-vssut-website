@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import ContactInboxPanel from "../components/editor/ContactInboxPanel.jsx";
 import SingletonEditor from "../components/editor/SingletonEditor.jsx";
+import SponsorsAdminPanel from "../components/editor/SponsorsAdminPanel.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { apiRequest, PERMISSION_SECTIONS } from "../services/api.js";
@@ -1003,6 +1004,7 @@ export default function AdminPanelPage() {
     ...(hasPermission("home") ? [{ key: "slider", label: "Hero Slider" }] : []),
     ...(hasPermission("contact") ? [{ key: "inbox", label: "Contact Inbox" }] : []),
     { key: "notifications", label: "Notifications" },
+    { key: "sponsors", label: "Sponsors" },
     { key: "operations", label: "Applications & Logs" },
     ...(currentUser?.role === "superadmin"
       ? [{ key: "system", label: "System Tools" }]
@@ -1269,6 +1271,8 @@ export default function AdminPanelPage() {
           )}
 
           {activeTab === "notifications" && <NewsletterNotifyPanel />}
+
+          {activeTab === "sponsors" && <SponsorsAdminPanel />}
 
           {activeTab === "operations" && <ActivityAndApplicationsPanel />}
 

@@ -10,6 +10,7 @@ import {
 export default function AchievementsSection({ items = [] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [flipped, setFlipped] = useState(false);
   const [failedImages, setFailedImages] = useState({});
 
   useEffect(() => {
@@ -17,7 +18,11 @@ export default function AchievementsSection({ items = [] }) {
   }, [items.length]);
 
   useEffect(() => {
-    if (paused || items.length <= 1) return undefined;
+    setFlipped(false);
+  }, [index]);
+
+  useEffect(() => {
+    if (paused || flipped || items.length <= 1) return undefined;
     const prefersReduced =
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || false;
     if (prefersReduced) return undefined;
@@ -26,7 +31,7 @@ export default function AchievementsSection({ items = [] }) {
       setIndex((prev) => (prev + 1) % items.length);
     }, 5500);
     return () => clearInterval(timer);
-  }, [paused, items.length]);
+  }, [paused, flipped, items.length]);
 
   const current = items[index] || items[0] || null;
   const imgSrc = current?.imageUrl || "";
@@ -83,80 +88,113 @@ export default function AchievementsSection({ items = [] }) {
               </button>
             )}
 
-            <article
-              key={current._id || current.title || index}
-              className="achievement-card achievement-card--slide"
+            <div
+              className={`achievement-flip ${flipped ? "is-flipped" : ""}`}
+              role="button"
+              tabIndex={0}
+              aria-pressed={flipped}
+              aria-label={`${current.title}${current.year ? ` (${current.year})` : ""} — click or press Enter to flip`}
+              onClick={() => setFlipped((prev) => !prev)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setFlipped((prev) => !prev);
+                }
+              }}
             >
-              {showImage && (
-                <Link
-                  to={current._id ? `/achievements/${current._id}` : "/achievements"}
-                  className="achievement-card__media"
-                  aria-label={`View ${current.title} on Achievements page`}
-                >
-                  <img
-                    src={imgSrc}
-                    alt={current.title}
-                    className="achievement-card__img"
-                    loading="lazy"
-                    onError={() =>
-                      setFailedImages((prev) => ({ ...prev, [imgSrc]: true }))
-                    }
-                  />
-                </Link>
-              )}
+              <div className="achievement-flip__inner">
+                {/* Front Face: Photo + Title + Year always visible */}
+                <article className="achievement-card achievement-card--slide achievement-flip__face achievement-flip__front">
+                  {showImage && (
+                    <div className="achievement-card__media">
+                      <img
+                        src={imgSrc}
+                        alt={current.title}
+                        className="achievement-card__img"
+                        loading="lazy"
+                        onError={() =>
+                          setFailedImages((prev) => ({ ...prev, [imgSrc]: true }))
+                        }
+                      />
+                    </div>
+                  )}
 
-              <div className="achievement-card__body">
-                <div className="achievement-card__top">
-                  <div className="icon-badge" aria-hidden="true">
-                    <TrophyIcon size={20} />
-                  </div>
-                  {current.year && (
-                    <span className="achievement-card__year">
-                      {current.year}
+                  <div className="achievement-card__body">
+                    <div className="achievement-card__top">
+                      <div className="icon-badge" aria-hidden="true">
+                        <TrophyIcon size={20} />
+                      </div>
+                      {current.year && (
+                        <span className="achievement-card__year">
+                          {current.year}
+                        </span>
+                      )}
+                    </div>
+                    <span className="card-kicker">
+                      {current.awardType || "Recognition"}
                     </span>
-                  )}
-                </div>
-                <span className="card-kicker">
-                  {current.awardType || "Recognition"}
-                </span>
-                <h3 className="achievement-card__title">
-                  <Link
-                    to={current._id ? `/achievements/${current._id}` : "/achievements"}
-                    className="achievement-card__title-link"
-                  >
-                    {current.title}
-                  </Link>
-                </h3>
-                {current.description && (
-                  <p className="achievement-card__desc">{current.description}</p>
-                )}
-                {current.recipient && (
-                  <p className="achievement-card__recipient">
-                    {current.recipient}
-                  </p>
-                )}
-                <div className="achievement-card__actions">
-                  <Link
-                    to={current._id ? `/achievements/${current._id}` : "/achievements"}
-                    className="text-link achievement-card__link"
-                  >
-                    Read post
-                    <ArrowRightIcon size={14} />
-                  </Link>
-                  {current.link && (
-                    <a
-                      href={current.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-link achievement-card__link"
+                    <h3 className="achievement-card__title">{current.title}</h3>
+                    <p className="achievement-flip__hint">
+                      Click or press Enter for details ↻
+                    </p>
+                  </div>
+                </article>
+
+                {/* Back Face: Full details + links */}
+                <article className="achievement-card achievement-card--slide achievement-flip__face achievement-flip__back">
+                  <div className="achievement-card__body">
+                    <div className="achievement-card__top">
+                      <span className="card-kicker">
+                        {current.awardType || "Recognition"}
+                      </span>
+                      {current.year && (
+                        <span className="achievement-card__year">
+                          {current.year}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="achievement-card__title">{current.title}</h3>
+                    {current.description && (
+                      <p className="achievement-card__desc">
+                        {current.description}
+                      </p>
+                    )}
+                    {current.recipient && (
+                      <p className="achievement-card__recipient">
+                        {current.recipient}
+                      </p>
+                    )}
+                    <div
+                      className="achievement-card__actions"
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      Learn more
-                      <ArrowUpRightIcon size={14} />
-                    </a>
-                  )}
-                </div>
+                      <Link
+                        to={
+                          current._id
+                            ? `/achievements/${current._id}`
+                            : "/achievements"
+                        }
+                        className="text-link achievement-card__link"
+                      >
+                        Read post
+                        <ArrowRightIcon size={14} />
+                      </Link>
+                      {current.link && (
+                        <a
+                          href={current.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-link achievement-card__link"
+                        >
+                          Learn more
+                          <ArrowUpRightIcon size={14} />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
               </div>
-            </article>
+            </div>
 
             {items.length > 1 && (
               <button

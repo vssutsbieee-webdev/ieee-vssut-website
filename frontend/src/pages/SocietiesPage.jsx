@@ -42,6 +42,7 @@ const COMMUNITIES = [
 export default function SocietiesPage() {
   const [chapters, setChapters] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedNode, setSelectedNode] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -118,47 +119,113 @@ export default function SocietiesPage() {
                 </div>
               </div>
             ) : chapters.length > 0 ? (
-              <div className="chapters-grid">
-                {chapters.map((chapter) => (
-                  <article
-                    key={chapter._id || chapter.code}
-                    className="chapter-card"
+              <>
+                <div
+                  className="society-constellation"
+                  aria-label="Society constellation around IEEE VSSUT"
+                >
+                  <svg
+                    className="society-constellation__lines"
+                    viewBox="0 0 600 420"
+                    aria-hidden="true"
                   >
-                    {chapter.logo && (
-                      <img
-                        src={chapter.logo}
-                        alt={chapter.name}
-                        className="chapter-card__logo"
-                        loading="lazy"
-                      />
-                    )}
-                    <span className="card-kicker">
-                      {chapter.code}
-                      {chapter.type ? ` · ${chapter.type}` : ""}
-                    </span>
-                    <h3 className="chapter-card__title">{chapter.name}</h3>
-                    {chapter.description && (
-                      <p className="chapter-card__desc">{chapter.description}</p>
-                    )}
-                    {chapter.facultyAdvisor && (
-                      <p className="chapter-card__meta">
-                        Advisor: <strong>{chapter.facultyAdvisor}</strong>
-                      </p>
-                    )}
-                    {chapter.link && (
-                      <a
-                        href={chapter.link}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-link"
+                    {chapters.map((chapter, idx) => {
+                      const angle = (idx / chapters.length) * Math.PI * 2 - Math.PI / 2;
+                      const x = 300 + Math.cos(angle) * 185;
+                      const y = 210 + Math.sin(angle) * 145;
+                      return (
+                        <line
+                          key={chapter._id || chapter.code || idx}
+                          x1="300"
+                          y1="210"
+                          x2={x}
+                          y2={y}
+                          stroke="currentColor"
+                          strokeWidth="1.4"
+                          strokeOpacity="0.35"
+                        />
+                      );
+                    })}
+                  </svg>
+
+                  <div className="society-constellation__center">
+                    <strong>IEEE VSSUT</strong>
+                    <span>Student Branch</span>
+                  </div>
+
+                  {chapters.map((chapter, idx) => {
+                    const angle = (idx / chapters.length) * Math.PI * 2 - Math.PI / 2;
+                    const leftPct = 50 + Math.cos(angle) * 32;
+                    const topPct = 50 + Math.sin(angle) * 34;
+                    const isSelected = selectedNode?._id === chapter._id;
+                    return (
+                      <button
+                        key={chapter._id || chapter.code || idx}
+                        type="button"
+                        style={{ left: `${leftPct}%`, top: `${topPct}%` }}
+                        className={`society-constellation__node ${
+                          isSelected ? "is-selected" : ""
+                        }`}
+                        onClick={() => setSelectedNode(chapter)}
                       >
-                        Learn more
-                        <ArrowUpRightIcon size={13} />
-                      </a>
-                    )}
-                  </article>
-                ))}
-              </div>
+                        <strong>{chapter.code || chapter.name}</strong>
+                      </button>
+                    );
+                  })}
+
+                  {selectedNode && (
+                    <div className="society-constellation__detail">
+                      <span className="card-kicker">{selectedNode.code}</span>
+                      <strong>{selectedNode.name}</strong>
+                      {selectedNode.description && (
+                        <p>{selectedNode.description}</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="chapters-grid">
+                  {chapters.map((chapter) => (
+                    <article
+                      key={chapter._id || chapter.code}
+                      className="chapter-card"
+                    >
+                      {chapter.logo && (
+                        <img
+                          src={chapter.logo}
+                          alt={chapter.name}
+                          className="chapter-card__logo"
+                          loading="lazy"
+                        />
+                      )}
+                      <span className="card-kicker">
+                        {chapter.code}
+                        {chapter.type ? ` · ${chapter.type}` : ""}
+                      </span>
+                      <h3 className="chapter-card__title">{chapter.name}</h3>
+                      {chapter.description && (
+                        <p className="chapter-card__desc">{chapter.description}</p>
+                      )}
+                      {chapter.facultyAdvisor && (
+                        <p className="chapter-card__meta">
+                          Advisor: <strong>{chapter.facultyAdvisor}</strong>
+                        </p>
+                      )}
+                      {chapter.link && (
+                        <a
+                          href={chapter.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-link"
+                        >
+                          Learn more
+                          <ArrowUpRightIcon size={13} />
+                        </a>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              </>
             ) : (
               <div className="events-empty">
                 <div className="events-empty__card">

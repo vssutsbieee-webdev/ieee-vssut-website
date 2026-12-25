@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import AchievementsSection from "../components/AchievementsSection.jsx";
 import BranchOverview from "../components/BranchOverview.jsx";
+import CircuitDivider from "../components/CircuitDivider.jsx";
 import EventsSection from "../components/EventsSection.jsx";
 import GalleryPreviewSection from "../components/GalleryPreviewSection.jsx";
 import HeroSlider from "../components/HeroSlider.jsx";
+import NextEventCountdown from "../components/NextEventCountdown.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import ReachUsSection from "../components/ReachUsSection.jsx";
+import SponsorsSection from "../components/SponsorsSection.jsx";
 import { apiRequest } from "../services/api.js";
 
 const HOME_CACHE_KEY = "ieee_vssut_home_cache";
@@ -27,6 +30,7 @@ export default function HomePage() {
   const [events, setEvents] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [achievements, setAchievements] = useState([]);
+  const [sponsors, setSponsors] = useState([]);
   const [contact, setContact] = useState(null);
   const [societiesCount, setSocietiesCount] = useState(6);
   const [membersCount, setMembersCount] = useState(0);
@@ -51,6 +55,7 @@ export default function HomePage() {
       apiRequest("/api/contact"),
       apiRequest("/api/societies"),
       apiRequest("/api/ec-members"),
+      apiRequest("/api/sponsors"),
     ]).then(
       ([
         homeRes,
@@ -60,6 +65,7 @@ export default function HomePage() {
         contactRes,
         socRes,
         ecRes,
+        sponsorsRes,
       ]) => {
         if (!active) return;
         if (homeRes.status === "fulfilled" && homeRes.value?.data) {
@@ -96,6 +102,12 @@ export default function HomePage() {
           setContact(contactRes.value.data);
         }
         if (
+          sponsorsRes.status === "fulfilled" &&
+          Array.isArray(sponsorsRes.value?.items)
+        ) {
+          setSponsors(sponsorsRes.value.items);
+        }
+        if (
           socRes.status === "fulfilled" &&
           Array.isArray(socRes.value?.items) &&
           socRes.value.items.length > 0
@@ -118,10 +130,16 @@ export default function HomePage() {
   return (
     <div className="events-page home-page">
       <HeroSlider slides={homeContent?.slides || []} loading={homeLoading} />
+      <NextEventCountdown events={events} />
       <BranchOverview content={homeContent} />
+      <CircuitDivider />
       <EventsSection events={events} />
+      <CircuitDivider />
       <GalleryPreviewSection items={gallery} />
+      <CircuitDivider />
       <AchievementsSection items={achievements} />
+      <SponsorsSection items={sponsors} />
+      <CircuitDivider />
       <ReachUsSection contact={contact} />
       <PageTicker label="Innovation & Excellence" />
     </div>

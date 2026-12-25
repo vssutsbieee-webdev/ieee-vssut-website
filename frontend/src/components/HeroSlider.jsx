@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import HeroWaveCanvas from "./HeroWaveCanvas.jsx";
 import { ArrowLeftIcon, ArrowRightIcon } from "./Icons.jsx";
 import { HeroCtaButton, normalizeHeroHref } from "./IntroHero3D.jsx";
 
@@ -88,6 +89,7 @@ export default function HeroSlider({ slides = [], loading = false }) {
       onTouchEnd={onTouchEnd}
       onKeyDown={onKeyDown}
     >
+      <HeroWaveCanvas />
       <div className="hero__slides" aria-live="polite">
         {activeSlides.map((slide, i) => {
           const isActive = i === index;
