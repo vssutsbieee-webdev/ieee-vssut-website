@@ -71,7 +71,7 @@ export default function ImageUploadDialog({
   const [brightness, setBrightness] = useState(100);
   const [contrast, setContrast] = useState(100);
   const [saturation, setSaturation] = useState(100);
-  const [skipCrop, setSkipCrop] = useState(false);
+  const [skipCrop, setSkipCrop] = useState(Boolean(activeSpec.defaultSkipCrop));
 
   const fileInputRef = useRef(null);
   const frameRef = useRef(null);
@@ -245,7 +245,7 @@ export default function ImageUploadDialog({
     setSourceUrl(nextUrl);
     setIsObjectUrl(true);
     resetAdjustments();
-    setSkipCrop(selected.type === "image/gif");
+    setSkipCrop(selected.type === "image/gif" || Boolean(activeSpec.defaultSkipCrop));
     setEditing(true);
   };
 

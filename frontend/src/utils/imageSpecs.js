@@ -80,6 +80,18 @@ export const IMAGE_SPECS = {
     shape: "rect",
     preservePng: true,
   },
+  certificate: {
+    key: "certificate",
+    label: "Certificate Template",
+    width: 2400,
+    height: 1700,
+    ratioLabel: "Original",
+    aspect: 1000 / 707,
+    note: "High-resolution certificate template (uploads original file without quality loss).",
+    shape: "rect",
+    preservePng: true,
+    defaultSkipCrop: true,
+  },
   general: {
     key: "general",
     label: "Image",
@@ -109,6 +121,7 @@ export function resolveImageSpec(specKey, section = "general", fieldKey = "") {
   const sec = String(section || "").toLowerCase();
   const key = String(fieldKey || "").toLowerCase();
 
+  if (sec === "certificates" || key.includes("cert")) return IMAGE_SPECS.certificate;
   if (key.includes("logo")) return IMAGE_SPECS.logo;
   if (key.includes("avatar") || key.includes("photo") && sec === "ec_members") {
     return IMAGE_SPECS.avatar;

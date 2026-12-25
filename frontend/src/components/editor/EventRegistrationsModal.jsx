@@ -626,7 +626,8 @@ export default function EventRegistrationsModal({ event, onClose }) {
                 id="cert-tpl-url"
                 label="Certificate Template Image (Upload high-res PNG/JPG to Cloudinary or paste URL / Google Slides link)"
                 value={tpl.templateUrl}
-                section="events"
+                section="certificates"
+                spec="certificate"
                 onChange={({ url }) => setTpl((p) => ({ ...p, templateUrl: url }))}
               />
 
