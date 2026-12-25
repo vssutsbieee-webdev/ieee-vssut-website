@@ -90,3 +90,163 @@ export function useSectionScrollVar(
     };
   }, [ref, startOffset, endOffset]);
 }
+
+const ANIM_SELECTOR = [
+  "h1",
+  "h2",
+  "h3",
+  ".eyebrow",
+  ".section-heading",
+  ".section-subtitle",
+  ".page-banner__title",
+  ".page-banner__subtitle",
+  ".page-banner__card",
+  ".hero__title",
+  ".hero__body",
+  ".hero__actions",
+  ".events-hero__title",
+  ".events-hero__subtitle",
+  ".overview__para",
+  ".overview__link",
+  ".quick-links__item",
+  ".lead-card__quote",
+  ".community-card__title",
+  ".community-card__desc",
+  ".achievement-card__title",
+  ".achievement-card__desc",
+  ".membership-band__title",
+  ".membership-band__desc",
+  ".reach-card__title",
+  ".reach-card__desc",
+  ".site-footer__heading",
+  ".site-footer__copy",
+].join(", ");
+
+function getAnimRoleDelay(el) {
+  if (el.matches(".eyebrow")) return "0ms";
+  if (
+    el.matches(
+      "h1, .hero__title, .page-banner__title, .events-hero__title, .section-heading"
+    )
+  ) {
+    return "70ms";
+  }
+  if (
+    el.matches(
+      "h2, h3, .section-subtitle, .page-banner__subtitle, .events-hero__subtitle, .hero__body"
+    )
+  ) {
+    return "140ms";
+  }
+  return "190ms";
+}
+
+/**
+ * Observes headings, eyebrows, subtitles, and body text across all routes
+ * (including dynamically fetched content) and animates them in on scroll.
+ */
+export function useGlobalTextAnimations(pathname) {
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof document === "undefined") {
+      return undefined;
+    }
+
+    const reduced = getPrefersReducedMotion();
+    const root = document.getElementById("main-content");
+    const footer = document.querySelector("footer.site-footer");
+    const containers = [root, footer].filter(Boolean);
+    if (containers.length === 0) return undefined;
+
+    if (reduced || typeof IntersectionObserver === "undefined") {
+      containers.forEach((c) => {
+        c.querySelectorAll("[data-text-anim]").forEach((el) => {
+          el.setAttribute("data-text-anim", "in");
+        });
+      });
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.setAttribute("data-text-anim", "in");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.04, rootMargin: "0px 0px -16px 0px" }
+    );
+
+    const registerElements = () => {
+      const vh = window.innerHeight || 800;
+      containers.forEach((container) => {
+        const nodes = container.querySelectorAll(ANIM_SELECTOR);
+        nodes.forEach((el) => {
+          if (
+            el.closest(".notice-modal-backdrop, .intro-splash, [data-no-anim]") ||
+            el.classList.contains("sr-only")
+          ) {
+            return;
+          }
+
+          const current = el.getAttribute("data-text-anim");
+          if (current === "in" || current === "ready") return;
+
+          el.style.setProperty("--text-anim-delay", getAnimRoleDelay(el));
+
+          const rect = el.getBoundingClientRect();
+          // Reveal elements already above or inside the initial viewport with a quick frame transition
+          if (rect.top < vh * 0.96 && rect.bottom > 0) {
+            el.setAttribute("data-text-anim", "ready");
+            window.requestAnimationFrame(() => {
+              window.requestAnimationFrame(() => {
+                el.setAttribute("data-text-anim", "in");
+              });
+            });
+          } else if (rect.bottom <= 0) {
+            el.setAttribute("data-text-anim", "in");
+          } else {
+            el.setAttribute("data-text-anim", "ready");
+            observer.observe(el);
+          }
+        });
+      });
+    };
+
+    registerElements();
+
+    let mutTimer = 0;
+    const mutationObserver = new MutationObserver(() => {
+      if (mutTimer) return;
+      mutTimer = window.requestAnimationFrame(() => {
+        mutTimer = 0;
+        registerElements();
+      });
+    });
+
+    containers.forEach((c) => {
+      mutationObserver.observe(c, { childList: true, subtree: true });
+    });
+
+    // Safety net: ensure no element remains hidden after 2.5s if observer missed it
+    const fallbackTimer = window.setTimeout(() => {
+      containers.forEach((c) => {
+        c.querySelectorAll('[data-text-anim="ready"]').forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < (window.innerHeight || 800)) {
+            el.setAttribute("data-text-anim", "in");
+            observer.unobserve(el);
+          }
+        });
+      });
+    }, 1200);
+
+    return () => {
+      if (mutTimer) window.cancelAnimationFrame(mutTimer);
+      window.clearTimeout(fallbackTimer);
+      observer.disconnect();
+      mutationObserver.disconnect();
+    };
+  }, [pathname]);
+}

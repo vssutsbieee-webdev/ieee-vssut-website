@@ -9,6 +9,7 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import RouteBoundary from "./components/RouteBoundary.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import HomePage from "./pages/HomePage.jsx";
+import { useGlobalTextAnimations } from "./utils/scrollMotion.js";
 import "./App.css";
 
 const IntroSplash = lazy(() => import("./components/IntroSplash.jsx"));
@@ -58,6 +59,7 @@ function ScrollToTop() {
 
 function RouteTransition({ children }) {
   const { pathname } = useLocation();
+  useGlobalTextAnimations(pathname);
   return (
     <div key={pathname} className="route-transition">
       {children}

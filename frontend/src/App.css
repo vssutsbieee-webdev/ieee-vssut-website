@@ -10041,6 +10041,139 @@
   }
 }
 
+/* ==========================================================================
+   Global Text, Heading & Micro-Interaction Animations
+   ========================================================================== */
+
+[data-text-anim="ready"] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  filter: blur(3px);
+  will-change: opacity, transform, filter;
+}
+
+[data-text-anim="in"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  filter: blur(0);
+  transition:
+    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1) var(--text-anim-delay, 0ms),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1) var(--text-anim-delay, 0ms),
+    filter 480ms cubic-bezier(0.22, 1, 0.36, 1) var(--text-anim-delay, 0ms);
+}
+
+/* Display headings rise slightly deeper for a strong editorial reveal */
+h1[data-text-anim="ready"],
+.section-heading[data-text-anim="ready"],
+.page-banner__title[data-text-anim="ready"],
+.hero__title[data-text-anim="ready"],
+.events-hero__title[data-text-anim="ready"] {
+  transform: translate3d(0, 26px, 0);
+  filter: blur(4px);
+}
+
+/* Eyebrow label slides horizontally + draws its leading accent rule */
+.eyebrow[data-text-anim="ready"] {
+  transform: translate3d(-14px, 0, 0);
+  filter: none;
+}
+
+.eyebrow[data-text-anim="ready"]::before {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.eyebrow[data-text-anim="in"]::before {
+  transform: scaleX(1);
+  transform-origin: left center;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1) 80ms;
+}
+
+/* Masthead entrance on initial load */
+.masthead__title {
+  animation: ieeeMastheadSlide 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.masthead__subtitle {
+  animation: ieeeMastheadSlide 620ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+@keyframes ieeeMastheadSlide {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Additional staggered grid entrances */
+.gallery-grid > *,
+.ec-grid > *,
+.leader-messages__grid > *,
+.alumni-grid > *,
+.reach-grid > *,
+.quick-links > * {
+  animation: ieeeCardEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gallery-grid > *:nth-child(2),
+.ec-grid > *:nth-child(2),
+.leader-messages__grid > *:nth-child(2),
+.alumni-grid > *:nth-child(2),
+.reach-grid > *:nth-child(2),
+.quick-links > *:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.gallery-grid > *:nth-child(3),
+.ec-grid > *:nth-child(3),
+.leader-messages__grid > *:nth-child(3),
+.alumni-grid > *:nth-child(3),
+.reach-grid > *:nth-child(3),
+.quick-links > *:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.gallery-grid > *:nth-child(4),
+.ec-grid > *:nth-child(4),
+.alumni-grid > *:nth-child(4) {
+  animation-delay: 180ms;
+}
+
+/* Interactive hover transitions for headings, links, and cards */
+.community-card__title,
+.reach-card__title,
+.achievement-card__title,
+.lead-card__name {
+  transition: color 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.community-card:hover .community-card__title,
+.reach-card:hover .reach-card__title,
+.lead-card:hover .lead-card__name {
+  color: var(--color-ieee-blue);
+  transform: translate3d(3px, 0, 0);
+}
+
+[data-theme="dark"] .community-card:hover .community-card__title,
+[data-theme="dark"] .reach-card:hover .reach-card__title,
+[data-theme="dark"] .lead-card:hover .lead-card__name {
+  color: var(--color-sky-eyebrow);
+}
+
+.text-link svg,
+.btn svg {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.text-link:hover svg,
+.btn:hover svg {
+  transform: translate3d(3px, 0, 0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .circuit-divider__path,
   .achievement-flip__inner,
@@ -10051,5 +10184,22 @@
 
   .society-constellation {
     display: none;
+  }
+
+  [data-text-anim="ready"],
+  [data-text-anim="in"],
+  .masthead__title,
+  .masthead__subtitle,
+  .gallery-grid > *,
+  .ec-grid > *,
+  .leader-messages__grid > *,
+  .alumni-grid > *,
+  .reach-grid > *,
+  .quick-links > * {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: none !important;
   }
 }
