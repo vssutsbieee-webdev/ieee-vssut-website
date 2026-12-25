@@ -60,8 +60,13 @@ export default function EventRegistrationsModal({ event, onClose }) {
     roleY: 60,
     showId: true,
     idX: 50,
-    idY: 95,
+    idY: 97,
     idColor: "#ffffff",
+    idFontSize: 12,
+    idBold: false,
+    idItalic: false,
+    nameBold: true,
+    nameItalic: false,
     showQr: false,
     qrX: 86,
     qrY: 82,
@@ -146,8 +151,8 @@ export default function EventRegistrationsModal({ event, onClose }) {
     if (!active || !field) return;
     const rect = certPreviewRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0 || rect.height === 0) return;
-    const xPct = Math.max(4, Math.min(96, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
-    const yPct = Math.max(4, Math.min(96, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+    const xPct = Math.max(1, Math.min(99, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+    const yPct = Math.max(1, Math.min(99, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
     setTpl((p) => {
       if (field === "name") return { ...p, nameX: xPct, nameY: yPct };
       if (field === "id") return { ...p, idX: xPct, idY: yPct };
@@ -450,8 +455,8 @@ export default function EventRegistrationsModal({ event, onClose }) {
     if (!active || !field) return;
     const rect = certPreviewRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0 || rect.height === 0) return;
-    const xPct = Math.max(4, Math.min(96, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
-    const yPct = Math.max(4, Math.min(96, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+    const xPct = Math.max(1, Math.min(99, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+    const yPct = Math.max(1, Math.min(99, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
     setTpl((p) => {
       if (field === "name") return { ...p, nameX: xPct, nameY: yPct };
       if (field === "id") return { ...p, idX: xPct, idY: yPct };
@@ -621,35 +626,125 @@ export default function EventRegistrationsModal({ event, onClose }) {
                   </p>
                   <div className="editor-grid-2">
                     <div className="form-field">
+                      <label htmlFor="cert-font-family">Font Family</label>
+                      <select
+                        id="cert-font-family"
+                        value={tpl.fontFamily || "helvetica"}
+                        onChange={(e) => setTpl((p) => ({ ...p, fontFamily: e.target.value }))}
+                      >
+                        <option value="helvetica">Clean Sans (Helvetica)</option>
+                        <option value="times">Classic Serif (Times)</option>
+                        <option value="courier">Monospace (Courier)</option>
+                      </select>
+                    </div>
+                    <div className="form-field">
                       <label htmlFor="cert-font-size">Name Font Size ({tpl.fontSize}px)</label>
-                      <input
-                        id="cert-font-size"
-                        type="range"
-                        min="16"
-                        max="72"
-                        value={tpl.fontSize}
-                        onChange={(e) => setTpl((p) => ({ ...p, fontSize: Number(e.target.value) }))}
-                      />
+                      <div style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
+                        <button
+                          type="button"
+                          className="btn btn--secondary btn--sm"
+                          onClick={() =>
+                            setTpl((p) => ({ ...p, fontSize: Math.max(12, (p.fontSize || 36) - 2) }))
+                          }
+                        >
+                          −
+                        </button>
+                        <input
+                          id="cert-font-size"
+                          type="range"
+                          min="12"
+                          max="72"
+                          value={tpl.fontSize}
+                          onChange={(e) => setTpl((p) => ({ ...p, fontSize: Number(e.target.value) }))}
+                          style={{ flex: 1 }}
+                        />
+                        <button
+                          type="button"
+                          className="btn btn--secondary btn--sm"
+                          onClick={() =>
+                            setTpl((p) => ({ ...p, fontSize: Math.min(72, (p.fontSize || 36) + 2) }))
+                          }
+                        >
+                          +
+                        </button>
+                      </div>
                     </div>
                     <div className="form-field">
-                      <label htmlFor="cert-color">Name Color</label>
-                      <input
-                        id="cert-color"
-                        type="color"
-                        value={tpl.color}
-                        onChange={(e) => setTpl((p) => ({ ...p, color: e.target.value }))}
-                        style={{ height: "40px", padding: "4px" }}
-                      />
+                      <label htmlFor="cert-color">Name Color &amp; Style</label>
+                      <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+                        <input
+                          id="cert-color"
+                          type="color"
+                          value={tpl.color}
+                          onChange={(e) => setTpl((p) => ({ ...p, color: e.target.value }))}
+                          style={{ width: "44px", height: "36px", padding: "3px" }}
+                        />
+                        <button
+                          type="button"
+                          className={`btn btn--secondary btn--sm ${tpl.nameBold !== false ? "is-active-tool" : ""}`}
+                          onClick={() => setTpl((p) => ({ ...p, nameBold: p.nameBold === false }))}
+                          style={{ fontWeight: 800 }}
+                        >
+                          B
+                        </button>
+                        <button
+                          type="button"
+                          className={`btn btn--secondary btn--sm ${tpl.nameItalic ? "is-active-tool" : ""}`}
+                          onClick={() => setTpl((p) => ({ ...p, nameItalic: !p.nameItalic }))}
+                          style={{ fontStyle: "italic" }}
+                        >
+                          I
+                        </button>
+                      </div>
                     </div>
                     <div className="form-field">
-                      <label htmlFor="cert-id-color">Certificate ID Color</label>
-                      <input
-                        id="cert-id-color"
-                        type="color"
-                        value={tpl.idColor || "#ffffff"}
-                        onChange={(e) => setTpl((p) => ({ ...p, idColor: e.target.value }))}
-                        style={{ height: "40px", padding: "4px" }}
-                      />
+                      <label htmlFor="cert-id-color">Certificate ID Color, Size &amp; Style</label>
+                      <div style={{ display: "flex", gap: "0.4rem", alignItems: "center", flexWrap: "wrap" }}>
+                        <input
+                          id="cert-id-color"
+                          type="color"
+                          value={tpl.idColor || "#ffffff"}
+                          onChange={(e) => setTpl((p) => ({ ...p, idColor: e.target.value }))}
+                          style={{ width: "44px", height: "36px", padding: "3px" }}
+                        />
+                        <button
+                          type="button"
+                          className="btn btn--secondary btn--sm"
+                          onClick={() =>
+                            setTpl((p) => ({ ...p, idFontSize: Math.max(8, (p.idFontSize || 12) - 1) }))
+                          }
+                        >
+                          −
+                        </button>
+                        <span style={{ fontSize: "0.8rem", minWidth: "34px", textAlign: "center" }}>
+                          {tpl.idFontSize || 12}px
+                        </span>
+                        <button
+                          type="button"
+                          className="btn btn--secondary btn--sm"
+                          onClick={() =>
+                            setTpl((p) => ({ ...p, idFontSize: Math.min(28, (p.idFontSize || 12) + 1) }))
+                          }
+                        >
+                          +
+                        </button>
+                        <button
+                          type="button"
+                          className={`btn btn--secondary btn--sm ${tpl.idBold ? "is-active-tool" : ""}`}
+                          onClick={() => setTpl((p) => ({ ...p, idBold: !p.idBold }))}
+                          style={{ fontWeight: 800 }}
+                        >
+                          B
+                        </button>
+                        <button
+                          type="button"
+                          className={`btn btn--secondary btn--sm ${tpl.idItalic ? "is-active-tool" : ""}`}
+                          onClick={() => setTpl((p) => ({ ...p, idItalic: !p.idItalic }))}
+                          style={{ fontStyle: "italic" }}
+                        >
+                          I
+                        </button>
+                      </div>
                     </div>
                     <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap" }}>
                       <label className="admin-perm-check">
@@ -703,8 +798,15 @@ export default function EventRegistrationsModal({ event, onClose }) {
                         top: `${tpl.nameY}%`,
                         transform: "translate(-50%, -50%)",
                         color: tpl.color,
-                        fontWeight: 700,
-                        fontSize: "clamp(14px, 2.4vw, 26px)",
+                        fontFamily:
+                          tpl.fontFamily === "times"
+                            ? "Georgia, 'Times New Roman', serif"
+                            : tpl.fontFamily === "courier"
+                            ? "'Courier New', monospace"
+                            : "system-ui, -apple-system, sans-serif",
+                        fontWeight: tpl.nameBold !== false ? 700 : 400,
+                        fontStyle: tpl.nameItalic ? "italic" : "normal",
+                        fontSize: `${Math.max(10, Math.round((tpl.fontSize || 36) * 0.62))}px`,
                         whiteSpace: "nowrap",
                         cursor: "move",
                         touchAction: "none",
@@ -725,8 +827,15 @@ export default function EventRegistrationsModal({ event, onClose }) {
                           top: `${tpl.idY}%`,
                           transform: "translate(-50%, -50%)",
                           color: tpl.idColor || tpl.color,
-                          fontSize: "10px",
-                          fontFamily: "monospace",
+                          fontFamily:
+                            tpl.fontFamily === "times"
+                              ? "Georgia, 'Times New Roman', serif"
+                              : tpl.fontFamily === "courier"
+                              ? "'Courier New', monospace"
+                              : "monospace",
+                          fontWeight: tpl.idBold ? 700 : 400,
+                          fontStyle: tpl.idItalic ? "italic" : "normal",
+                          fontSize: `${Math.max(8, Math.round((tpl.idFontSize || 12) * 0.78))}px`,
                           whiteSpace: "nowrap",
                           cursor: "move",
                           touchAction: "none",

@@ -2,12 +2,13 @@ import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { getPrefersReducedMotion } from "../utils/scrollMotion.js";
 
-const SWEEP_CURVE_PATH =
-  "M 28 0 C 320 90, 975 110, 965 215 C 955 320, 45 340, 35 455 C 25 570, 960 595, 965 710 C 970 825, 65 860, 45 940 C 35 975, 480 990, 972 1000";
+// Continuous smooth IEEE signal wave across 0..1000 width
+const SIGNAL_WAVE_PATH =
+  "M 0 12 C 30 2, 60 22, 90 12 C 120 2, 150 22, 180 12 L 220 12 L 235 4 L 250 20 L 265 12 L 310 12 C 340 2, 370 22, 400 12 C 430 2, 460 22, 490 12 L 540 12 L 555 3 L 570 21 L 585 12 L 630 12 C 660 2, 690 22, 720 12 C 750 2, 780 22, 810 12 L 855 12 L 870 4 L 885 20 L 900 12 C 935 4, 968 20, 1000 12";
 
 /**
- * Single glowing curvy IEEE line that weaves from left to right across the
- * viewport as the user scrolls through any page, without disturbing content.
+ * Creative IEEE signal waveform bar that draws from left to right along the
+ * top edge as the user scrolls through any page, without overlapping content.
  */
 export default function ScrollCircuitSpine() {
   const { pathname } = useLocation();
@@ -83,27 +84,27 @@ export default function ScrollCircuitSpine() {
     <div className="scroll-circuit-sweep" aria-hidden="true">
       <svg
         className="scroll-circuit-spine__svg"
-        viewBox="0 0 1000 1000"
+        viewBox="0 0 1000 24"
         preserveAspectRatio="none"
       >
         <path
-          d={SWEEP_CURVE_PATH}
+          d={SIGNAL_WAVE_PATH}
           fill="none"
           vectorEffect="non-scaling-stroke"
           className="scroll-circuit-spine__track"
         />
         <path
           ref={glowRef}
-          d={SWEEP_CURVE_PATH}
+          d={SIGNAL_WAVE_PATH}
           fill="none"
           vectorEffect="non-scaling-stroke"
           className="scroll-circuit-spine__glow"
         />
         <circle
           ref={dotRef}
-          cx="28"
-          cy="0"
-          r="5"
+          cx="0"
+          cy="12"
+          r="3.8"
           className="scroll-circuit-spine__node"
         />
       </svg>

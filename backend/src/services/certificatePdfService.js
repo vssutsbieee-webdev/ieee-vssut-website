@@ -242,47 +242,86 @@ export async function buildCertificatePdf({ certificate, event }) {
       return Buffer.from(bytes);
     }
 
+    const family = String(tpl.fontFamily || "helvetica").toLowerCase();
+    const pickFont = async (isBold, isItalic) => {
+      if (family === "times") {
+        return pdfDoc.embedFont(
+          isBold && isItalic
+            ? StandardFonts.TimesRomanBoldItalic
+            : isBold
+            ? StandardFonts.TimesRomanBold
+            : isItalic
+            ? StandardFonts.TimesRomanItalic
+            : StandardFonts.TimesRoman
+        );
+      }
+      if (family === "courier") {
+        return pdfDoc.embedFont(
+          isBold && isItalic
+            ? StandardFonts.CourierBoldOblique
+            : isBold
+            ? StandardFonts.CourierBold
+            : isItalic
+            ? StandardFonts.CourierOblique
+            : StandardFonts.Courier
+        );
+      }
+      return pdfDoc.embedFont(
+        isBold && isItalic
+          ? StandardFonts.HelveticaBoldOblique
+          : isBold
+          ? StandardFonts.HelveticaBold
+          : isItalic
+          ? StandardFonts.HelveticaOblique
+          : StandardFonts.Helvetica
+      );
+    };
+
+    const nameFont = await pickFont(tpl.nameBold !== false, Boolean(tpl.nameItalic));
+    const roleFont = await pickFont(false, false);
+    const idFont = await pickFont(Boolean(tpl.idBold), Boolean(tpl.idItalic));
+
     const textColor = hexToRgb(tpl.color);
     const fontSize = Math.max(12, Math.min(96, Number(tpl.fontSize) || 36));
     const nameText = String(certificate.recipientName || "Participant");
-    const nameWidth = boldFont.widthOfTextAtSize(nameText, fontSize);
+    const nameWidth = nameFont.widthOfTextAtSize(nameText, fontSize);
     const nameX = ((Number(tpl.nameX) ?? 50) / 100) * width - nameWidth / 2;
     const nameY = height - ((Number(tpl.nameY) ?? 50) / 100) * height - fontSize * 0.35;
 
     page.drawText(nameText, {
-      x: Math.max(20, Math.min(width - nameWidth - 20, nameX)),
-      y: Math.max(20, Math.min(height - fontSize, nameY)),
+      x: Math.max(8, Math.min(width - nameWidth - 8, nameX)),
+      y: Math.max(6, Math.min(height - fontSize - 4, nameY)),
       size: fontSize,
-      font: boldFont,
+      font: nameFont,
       color: textColor,
     });
 
     if (tpl.showRole && certificate.role) {
       const roleSize = Math.max(11, Math.round(fontSize * 0.5));
       const roleText = String(certificate.role);
-      const roleWidth = regularFont.widthOfTextAtSize(roleText, roleSize);
+      const roleWidth = roleFont.widthOfTextAtSize(roleText, roleSize);
       const roleX = ((Number(tpl.roleX) ?? 50) / 100) * width - roleWidth / 2;
       const roleY = height - ((Number(tpl.roleY) ?? 60) / 100) * height - roleSize * 0.35;
       page.drawText(roleText, {
-        x: Math.max(20, Math.min(width - roleWidth - 20, roleX)),
-        y: Math.max(16, Math.min(height - roleSize, roleY)),
+        x: Math.max(8, Math.min(width - roleWidth - 8, roleX)),
+        y: Math.max(6, Math.min(height - roleSize - 4, roleY)),
         size: roleSize,
-        font: regularFont,
+        font: roleFont,
         color: textColor,
       });
     }
 
     if (tpl.showId !== false && certificate.certificateId) {
-      const idSize = 11;
+      const idSize = Math.max(8, Math.min(32, Number(tpl.idFontSize) || 12));
       const idText = `Certificate ID: ${certificate.certificateId}`;
-      const idWidth = regularFont.widthOfTextAtSize(idText, idSize);
+      const idWidth = idFont.widthOfTextAtSize(idText, idSize);
       const idX = ((Number(tpl.idX) ?? 50) / 100) * width - idWidth / 2;
-      const idY = height - ((Number(tpl.idY) ?? 95) / 100) * height - idSize * 0.35;
+      const idY = height - ((Number(tpl.idY) ?? 97) / 100) * height - idSize * 0.35;
       page.drawText(idText, {
-        x: Math.max(16, Math.min(width - idWidth - 16, idX)),
-        y: Math.max(14, Math.min(height - idSize, idY)),
+        x: Math.max(8, Math.min(width - idWidth - 8, idX)),
+        y: Math.max(4, Math.min(height - idSize - 2, idY)),
         size: idSize,
-        font: regularFont,
+        font: idFont,
         color: hexToRgb(tpl.idColor, textColor),
       });
     }

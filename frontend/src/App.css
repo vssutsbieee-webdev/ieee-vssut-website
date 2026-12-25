@@ -8879,13 +8879,13 @@
 /* Single Glowing IEEE Blue Circuit Spine */
 .scroll-circuit-sweep {
   position: fixed;
-  top: 72px;
+  top: 0;
   left: 0;
   right: 0;
-  bottom: 16px;
+  height: 18px;
   pointer-events: none;
-  z-index: 1;
-  opacity: 0.42;
+  z-index: 65;
+  opacity: 0.9;
 }
 
 .scroll-circuit-spine__svg {
@@ -9399,7 +9399,8 @@
 
 @media (max-width: 640px) {
   .scroll-circuit-sweep {
-    opacity: 0.28;
+    height: 14px;
+    opacity: 0.85;
   }
 
   .ambient-backdrop__grid {

@@ -118,10 +118,24 @@ export async function saveCertificateTemplate(req, res) {
       roleY: Number(body.roleY ?? event.certificateTemplate?.roleY ?? 60),
       showRole: Boolean(body.showRole ?? event.certificateTemplate?.showRole ?? false),
       idX: Number(body.idX ?? event.certificateTemplate?.idX ?? 50),
-      idY: Number(body.idY ?? event.certificateTemplate?.idY ?? 95),
+      idY: Number(body.idY ?? event.certificateTemplate?.idY ?? 97),
       idColor: String(
         body.idColor ?? event.certificateTemplate?.idColor ?? "#ffffff"
       ).trim(),
+      idFontSize: Number(
+        body.idFontSize ?? event.certificateTemplate?.idFontSize ?? 12
+      ),
+      idBold: Boolean(body.idBold ?? event.certificateTemplate?.idBold ?? false),
+      idItalic: Boolean(
+        body.idItalic ?? event.certificateTemplate?.idItalic ?? false
+      ),
+      nameBold:
+        body.nameBold === undefined
+          ? Boolean(event.certificateTemplate?.nameBold ?? true)
+          : Boolean(body.nameBold),
+      nameItalic: Boolean(
+        body.nameItalic ?? event.certificateTemplate?.nameItalic ?? false
+      ),
       showId: body.showId === undefined ? true : Boolean(body.showId),
       qrX: Number(body.qrX ?? event.certificateTemplate?.qrX ?? 86),
       qrY: Number(body.qrY ?? event.certificateTemplate?.qrY ?? 82),
