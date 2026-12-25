@@ -46,12 +46,8 @@ export default function Header() {
   const [searchLoading, setSearchLoading] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navFrozen, setNavFrozen] = useState(false);
-  const [peekFullHeader, setPeekFullHeader] = useState(false);
   const [headerHeight, setHeaderHeight] = useState(0);
   const headerRef = useRef(null);
-  const lastScrollYRef = useRef(0);
-  const lastScrollTimeRef = useRef(0);
-  const peekTimerRef = useRef(null);
   const fetchedRef = useRef(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -78,55 +74,15 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    lastScrollYRef.current = window.scrollY || 0;
-    lastScrollTimeRef.current = performance.now();
-
-    const clearPeekTimer = () => {
-      if (peekTimerRef.current) {
-        clearTimeout(peekTimerRef.current);
-        peekTimerRef.current = null;
-      }
-    };
-
     const onScroll = () => {
       const y = window.scrollY || 0;
-      const now = performance.now();
-      const delta = y - lastScrollYRef.current;
-      const dt = Math.max(8, now - lastScrollTimeRef.current);
-      const upVelocity = delta < 0 ? -delta / dt : 0; // px per ms
-      lastScrollYRef.current = y;
-      lastScrollTimeRef.current = now;
-
       const threshold = Math.max(120, headerRef.current?.offsetHeight || 156);
-      const frozen = y >= threshold;
-      setNavFrozen(frozen);
-
-      if (!frozen) {
-        clearPeekTimer();
-        setPeekFullHeader(false);
-        return;
-      }
-
-      // Only reveal the full header briefly on a fast/speedy upward scroll
-      if (delta < -42 || (delta < -14 && upVelocity > 1.35)) {
-        setPeekFullHeader(true);
-        clearPeekTimer();
-        peekTimerRef.current = setTimeout(() => {
-          setPeekFullHeader(false);
-          peekTimerRef.current = null;
-        }, 1600);
-      } else if (delta > 6) {
-        clearPeekTimer();
-        setPeekFullHeader(false);
-      }
+      setNavFrozen(y >= threshold);
     };
 
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      clearPeekTimer();
-      window.removeEventListener("scroll", onScroll);
-    };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
@@ -288,7 +244,7 @@ export default function Header() {
     else handleResultNavigate("/about");
   };
 
-  const showFullTop = !navFrozen || peekFullHeader || searchOpen || mobileMenuOpen;
+  const showFullTop = !navFrozen || searchOpen || mobileMenuOpen;
 
   return (
     <div
