@@ -161,7 +161,9 @@ export default function IeeeJourneyDeck() {
                     <Link
                       to={card.ctaTo}
                       className={`btn ${
-                        card.tone === "navy" ? "btn--white" : "btn--primary"
+                        card.tone === "navy" || card.tone === "blue"
+                          ? "btn--white"
+                          : "btn--primary"
                       }`}
                       tabIndex={idx === activeIdx ? 0 : -1}
                     >

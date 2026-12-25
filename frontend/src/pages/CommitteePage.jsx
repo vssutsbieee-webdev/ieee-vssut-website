@@ -38,20 +38,45 @@ function ProfileAvatar({ name, photo, large = false }) {
 }
 
 const CHAPTER_META = [
-  { id: "student-branch", label: "Student Branch", scopeLabel: "(At Student Branch)" },
-  { id: "cass", label: "CASS", scopeLabel: "(At CASS Chapter)" },
-  { id: "cs", label: "CS", scopeLabel: "(At CS Chapter)" },
-  { id: "sensors-council", label: "Sensors Council", scopeLabel: "(At Sensors Council Chapter)" },
-  { id: "comsoc", label: "ComSoc", scopeLabel: "(At ComSoc Chapter)" },
-  { id: "ies", label: "IES", scopeLabel: "(At IES Chapter)" },
-  { id: "wie", label: "WIE AG", scopeLabel: "(At WIE Affinity Group)" },
+  { id: "student-branch", label: "Student Branch", scopeLabel: "(At Student Branch)", accent: "#00629B" },
+  { id: "cass", label: "CASS", scopeLabel: "(At CASS Chapter)", accent: "#00843D" },
+  { id: "cs", label: "CS", scopeLabel: "(At CS Chapter)", accent: "#EA580C" },
+  { id: "sensors-council", label: "Sensors Council", scopeLabel: "(At Sensors Council Chapter)", accent: "#009CA6" },
+  { id: "comsoc", label: "ComSoc", scopeLabel: "(At ComSoc Chapter)", accent: "#0284C7" },
+  { id: "ies", label: "IES", scopeLabel: "(At IES Chapter)", accent: "#C8102E" },
+  { id: "wie", label: "WIE AG", scopeLabel: "(At WIE Affinity Group)", accent: "#7A2E8E" },
 ];
+
+function MemberContactLinks({ linkedin, email }) {
+  if (!linkedin && !email) return null;
+  return (
+    <div className="org-member-links">
+      {linkedin && (
+        <a
+          href={linkedin}
+          target="_blank"
+          rel="noreferrer"
+          className="org-member-link"
+        >
+          LinkedIn ↗
+        </a>
+      )}
+      {email && (
+        <a href={`mailto:${email}`} className="org-member-link">
+          Email
+        </a>
+      )}
+    </div>
+  );
+}
 
 export default function CommitteePage() {
   const [dbMembers, setDbMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("authorising");
   const [selectedChapterId, setSelectedChapterId] = useState("student-branch");
+  const [sessionFilter, setSessionFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -72,13 +97,36 @@ export default function CommitteePage() {
     };
   }, []);
 
+  const sessions = useMemo(() => {
+    const set = new Set();
+    dbMembers.forEach((m) => {
+      if (m.session) set.add(String(m.session).trim());
+    });
+    return Array.from(set).sort((a, b) => b.localeCompare(a));
+  }, [dbMembers]);
+
+  const filteredMembers = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return dbMembers.filter((m) => {
+      if (sessionFilter !== "all" && String(m.session || "").trim() !== sessionFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const hay = [m.name, m.role, m.chapterLabel, m.subGroup, m.groupKey]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [dbMembers, sessionFilter, searchQuery]);
+
   const { branchCounsellor, facultyAdvisors, chapterCommittees, coordinatorGroups } = useMemo(() => {
     const bc =
-      dbMembers.find(
+      filteredMembers.find(
         (m) => m.section === "authorising_body" && m.groupKey === "branch-counsellor"
       ) || null;
 
-    const advisors = dbMembers
+    const advisors = filteredMembers
       .filter(
         (m) => m.section === "authorising_body" && m.groupKey === "faculty-advisors"
       )
@@ -88,10 +136,12 @@ export default function CommitteePage() {
         role: m.role,
         chapter: m.chapterLabel || "",
         photo: m.photo || "",
+        linkedin: m.linkedin || "",
+        email: m.email || "",
       }));
 
     const chapters = CHAPTER_META.map((meta) => {
-      const membersForChapter = dbMembers.filter(
+      const membersForChapter = filteredMembers.filter(
         (m) =>
           m.groupKey === meta.id &&
           m.section !== "authorising_body" &&
@@ -109,6 +159,8 @@ export default function CommitteePage() {
           role: m.role,
           chapter: m.chapterLabel || meta.label,
           photo: m.photo || "",
+          linkedin: m.linkedin || "",
+          email: m.email || "",
         }));
 
       const groupMap = new Map();
@@ -122,6 +174,8 @@ export default function CommitteePage() {
             name: m.name,
             role: m.role,
             photo: m.photo || "",
+            linkedin: m.linkedin || "",
+            email: m.email || "",
           });
         });
 
@@ -134,7 +188,7 @@ export default function CommitteePage() {
     });
 
     const coordMap = new Map();
-    dbMembers
+    filteredMembers
       .filter(
         (m) =>
           m.section === "coordinators" ||
@@ -154,6 +208,8 @@ export default function CommitteePage() {
           role: m.role,
           chapter: m.chapterLabel || "",
           photo: m.photo || "",
+          linkedin: m.linkedin || "",
+          email: m.email || "",
         });
       });
 
@@ -182,7 +238,7 @@ export default function CommitteePage() {
       chapterCommittees: chapters,
       coordinatorGroups: coordinators,
     };
-  }, [dbMembers]);
+  }, [filteredMembers]);
 
   const activeChapter =
     chapterCommittees.find((c) => c.id === selectedChapterId) ||
@@ -245,6 +301,32 @@ export default function CommitteePage() {
           >
             Coordinators &amp; Asst. Coordinators
           </button>
+
+          <div className="org-controls-bar">
+            <input
+              type="search"
+              className="events-filter-select org-search-input"
+              placeholder="Search name or role…"
+              aria-label="Search EC members"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            {sessions.length > 0 && (
+              <select
+                className="events-filter-select"
+                aria-label="Filter by session year"
+                value={sessionFilter}
+                onChange={(e) => setSessionFilter(e.target.value)}
+              >
+                <option value="all">All Sessions</option>
+                {sessions.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
         </div>
       </div>
 
@@ -322,7 +404,8 @@ export default function CommitteePage() {
           id="panel-committees"
           role="tabpanel"
           aria-labelledby="tab-committees"
-          className="section section--transparent org-section"
+          className="section section--transparent org-section org-section--themed"
+          style={{ "--chapter-accent": activeChapter?.accent || "#00629B" }}
         >
           <div className="container">
             <div className="org-heading-wrap">
@@ -344,7 +427,8 @@ export default function CommitteePage() {
                   role="tab"
                   aria-selected={selectedChapterId === chapter.id}
                   onClick={() => setSelectedChapterId(chapter.id)}
-                  className={`ec-filter-tab ${
+                  style={{ "--chapter-accent": chapter.accent }}
+                  className={`ec-filter-tab ec-filter-tab--accent ${
                     selectedChapterId === chapter.id
                       ? "ec-filter-tab--active"
                       : ""
@@ -414,6 +498,10 @@ export default function CommitteePage() {
                               <p className="org-matrix-card__secondary">
                                 {member.role}
                               </p>
+                              <MemberContactLinks
+                                linkedin={member.linkedin}
+                                email={member.email}
+                              />
                             </article>
                           ))}
                         </div>
@@ -482,6 +570,10 @@ export default function CommitteePage() {
                               {member.chapter}
                             </span>
                           )}
+                          <MemberContactLinks
+                            linkedin={member.linkedin}
+                            email={member.email}
+                          />
                         </article>
                       ))}
                     </div>
