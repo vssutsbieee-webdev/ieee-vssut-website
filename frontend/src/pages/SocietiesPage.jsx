@@ -19,6 +19,15 @@ const DEFAULT_SOCIETY_LOGOS = {
   wie: "/images/societies/wie.png",
 };
 
+function getSocietyLogoState(chapter, theme) {
+  const lightLogo = chapter.logo || DEFAULT_SOCIETY_LOGOS[chapter.slug] || "";
+  const hasCustomDark = Boolean(theme === "dark" && chapter.logoDark);
+  return {
+    activeLogo: hasCustomDark ? chapter.logoDark : lightLogo,
+    needsLightPlate: theme === "dark" && !hasCustomDark,
+  };
+}
+
 const COMMUNITIES = [
   {
     kicker: "TECHNICAL COMMUNITIES",
@@ -112,19 +121,29 @@ export default function SocietiesPage() {
                     >
                       {chapters.map((chapter, idx) => {
                         const angle = (idx / chapters.length) * Math.PI * 2 - Math.PI / 2;
-                        const x = 300 + Math.cos(angle) * 185;
-                        const y = 210 + Math.sin(angle) * 145;
+                        const x = 300 + Math.cos(angle) * 192;
+                        const y = 210 + Math.sin(angle) * 143;
+                        const nx = -Math.sin(angle);
+                        const ny = Math.cos(angle);
+                        const dir = idx % 2 === 0 ? 1 : -1;
+                        const bend = (28 + (idx % 3) * 10) * dir;
+                        const c1x = 300 + Math.cos(angle) * 68 + nx * bend;
+                        const c1y = 210 + Math.sin(angle) * 52 + ny * bend;
+                        const c2x = 300 + Math.cos(angle) * 134 - nx * (bend * 0.75);
+                        const c2y = 210 + Math.sin(angle) * 100 - ny * (bend * 0.75);
+                        const d = `M 300 210 C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${x.toFixed(1)} ${y.toFixed(1)}`;
                         return (
-                          <line
-                            key={chapter._id || chapter.code || idx}
-                            x1="300"
-                            y1="210"
-                            x2={x}
-                            y2={y}
-                            stroke="currentColor"
-                            strokeWidth="1.4"
-                            strokeOpacity="0.35"
-                          />
+                          <g key={chapter._id || chapter.code || idx}>
+                            <path
+                              d={d}
+                              className="society-constellation__wire"
+                            />
+                            <path
+                              d={d}
+                              className="society-constellation__crawl"
+                              style={{ animationDelay: `${idx * -0.45}s` }}
+                            />
+                          </g>
                         );
                       })}
                     </svg>
@@ -139,25 +158,34 @@ export default function SocietiesPage() {
                       const leftPct = 50 + Math.cos(angle) * 32;
                       const topPct = 50 + Math.sin(angle) * 34;
                       const isSelected = selectedNode?._id === chapter._id;
+                      const { activeLogo, needsLightPlate } = getSocietyLogoState(
+                        chapter,
+                        theme
+                      );
                       return (
                         <button
                           key={chapter._id || chapter.code || idx}
                           type="button"
                           style={{ left: `${leftPct}%`, top: `${topPct}%` }}
+                          aria-label={chapter.name || chapter.code}
+                          title={chapter.name || chapter.code}
                           className={`society-constellation__node ${
+                            activeLogo ? "is-logo-only" : ""
+                          } ${needsLightPlate ? "is-light-plate" : ""} ${
                             isSelected ? "is-selected" : ""
                           }`}
                           onClick={() => setSelectedNode(chapter)}
                         >
-                          {chapter.logo && (
+                          {activeLogo ? (
                             <img
-                              src={chapter.logo}
-                              alt=""
+                              src={activeLogo}
+                              alt={chapter.name || chapter.code}
                               className="society-constellation__logo"
                               loading="lazy"
                             />
+                          ) : (
+                            <strong>{chapter.code || chapter.name}</strong>
                           )}
-                          <strong>{chapter.code || chapter.name}</strong>
                         </button>
                       );
                     })}
@@ -176,14 +204,10 @@ export default function SocietiesPage() {
 
                 <div className="chapters-grid">
                   {chapters.map((chapter) => {
-                    const lightLogo =
-                      chapter.logo || DEFAULT_SOCIETY_LOGOS[chapter.slug] || "";
-                    const hasCustomDark = Boolean(
-                      theme === "dark" && chapter.logoDark
+                    const { activeLogo, needsLightPlate } = getSocietyLogoState(
+                      chapter,
+                      theme
                     );
-                    const activeLogo = hasCustomDark
-                      ? chapter.logoDark
-                      : lightLogo;
 
                     return (
                       <article
@@ -193,9 +217,7 @@ export default function SocietiesPage() {
                         {activeLogo && (
                           <div
                             className={`chapter-card__logo-wrap ${
-                              theme === "dark" && !hasCustomDark
-                                ? "is-light-plate"
-                                : ""
+                              needsLightPlate ? "is-light-plate" : ""
                             }`}
                           >
                             <img
