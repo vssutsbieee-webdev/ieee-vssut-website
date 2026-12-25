@@ -8877,14 +8877,27 @@
 }
 
 /* Single Glowing IEEE Blue Circuit Spine */
+.scroll-circuit-rails {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
 .scroll-circuit-spine {
   position: fixed;
   top: 72px;
   bottom: 24px;
-  left: 10px;
-  width: 28px;
+  width: 52px;
   pointer-events: none;
-  z-index: 30;
+}
+
+.scroll-circuit-spine--left {
+  left: 4px;
+}
+
+.scroll-circuit-spine--right {
+  right: 4px;
 }
 
 .scroll-circuit-spine__svg {
@@ -9398,9 +9411,16 @@
 
 @media (max-width: 640px) {
   .scroll-circuit-spine {
-    left: 2px;
-    width: 14px;
-    opacity: 0.65;
+    width: 22px;
+    opacity: 0.45;
+  }
+
+  .scroll-circuit-spine--left {
+    left: 0;
+  }
+
+  .scroll-circuit-spine--right {
+    right: 0;
   }
 
   .ambient-backdrop__grid {

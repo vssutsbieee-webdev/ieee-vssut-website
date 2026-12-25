@@ -10,7 +10,6 @@ import IeeeJourneyDeck from "../components/IeeeJourneyDeck.jsx";
 import NextEventCountdown from "../components/NextEventCountdown.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import ReachUsSection from "../components/ReachUsSection.jsx";
-import ScrollCircuitSpine from "../components/ScrollCircuitSpine.jsx";
 import SponsorsSection from "../components/SponsorsSection.jsx";
 import { apiRequest } from "../services/api.js";
 
@@ -169,7 +168,6 @@ export default function HomePage() {
       className="events-page home-page home-page--scroll-story"
       data-active-ground={activeGround}
     >
-      <ScrollCircuitSpine />
       <HeroSlider slides={homeContent?.slides || []} loading={homeLoading} />
       <NextEventCountdown events={events} />
       <BranchOverview content={homeContent} />

@@ -8,6 +8,7 @@ import MembershipBand from "./components/MembershipBand.jsx";
 import NoticePopupModal from "./components/NoticePopupModal.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import RouteBoundary from "./components/RouteBoundary.jsx";
+import ScrollCircuitSpine from "./components/ScrollCircuitSpine.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import AchievementsPage from "./pages/AchievementsPage.jsx";
@@ -89,6 +90,7 @@ function App() {
         )}
         <NoticePopupModal />
         <AmbientBackdrop />
+        <ScrollCircuitSpine />
         <Header />
         <main id="main-content" tabIndex={-1}>
           <RouteBoundary resetKey={pathname}>
