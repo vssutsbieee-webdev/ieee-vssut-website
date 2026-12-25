@@ -87,38 +87,7 @@ export default function SocietiesPage() {
 
       <section className="section section--transparent">
         <div className="container">
-          <div className="section-head">
-            <span className="eyebrow">GLOBAL NETWORK</span>
-            <h2 className="section-heading">Find your IEEE community</h2>
-            <p className="section-subtitle">
-              Connect with specialized technical domains and affinity groups
-              across the wider IEEE ecosystem.
-            </p>
-          </div>
-
-          <div className="societies__grid">
-            {COMMUNITIES.map(({ kicker, title, description, cta, href, Icon }) => (
-              <article key={title} className="community-card">
-                <div className="icon-badge community-card__icon" aria-hidden="true">
-                  <Icon size={20} />
-                </div>
-                <span className="card-kicker">{kicker}</span>
-                <h3 className="community-card__title">{title}</h3>
-                <p className="community-card__desc">{description}</p>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-link community-card__link"
-                >
-                  {cta}
-                  <ArrowUpRightIcon size={14} />
-                </a>
-              </article>
-            ))}
-          </div>
-
-          <div className="chapters-block">
+          <div className="chapters-block" style={{ marginTop: 0 }}>
             <div className="section-head">
               <span className="eyebrow">AT VSSUT BURLA</span>
               <h2 className="section-heading">Branch chapters &amp; AGs</h2>
@@ -274,6 +243,39 @@ export default function SocietiesPage() {
                 </div>
               </div>
             )}
+          </div>
+
+          <div className="chapters-block">
+            <div className="section-head">
+              <span className="eyebrow">GLOBAL NETWORK</span>
+              <h2 className="section-heading">Find your IEEE community</h2>
+              <p className="section-subtitle">
+                Connect with specialized technical domains and affinity groups
+                across the wider IEEE ecosystem.
+              </p>
+            </div>
+
+            <div className="societies__grid">
+              {COMMUNITIES.map(({ kicker, title, description, cta, href, Icon }) => (
+                <article key={title} className="community-card">
+                  <div className="icon-badge community-card__icon" aria-hidden="true">
+                    <Icon size={20} />
+                  </div>
+                  <span className="card-kicker">{kicker}</span>
+                  <h3 className="community-card__title">{title}</h3>
+                  <p className="community-card__desc">{description}</p>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-link community-card__link"
+                  >
+                    {cta}
+                    <ArrowUpRightIcon size={14} />
+                  </a>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </section>

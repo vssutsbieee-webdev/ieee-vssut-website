@@ -44,7 +44,7 @@ const DECK_CARDS = [
 ];
 
 /**
- * Stuket-inspired Pinned Split-Screen Stacked Card Deck:
+ * Pinned Split-Screen Stacked Card Deck:
  * - Desktop (>= 1024px): pins for 280vh while scroll cycles active card 0 -> 3.
  * - Mobile (< 1024px) & reduced-motion: renders as a clean vertical card stack.
  */
