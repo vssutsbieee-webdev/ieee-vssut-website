@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   checkInByQrToken,
   deleteEventRegistrations,
+  downloadMyRegistrationPassPdf,
   exportEventRegistrationsCsv,
   getMyRegistrationPass,
   getMyRegistrationStatus,
@@ -26,6 +27,11 @@ router.get(
   "/events/:eventId/registrations/pass",
   verifyAuth,
   getMyRegistrationPass
+);
+router.get(
+  "/events/:eventId/registrations/pass/pdf",
+  verifyAuth,
+  downloadMyRegistrationPassPdf
 );
 router.post(
   "/registrations/check-in",

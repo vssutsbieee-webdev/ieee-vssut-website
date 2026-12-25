@@ -5,6 +5,7 @@ import EventRegistration from "../models/EventRegistration.js";
 import Certificate from "../models/Certificate.js";
 import { logActivity } from "../services/auditService.js";
 import { sendRegistrationReceipt } from "../services/emailService.js";
+import { buildEventPassPdf } from "../services/passPdfService.js";
 import { getRegistrationWindow } from "../utils/eventTiming.js";
 
 async function findEventByParam(param, includePrivate = false) {
@@ -402,6 +403,39 @@ export async function getMyRegistrationPass(req, res) {
     });
   } catch (err) {
     return res.status(500).json({ error: "Failed to load QR pass" });
+  }
+}
+
+export async function downloadMyRegistrationPassPdf(req, res) {
+  try {
+    const event = await findEventByParam(req.params.eventId);
+    if (!event) {
+      return res.status(404).json({ error: "Event not found" });
+    }
+    const reg = await EventRegistration.findOne({
+      eventId: event._id,
+      userId: req.user._id,
+    });
+    if (!reg) {
+      return res.status(404).json({ error: "Registration not found" });
+    }
+    if (!reg.qrToken) {
+      reg.qrToken = crypto.randomBytes(16).toString("hex");
+      await reg.save();
+    }
+    const pdfBuffer = await buildEventPassPdf({
+      event: event.toObject(),
+      registration: reg.toObject(),
+    });
+    const safeSlug = String(event.slug || "event").replace(/[^a-zA-Z0-9_-]/g, "_");
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Event-Pass-${safeSlug}.pdf"`
+    );
+    return res.send(pdfBuffer);
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to generate event pass PDF" });
   }
 }
 

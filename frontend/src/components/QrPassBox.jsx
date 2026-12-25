@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { apiRequest } from "../services/api.js";
+import { apiRequest, downloadCsvRequest } from "../services/api.js";
 
 export default function QrPassBox({
   eventId,
@@ -10,6 +10,8 @@ export default function QrPassBox({
   const [token, setToken] = useState(initialToken);
   const [checkedIn, setCheckedIn] = useState(Boolean(initialCheckedIn));
   const [qrUrl, setQrUrl] = useState("");
+  const [downloading, setDownloading] = useState(false);
+  const [downloadErr, setDownloadErr] = useState("");
 
   useEffect(() => {
     setToken(initialToken || "");
@@ -68,6 +70,32 @@ export default function QrPassBox({
         <p className="qr-pass-card__meta">
           Status: <strong>{checkedIn ? "Checked In" : "Ready for Check-in"}</strong>
         </p>
+        <div style={{ marginTop: "0.6rem", display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+          <button
+            type="button"
+            className="btn btn--primary btn--sm"
+            disabled={downloading}
+            onClick={async () => {
+              setDownloading(true);
+              setDownloadErr("");
+              try {
+                await downloadCsvRequest(
+                  `/api/events/${encodeURIComponent(eventId)}/registrations/pass/pdf`,
+                  "Event-Pass.pdf"
+                );
+              } catch (err) {
+                setDownloadErr(err.message || "Failed to download pass PDF.");
+              } finally {
+                setDownloading(false);
+              }
+            }}
+          >
+            {downloading ? "Generating PDF…" : "Download Pass (1-Page PDF)"}
+          </button>
+          {downloadErr && (
+            <span style={{ fontSize: "0.8rem", color: "#ef4444" }}>{downloadErr}</span>
+          )}
+        </div>
       </div>
     </div>
   );
