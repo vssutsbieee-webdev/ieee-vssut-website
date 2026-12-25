@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRightIcon, ArrowUpRightIcon, PinIcon } from "./Icons.jsx";
+import { useEditorialReveal } from "../utils/scrollMotion.js";
 
 const MAP_QUERY =
   "Veer+Surendra+Sai+University+of+Technology,+Burla,+Odisha+768018";
@@ -23,6 +24,8 @@ export default function ReachUsSection({
   showContactLink = true,
   sectionId = "reach-us",
 }) {
+  const sectionRef = useRef(null);
+  useEditorialReveal(sectionRef);
   const [mapMode, setMapMode] = useState("satellite");
   const customMapUrl = contact?.mapEmbedUrl?.trim() || "";
   const mapSrc =
@@ -42,7 +45,8 @@ export default function ReachUsSection({
   return (
     <section
       id={sectionId}
-      className="section section--tint reach-us"
+      ref={sectionRef}
+      className="section section--tint reach-us editorial-reveal"
       aria-labelledby={`${sectionId}-heading`}
     >
       <div className="container">

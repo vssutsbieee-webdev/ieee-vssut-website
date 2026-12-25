@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRightIcon, ArrowUpRightIcon, PinIcon } from "./Icons.jsx";
-import { useSectionScrollVar } from "../utils/scrollMotion.js";
+import { useEditorialReveal, useSectionScrollVar } from "../utils/scrollMotion.js";
 
 const QUICK_LINKS = [
   {
@@ -28,6 +28,7 @@ export default function BranchOverview({ content = null }) {
   const [imgFailed, setImgFailed] = useState(false);
   const sectionRef = useRef(null);
   useSectionScrollVar(sectionRef, { startOffset: 0.92, endOffset: 0.28 });
+  useEditorialReveal(sectionRef);
 
   const eyebrow = content?.overviewEyebrow || "";
   const heading = content?.overviewHeading || "";
@@ -45,7 +46,7 @@ export default function BranchOverview({ content = null }) {
     <section
       id="about"
       ref={sectionRef}
-      className="section section--white overview overview--scroll-3d"
+      className="section section--white overview overview--scroll-3d editorial-reveal"
       aria-labelledby="about-heading"
     >
       <div className="container">

@@ -6,7 +6,7 @@ import {
   ChevronRightIcon,
   ImageIcon,
 } from "./Icons.jsx";
-import { useSectionScrollVar } from "../utils/scrollMotion.js";
+import { useEditorialReveal, useSectionScrollVar } from "../utils/scrollMotion.js";
 
 function EventSlideshowPanel({
   title,
@@ -212,6 +212,7 @@ function EventSlideshowPanel({
 export default function EventsSection({ events = [] }) {
   const sectionRef = useRef(null);
   useSectionScrollVar(sectionRef, { startOffset: 0.94, endOffset: 0.35 });
+  useEditorialReveal(sectionRef);
   const liveEvents = events.filter((e) => e.status === "live");
   const upcomingEvents = events.filter((e) => e.status === "upcoming");
 
@@ -219,7 +220,7 @@ export default function EventsSection({ events = [] }) {
     <section
       id="events"
       ref={sectionRef}
-      className="section section--tint events events--scroll-fan"
+      className="section section--tint events events--scroll-fan editorial-reveal"
       aria-labelledby="events-heading"
     >
       <div className="container">

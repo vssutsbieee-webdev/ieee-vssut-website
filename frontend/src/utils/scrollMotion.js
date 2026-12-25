@@ -91,6 +91,42 @@ export function useSectionScrollVar(
   }, [ref, startOffset, endOffset]);
 }
 
+/**
+ * Claude/Anthropic-style editorial reveal: sets `data-reveal="visible"` once
+ * when the section enters the viewport (immediately visible for reduced motion).
+ */
+export function useEditorialReveal(ref) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof window === "undefined") return undefined;
+
+    if (getPrefersReducedMotion() || !("IntersectionObserver" in window)) {
+      el.setAttribute("data-reveal", "visible");
+      return undefined;
+    }
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.92) {
+      el.setAttribute("data-reveal", "visible");
+      return undefined;
+    }
+
+    el.setAttribute("data-reveal", "pending");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          el.setAttribute("data-reveal", "visible");
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -36px 0px" }
+    );
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, [ref]);
+}
+
 const ANIM_SELECTOR = [
   "h1",
   "h2",

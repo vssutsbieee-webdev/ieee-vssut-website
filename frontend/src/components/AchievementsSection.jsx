@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeftIcon,
@@ -6,8 +6,11 @@ import {
   ArrowUpRightIcon,
   TrophyIcon,
 } from "./Icons.jsx";
+import { useEditorialReveal } from "../utils/scrollMotion.js";
 
 export default function AchievementsSection({ items = [] }) {
+  const sectionRef = useRef(null);
+  useEditorialReveal(sectionRef);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [flipped, setFlipped] = useState(false);
@@ -52,7 +55,8 @@ export default function AchievementsSection({ items = [] }) {
   return (
     <section
       id="achievements"
-      className="section section--tint"
+      ref={sectionRef}
+      className="section section--tint editorial-reveal"
       aria-labelledby="achievements-heading"
     >
       <div className="container">

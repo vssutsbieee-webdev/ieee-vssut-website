@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRightIcon, CloseIcon } from "./Icons.jsx";
-import { useSectionScrollVar } from "../utils/scrollMotion.js";
+import { useEditorialReveal, useSectionScrollVar } from "../utils/scrollMotion.js";
 
 function GalleryThumb({ item, onOpen }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -38,13 +38,14 @@ export default function GalleryPreviewSection({ items = [] }) {
   const [activeItem, setActiveItem] = useState(null);
   const sectionRef = useRef(null);
   useSectionScrollVar(sectionRef, { startOffset: 0.94, endOffset: 0.32 });
+  useEditorialReveal(sectionRef);
   const previewItems = items.slice(0, 6);
 
   return (
     <section
       id="gallery"
       ref={sectionRef}
-      className="section section--white gallery-wall-3d"
+      className="section section--white gallery-wall-3d editorial-reveal"
       aria-labelledby="gallery-heading"
     >
       <div className="container">

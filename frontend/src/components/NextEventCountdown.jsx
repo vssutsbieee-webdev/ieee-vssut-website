@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRightIcon } from "./Icons.jsx";
 import { computeEventStatus } from "../utils/eventTiming.js";
+import { useEditorialReveal } from "../utils/scrollMotion.js";
 
 function parseIstStart(event) {
   if (!event?.eventDate) return null;
@@ -22,6 +23,8 @@ function formatParts(diffMs) {
 }
 
 export default function NextEventCountdown({ events = [] }) {
+  const sectionRef = useRef(null);
+  useEditorialReveal(sectionRef);
   const [now, setNow] = useState(() => Date.now());
 
   const nextEvent = useMemo(() => {
@@ -49,7 +52,11 @@ export default function NextEventCountdown({ events = [] }) {
   const eventKey = ev.slug || ev.id || ev._id;
 
   return (
-    <section className="countdown-band" aria-label="Next upcoming event countdown">
+    <section
+      ref={sectionRef}
+      className="countdown-band editorial-reveal"
+      aria-label="Next upcoming event countdown"
+    >
       <div className="container countdown-band__inner">
         <div className="countdown-band__info">
           <span className="eyebrow">NEXT UPCOMING EVENT</span>

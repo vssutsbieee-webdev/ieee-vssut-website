@@ -10226,4 +10226,138 @@ h1[data-text-anim="ready"],
     animation: none !important;
     transition: none !important;
   }
+
+  .editorial-reveal[data-reveal="pending"] .eyebrow,
+  .editorial-reveal[data-reveal="pending"] .section-heading,
+  .editorial-reveal[data-reveal="pending"] .section-subtitle,
+  .editorial-reveal[data-reveal="pending"] .overview__para,
+  .editorial-reveal[data-reveal="pending"] .overview__media,
+  .editorial-reveal[data-reveal="pending"] .quick-links__item,
+  .editorial-reveal[data-reveal="pending"] .events-split__col,
+  .editorial-reveal[data-reveal="pending"] .gallery-wall-3d__slot,
+  .editorial-reveal[data-reveal="pending"] .achievements-carousel,
+  .editorial-reveal[data-reveal="pending"] .sponsor-logo-item,
+  .editorial-reveal[data-reveal="pending"] .reach-us__detail-card,
+  .editorial-reveal[data-reveal="pending"] .reach-us__map-card,
+  .editorial-reveal[data-reveal="pending"] .countdown-band__inner,
+  .editorial-reveal[data-reveal="pending"] .membership__copy,
+  .editorial-reveal[data-reveal="pending"] .membership-card-wrap {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Claude / Anthropic-Style Editorial Section Reveals & Staggered Grid
+   ========================================================================== */
+.editorial-reveal .eyebrow,
+.editorial-reveal .section-heading,
+.editorial-reveal .section-subtitle,
+.editorial-reveal .overview__para,
+.editorial-reveal .overview__media,
+.editorial-reveal .quick-links__item,
+.editorial-reveal .events-split__col,
+.editorial-reveal .gallery-wall-3d__slot,
+.editorial-reveal .achievements-carousel,
+.editorial-reveal .sponsor-logo-item,
+.editorial-reveal .reach-us__detail-card,
+.editorial-reveal .reach-us__map-card,
+.editorial-reveal .countdown-band__inner,
+.editorial-reveal .membership__copy,
+.editorial-reveal .membership-card-wrap {
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-reveal[data-reveal="pending"] .eyebrow,
+.editorial-reveal[data-reveal="pending"] .section-heading,
+.editorial-reveal[data-reveal="pending"] .section-subtitle,
+.editorial-reveal[data-reveal="pending"] .overview__para,
+.editorial-reveal[data-reveal="pending"] .overview__media,
+.editorial-reveal[data-reveal="pending"] .quick-links__item,
+.editorial-reveal[data-reveal="pending"] .events-split__col,
+.editorial-reveal[data-reveal="pending"] .gallery-wall-3d__slot,
+.editorial-reveal[data-reveal="pending"] .achievements-carousel,
+.editorial-reveal[data-reveal="pending"] .sponsor-logo-item,
+.editorial-reveal[data-reveal="pending"] .reach-us__detail-card,
+.editorial-reveal[data-reveal="pending"] .reach-us__map-card,
+.editorial-reveal[data-reveal="pending"] .countdown-band__inner,
+.editorial-reveal[data-reveal="pending"] .membership__copy,
+.editorial-reveal[data-reveal="pending"] .membership-card-wrap {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+}
+
+.editorial-reveal[data-reveal="visible"] .eyebrow {
+  transition-delay: 0ms;
+}
+
+.editorial-reveal[data-reveal="visible"] .section-heading {
+  transition-delay: 60ms;
+}
+
+.editorial-reveal[data-reveal="visible"] .section-subtitle,
+.editorial-reveal[data-reveal="visible"] .overview__para {
+  transition-delay: 120ms;
+}
+
+.editorial-reveal[data-reveal="visible"] .overview__media,
+.editorial-reveal[data-reveal="visible"] .achievements-carousel,
+.editorial-reveal[data-reveal="visible"] .reach-us__map-card,
+.editorial-reveal[data-reveal="visible"] .countdown-band__inner,
+.editorial-reveal[data-reveal="visible"] .membership-card-wrap {
+  transition-delay: 160ms;
+}
+
+.editorial-reveal[data-reveal="visible"] .membership__copy {
+  transition-delay: 60ms;
+}
+
+.editorial-reveal[data-reveal="visible"] .quick-links__item:nth-child(1),
+.editorial-reveal[data-reveal="visible"] .events-split__col:nth-child(1),
+.editorial-reveal[data-reveal="visible"] .gallery-wall-3d__slot:nth-child(1),
+.editorial-reveal[data-reveal="visible"] .reach-us__detail-card:nth-child(1),
+.editorial-reveal[data-reveal="visible"] .sponsor-logo-item {
+  transition-delay: 150ms;
+}
+
+.editorial-reveal[data-reveal="visible"] .quick-links__item:nth-child(2),
+.editorial-reveal[data-reveal="visible"] .events-split__col:nth-child(2),
+.editorial-reveal[data-reveal="visible"] .gallery-wall-3d__slot:nth-child(2),
+.editorial-reveal[data-reveal="visible"] .reach-us__detail-card:nth-child(2) {
+  transition-delay: 200ms;
+}
+
+.editorial-reveal[data-reveal="visible"] .quick-links__item:nth-child(3),
+.editorial-reveal[data-reveal="visible"] .gallery-wall-3d__slot:nth-child(3) {
+  transition-delay: 250ms;
+}
+
+.editorial-reveal[data-reveal="visible"] .gallery-wall-3d__slot:nth-child(4) {
+  transition-delay: 295ms;
+}
+
+.editorial-reveal[data-reveal="visible"] .gallery-wall-3d__slot:nth-child(5) {
+  transition-delay: 340ms;
+}
+
+.editorial-reveal[data-reveal="visible"] .gallery-wall-3d__slot:nth-child(6) {
+  transition-delay: 385ms;
+}
+
+/* Calm Image Frame Settle */
+.editorial-reveal .overview__img,
+.editorial-reveal .gallery-tile__img {
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-reveal[data-reveal="pending"] .overview__img,
+.editorial-reveal[data-reveal="pending"] .gallery-tile__img {
+  transform: scale(1.035);
+}
+
+.editorial-reveal[data-reveal="visible"] .overview__img,
+.editorial-reveal[data-reveal="visible"] .gallery-tile__img {
+  transform: scale(1);
 }

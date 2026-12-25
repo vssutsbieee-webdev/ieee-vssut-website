@@ -1,3 +1,6 @@
+import { useRef } from "react";
+import { useEditorialReveal } from "../utils/scrollMotion.js";
+
 function LogoGroup({ label, items }) {
   if (!items || items.length === 0) return null;
 
@@ -44,6 +47,8 @@ function LogoGroup({ label, items }) {
 }
 
 export default function SponsorsSection({ items = [] }) {
+  const sectionRef = useRef(null);
+  useEditorialReveal(sectionRef);
   const visibleItems = (items || []).filter((it) => it && it.visible !== false);
   if (visibleItems.length === 0) return null;
 
@@ -53,7 +58,8 @@ export default function SponsorsSection({ items = [] }) {
   return (
     <section
       id="sponsors"
-      className="section section--white sponsors-section"
+      ref={sectionRef}
+      className="section section--white sponsors-section editorial-reveal"
       aria-labelledby="sponsors-heading"
     >
       <div className="container">
