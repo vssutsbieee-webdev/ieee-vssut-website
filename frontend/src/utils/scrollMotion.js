@@ -220,7 +220,9 @@ export function useGlobalTextAnimations(pathname) {
         const nodes = container.querySelectorAll(ANIM_SELECTOR);
         nodes.forEach((el) => {
           if (
-            el.closest(".notice-modal-backdrop, .intro-splash, [data-no-anim]") ||
+            el.closest(
+              ".notice-modal-backdrop, .intro-splash, .membership, [data-no-anim]"
+            ) ||
             el.classList.contains("sr-only")
           ) {
             return;

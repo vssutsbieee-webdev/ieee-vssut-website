@@ -1,28 +1,6 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowRightIcon, ArrowUpRightIcon, PinIcon } from "./Icons.jsx";
+import { ArrowUpRightIcon, PinIcon } from "./Icons.jsx";
 import { useEditorialReveal, useSectionScrollVar } from "../utils/scrollMotion.js";
-
-const QUICK_LINKS = [
-  {
-    number: "01",
-    title: "Events & activities",
-    description: "Find ways to learn by doing.",
-    to: "/events",
-  },
-  {
-    number: "02",
-    title: "Societies & affinity groups",
-    description: "Find a community around your interests.",
-    to: "/societies",
-  },
-  {
-    number: "03",
-    title: "Executive committee",
-    description: "See how the branch is organised.",
-    to: "/ec-members",
-  },
-];
 
 export default function BranchOverview({ content = null }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -92,26 +70,6 @@ export default function BranchOverview({ content = null }) {
               )}
             </figure>
           )}
-        </div>
-
-        <div className="quick-links" role="list">
-          {QUICK_LINKS.map((item) => (
-            <Link
-              key={item.number}
-              to={item.to}
-              className="quick-links__item"
-              role="listitem"
-            >
-              <span className="quick-links__num">{item.number}</span>
-              <span className="quick-links__text">
-                <strong>{item.title}</strong>
-                <span>{item.description}</span>
-              </span>
-              <span className="quick-links__arrow" aria-hidden="true">
-                <ArrowRightIcon size={16} />
-              </span>
-            </Link>
-          ))}
         </div>
       </div>
     </section>

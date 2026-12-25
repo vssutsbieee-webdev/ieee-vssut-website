@@ -1,18 +1,17 @@
 import { useRef, useState } from "react";
 import { ArrowUpRightIcon } from "./Icons.jsx";
-import { useEditorialReveal, useSectionScrollVar } from "../utils/scrollMotion.js";
+import { useSectionScrollVar } from "../utils/scrollMotion.js";
 
 export default function MembershipBand() {
   const sectionRef = useRef(null);
   useSectionScrollVar(sectionRef, { startOffset: 0.95, endOffset: 0.42 });
-  useEditorialReveal(sectionRef);
   const [flipped, setFlipped] = useState(false);
 
   return (
     <section
       id="membership"
       ref={sectionRef}
-      className="membership editorial-reveal"
+      className="membership"
       aria-labelledby="membership-heading"
     >
       <div className="container membership__inner">

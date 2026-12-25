@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import CollectionEditor from "../components/editor/CollectionEditor.jsx";
+import QrCheckInPanel from "../components/editor/QrCheckInPanel.jsx";
 import SingletonEditor from "../components/editor/SingletonEditor.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -16,7 +17,10 @@ export default function EditorPanelPage() {
   );
 
   const [activeKey, setActiveKey] = useState(allowedTabs[0]?.key || "");
-  const currentKey = allowedTabs.some((t) => t.key === activeKey)
+  const isQrTab = activeKey === "qr-scanner";
+  const currentKey = isQrTab
+    ? "qr-scanner"
+    : allowedTabs.some((t) => t.key === activeKey)
     ? activeKey
     : allowedTabs[0]?.key || "";
 
@@ -92,25 +96,50 @@ export default function EditorPanelPage() {
                       </div>
                     </div>
                   )}
+
+                  <div className="studio-nav-group">
+                    <span className="studio-nav-group__label">Tools</span>
+                    <div className="studio-nav-list" role="tablist">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={currentKey === "qr-scanner"}
+                        onClick={() => setActiveKey("qr-scanner")}
+                        className={`studio-nav-btn ${
+                          currentKey === "qr-scanner" ? "is-active" : ""
+                        }`}
+                      >
+                        <span>Scan QR Pass</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </aside>
 
               <div className="studio-main">
                 <div className="studio-main__head">
                   <span className="card-kicker">
-                    {SINGLETON_KEYS.has(currentKey) ? "PAGE SECTION" : "COLLECTION"}
+                    {isQrTab
+                      ? "EDITOR TOOL"
+                      : SINGLETON_KEYS.has(currentKey)
+                      ? "PAGE SECTION"
+                      : "COLLECTION"}
                   </span>
                   <h2 className="studio-main__title">
-                    {currentTab?.label || "Editor"}
+                    {isQrTab ? "Scan QR Pass" : currentTab?.label || "Editor"}
                   </h2>
                 </div>
 
-                {currentKey &&
+                {isQrTab ? (
+                  <QrCheckInPanel />
+                ) : (
+                  currentKey &&
                   (SINGLETON_KEYS.has(currentKey) ? (
                     <SingletonEditor key={currentKey} sectionKey={currentKey} />
                   ) : (
                     <CollectionEditor key={currentKey} sectionKey={currentKey} />
-                  ))}
+                  ))
+                )}
               </div>
             </div>
           )}

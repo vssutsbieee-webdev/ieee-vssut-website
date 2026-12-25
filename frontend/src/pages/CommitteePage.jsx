@@ -209,7 +209,7 @@ export default function CommitteePage() {
       membersForChapter
         .filter((m) => !isAdvisorRole(m.role))
         .forEach((m) => {
-          const gTitle = m.subGroup || `${meta.label} · 2026-2027`;
+          const gTitle = m.subGroup || meta.label;
           if (!groupMap.has(gTitle)) groupMap.set(gTitle, []);
           groupMap.get(gTitle).push({
             id: m._id,
@@ -289,7 +289,7 @@ export default function CommitteePage() {
   return (
     <div className="events-page">
       <PageBanner
-        eyebrow="EC MEMBERS · 2026-2027"
+        eyebrow="EC MEMBERS"
         title="Executive committee"
         description="Meet the Authorising Body and the Student Branch, Societies, and Affinity Group office bearers leading IEEE VSSUT Burla."
         cardLabel="ORGANIZATION"

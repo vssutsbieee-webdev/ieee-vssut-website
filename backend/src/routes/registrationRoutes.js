@@ -30,7 +30,7 @@ router.get(
 router.post(
   "/registrations/check-in",
   verifyAuth,
-  requirePermission("events"),
+  requireRole("superadmin", "admin", "editor"),
   checkInByQrToken
 );
 router.post(
