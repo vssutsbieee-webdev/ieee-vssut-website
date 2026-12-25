@@ -149,8 +149,11 @@ export default function SocietiesPage() {
                     </svg>
 
                     <div className="society-constellation__center">
-                      <strong>IEEE VSSUT</strong>
-                      <span>Student Branch</span>
+                      <img
+                        src="/images/ieee-vssut-logo.png"
+                        alt="IEEE VSSUT Student Branch"
+                        className="society-constellation__hub-logo"
+                      />
                     </div>
 
                     {chapters.map((chapter, idx) => {
