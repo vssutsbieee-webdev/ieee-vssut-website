@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
+import { ArrowLeftIcon, ArrowRightIcon } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import { apiRequest } from "../services/api.js";
+import { useReducedMotion } from "../utils/scrollMotion.js";
 
 function getInitials(name) {
   if (!name) return "";
@@ -70,13 +72,181 @@ function MemberContactLinks({ linkedin, email }) {
   );
 }
 
+function ChapterOrbitStage({ members, chapterLabel, groupTitle }) {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [gridMode, setGridMode] = useState(false);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    setActiveIdx(0);
+  }, [chapterLabel, groupTitle, members.length]);
+
+  useEffect(() => {
+    if (paused || gridMode || reducedMotion || members.length <= 1) return undefined;
+    const timer = setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % members.length);
+    }, 3400);
+    return () => clearInterval(timer);
+  }, [paused, gridMode, reducedMotion, members.length]);
+
+  const goPrev = () =>
+    setActiveIdx((prev) => (prev - 1 + members.length) % members.length);
+  const goNext = () =>
+    setActiveIdx((prev) => (prev + 1) % members.length);
+
+  if (!members || members.length === 0) return null;
+
+  return (
+    <div className="org-matrix-frame">
+      <div className="editor-section-head" style={{ marginBottom: "1rem" }}>
+        <h3 className="org-matrix-frame__title" style={{ margin: 0 }}>
+          {groupTitle}
+        </h3>
+        {members.length > 1 && (
+          <button
+            type="button"
+            className="ec-filter-tab"
+            onClick={() => setGridMode((p) => !p)}
+          >
+            {gridMode ? "3D Orbit View" : "Grid View"}
+          </button>
+        )}
+      </div>
+
+      {gridMode || members.length === 1 ? (
+        <div className="org-matrix-grid">
+          {members.map((member, index) => (
+            <article
+              key={`${chapterLabel}-${groupTitle}-${member.id || index}-${member.name}`}
+              className="org-matrix-card"
+            >
+              <ProfileAvatar name={member.name} photo={member.photo} large />
+              <h4 className="org-matrix-card__primary">{member.name}</h4>
+              <p className="org-matrix-card__secondary">{member.role}</p>
+              <MemberContactLinks
+                linkedin={member.linkedin}
+                email={member.email}
+              />
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div
+          className="org-orbit"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          aria-roledescription="carousel"
+          aria-label={`${groupTitle} 3D office bearers`}
+        >
+          <div className="org-orbit__stage">
+            {members.map((member, idx) => {
+              const len = members.length;
+              let offset = idx - activeIdx;
+              if (offset > len / 2) offset -= len;
+              if (offset < -len / 2) offset += len;
+              const abs = Math.abs(offset);
+              const visible = abs <= 2;
+
+              return (
+                <article
+                  key={`${chapterLabel}-${groupTitle}-${member.id || idx}-${member.name}`}
+                  className={`org-matrix-card org-orbit__card ${
+                    offset === 0 ? "is-center" : ""
+                  }`}
+                  style={{
+                    "--orbit-offset": offset,
+                    "--orbit-abs": abs,
+                    opacity: visible ? (offset === 0 ? 1 : Math.max(0.45, 0.85 - abs * 0.2)) : 0,
+                    pointerEvents: visible ? "auto" : "none",
+                    zIndex: 10 - abs,
+                  }}
+                  onClick={() => {
+                    if (offset !== 0) setActiveIdx(idx);
+                  }}
+                >
+                  <ProfileAvatar
+                    name={member.name}
+                    photo={member.photo}
+                    large={offset === 0}
+                  />
+                  <h4 className="org-matrix-card__primary">{member.name}</h4>
+                  <p className="org-matrix-card__secondary">{member.role}</p>
+                  <MemberContactLinks
+                    linkedin={member.linkedin}
+                    email={member.email}
+                  />
+                </article>
+              );
+            })}
+          </div>
+
+          <div className="org-orbit__controls">
+            <button
+              type="button"
+              className="ec-filter-tab"
+              onClick={goPrev}
+              aria-label="Previous office bearer"
+            >
+              <ArrowLeftIcon size={15} />
+            </button>
+            <span className="org-orbit__counter">
+              {activeIdx + 1} / {members.length}
+            </span>
+            <button
+              type="button"
+              className="ec-filter-tab"
+              onClick={goNext}
+              aria-label="Next office bearer"
+            >
+              <ArrowRightIcon size={15} />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function CommitteePage() {
   const [dbMembers, setDbMembers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("authorising");
+  const [activeSection, setActiveSection] = useState("authorising");
   const [selectedChapterId, setSelectedChapterId] = useState("student-branch");
   const [sessionFilter, setSessionFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    const ids = [
+      ["panel-authorising", "authorising"],
+      ["panel-committees", "committees"],
+      ["panel-coordinators", "coordinators"],
+    ];
+    if (!("IntersectionObserver" in window)) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const top = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        const match = ids.find(([elId]) => elId === top?.target?.id);
+        if (match) setActiveSection(match[1]);
+      },
+      { threshold: [0.2, 0.45], rootMargin: "-18% 0px -45% 0px" }
+    );
+    ids.forEach(([elId]) => {
+      const el = document.getElementById(elId);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [loading]);
+
+  const jumpTo = (elId, key) => {
+    setActiveSection(key);
+    const el = document.getElementById(elId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -255,48 +425,36 @@ export default function CommitteePage() {
         cardText="CASS, Computer Society, Sensors Council, ComSoc, IES, and WIE Affinity Group."
       />
 
-      {/* Main 2-Tab Switcher */}
+      {/* Unified Scroll Jump Bar + Search & Session Controls */}
       <div className="events-filter-bar org-tabs-bar">
         <div
           className="container events-filter-bar__inner org-tabs-bar__inner"
-          role="tablist"
-          aria-label="Team views"
+          role="navigation"
+          aria-label="Committee sections"
         >
           <button
             type="button"
-            role="tab"
-            id="tab-authorising"
-            aria-selected={activeTab === "authorising"}
-            aria-controls="panel-authorising"
-            onClick={() => setActiveTab("authorising")}
+            onClick={() => jumpTo("panel-authorising", "authorising")}
             className={`events-filter-pill org-tab-btn ${
-              activeTab === "authorising" ? "events-filter-pill--active org-tab-btn--active" : ""
+              activeSection === "authorising" ? "events-filter-pill--active org-tab-btn--active" : ""
             }`}
           >
             Authorising Body
           </button>
           <button
             type="button"
-            role="tab"
-            id="tab-committees"
-            aria-selected={activeTab === "committees"}
-            aria-controls="panel-committees"
-            onClick={() => setActiveTab("committees")}
+            onClick={() => jumpTo("panel-committees", "committees")}
             className={`events-filter-pill org-tab-btn ${
-              activeTab === "committees" ? "events-filter-pill--active org-tab-btn--active" : ""
+              activeSection === "committees" ? "events-filter-pill--active org-tab-btn--active" : ""
             }`}
           >
             Student Branch &amp; Other Chapters
           </button>
           <button
             type="button"
-            role="tab"
-            id="tab-coordinators"
-            aria-selected={activeTab === "coordinators"}
-            aria-controls="panel-coordinators"
-            onClick={() => setActiveTab("coordinators")}
+            onClick={() => jumpTo("panel-coordinators", "coordinators")}
             className={`events-filter-pill org-tab-btn ${
-              activeTab === "coordinators" ? "events-filter-pill--active org-tab-btn--active" : ""
+              activeSection === "coordinators" ? "events-filter-pill--active org-tab-btn--active" : ""
             }`}
           >
             Coordinators &amp; Asst. Coordinators
@@ -330,14 +488,11 @@ export default function CommitteePage() {
         </div>
       </div>
 
-      {/* TAB 1: Authorising Body */}
-      {activeTab === "authorising" && (
-        <section
-          id="panel-authorising"
-          role="tabpanel"
-          aria-labelledby="tab-authorising"
-          className="section section--transparent org-section"
-        >
+      {/* SECTION 1: Authorising Body */}
+      <section
+        id="panel-authorising"
+        className="section section--transparent org-section"
+      >
           <div className="container">
             <div className="org-heading-wrap">
               <h2 className="org-heading">Authorising Body</h2>
@@ -396,17 +551,13 @@ export default function CommitteePage() {
             )}
           </div>
         </section>
-      )}
 
-      {/* TAB 2: Student Branch & Other Chapters */}
-      {activeTab === "committees" && (
-        <section
-          id="panel-committees"
-          role="tabpanel"
-          aria-labelledby="tab-committees"
-          className="section section--transparent org-section org-section--themed"
-          style={{ "--chapter-accent": activeChapter?.accent || "#00629B" }}
-        >
+      {/* SECTION 2: Student Branch & Other Chapters */}
+      <section
+        id="panel-committees"
+        className="section section--transparent org-section org-section--themed"
+        style={{ "--chapter-accent": activeChapter?.accent || "#00629B" }}
+      >
           <div className="container">
             <div className="org-heading-wrap">
               <h2 className="org-heading">
@@ -480,32 +631,12 @@ export default function CommitteePage() {
                 {activeChapter.groups.length > 0 ? (
                   <div className="org-matrix-stack">
                     {activeChapter.groups.map((group) => (
-                      <div key={group.title} className="org-matrix-frame">
-                        <h3 className="org-matrix-frame__title">{group.title}</h3>
-                        <div className="org-matrix-grid">
-                          {group.members.map((member, index) => (
-                            <article
-                              key={`${activeChapter.id}-${group.title}-${member.id || index}-${member.name}`}
-                              className="org-matrix-card"
-                            >
-                              <ProfileAvatar
-                                name={member.name}
-                                photo={member.photo}
-                              />
-                              <h4 className="org-matrix-card__primary">
-                                {member.name}
-                              </h4>
-                              <p className="org-matrix-card__secondary">
-                                {member.role}
-                              </p>
-                              <MemberContactLinks
-                                linkedin={member.linkedin}
-                                email={member.email}
-                              />
-                            </article>
-                          ))}
-                        </div>
-                      </div>
+                      <ChapterOrbitStage
+                        key={`${activeChapter.id}-${group.title}`}
+                        members={group.members}
+                        chapterLabel={activeChapter.label}
+                        groupTitle={group.title}
+                      />
                     ))}
                   </div>
                 ) : (
@@ -520,16 +651,12 @@ export default function CommitteePage() {
             )}
           </div>
         </section>
-      )}
 
-      {/* TAB 3: Coordinators & Asst. Coordinators */}
-      {activeTab === "coordinators" && (
-        <section
-          id="panel-coordinators"
-          role="tabpanel"
-          aria-labelledby="tab-coordinators"
-          className="section section--transparent org-section"
-        >
+      {/* SECTION 3: Coordinators & Asst. Coordinators */}
+      <section
+        id="panel-coordinators"
+        className="section section--transparent org-section"
+      >
           <div className="container">
             <div className="org-heading-wrap">
               <h2 className="org-heading">
@@ -593,7 +720,6 @@ export default function CommitteePage() {
             )}
           </div>
         </section>
-      )}
 
       <PageTicker label="Executive Committee" />
     </div>

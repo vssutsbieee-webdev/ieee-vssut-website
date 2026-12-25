@@ -11520,15 +11520,51 @@ h1[data-text-anim="ready"],
 
 /* EC Members Organization: Chapter Logo Accents, Session Filter, Search & Links */
 .org-controls-bar {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 10px;
   flex-wrap: wrap;
-  margin-left: auto;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.org-search-input,
+.org-controls-bar .events-filter-select {
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--color-navy-deep);
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .org-search-input {
-  min-width: 190px;
+  min-width: 240px;
+  max-width: 320px;
+  width: 100%;
+}
+
+.org-search-input:focus,
+.org-controls-bar .events-filter-select:focus {
+  border-color: var(--color-ieee-blue);
+  box-shadow: 0 0 0 3px rgba(0, 98, 155, 0.16);
+}
+
+[data-theme="dark"] .org-search-input,
+[data-theme="dark"] .org-controls-bar .events-filter-select {
+  background: #071524;
+  border-color: rgba(125, 211, 252, 0.28);
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .org-search-input:focus,
+[data-theme="dark"] .org-controls-bar .events-filter-select:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
 }
 
 .ec-filter-tab--accent {
@@ -11592,5 +11628,80 @@ h1[data-text-anim="ready"],
   .org-search-input {
     flex: 1 1 180px;
     width: 100%;
+  }
+}
+
+/* 3D Rotating Orbital Stage for Chapter Office Bearers */
+.org-orbit {
+  display: grid;
+  gap: 16px;
+}
+
+.org-orbit__stage {
+  position: relative;
+  height: 310px;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.org-orbit__card {
+  position: absolute;
+  width: min(260px, 78vw);
+  min-height: 245px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  transform: translate3d(
+      calc(var(--orbit-offset, 0) * 210px),
+      0,
+      calc(var(--orbit-abs, 0) * -90px)
+    )
+    rotateY(calc(var(--orbit-offset, 0) * -26deg))
+    scale(calc(1 - var(--orbit-abs, 0) * 0.12));
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.org-orbit__card.is-center {
+  cursor: default;
+  border-color: var(--chapter-accent, #00629b);
+  box-shadow: 0 18px 42px color-mix(in srgb, var(--chapter-accent, #00629b) 26%, transparent);
+}
+
+.org-orbit__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.org-orbit__counter {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-slate-muted);
+}
+
+@media (max-width: 640px) {
+  .org-orbit__stage {
+    height: 290px;
+  }
+
+  .org-orbit__card {
+    transform: translate3d(
+        calc(var(--orbit-offset, 0) * 145px),
+        0,
+        calc(var(--orbit-abs, 0) * -80px)
+      )
+      rotateY(calc(var(--orbit-offset, 0) * -22deg))
+      scale(calc(1 - var(--orbit-abs, 0) * 0.14));
   }
 }
