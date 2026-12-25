@@ -40,8 +40,16 @@ const certificateTemplateSchema = new mongoose.Schema(
     eventSubtitle: { type: String, default: "", trim: true },
     signatureLeft: { type: String, default: "", trim: true },
     signatureRight: { type: String, default: "", trim: true },
+    signatureLeftImg: { type: String, default: "", trim: true },
+    signatureRightImg: { type: String, default: "", trim: true },
+    logoLeftUrl: { type: String, default: "", trim: true },
+    logoRightUrl: { type: String, default: "", trim: true },
+    borderStyle: { type: String, enum: ["double", "modern", "minimal"], default: "double" },
+    titleFontSize: { type: Number, default: 34 },
+    italicSubtitle: { type: Boolean, default: false },
     accentColor: { type: String, default: "#00629B", trim: true },
     fontFamily: { type: String, enum: ["helvetica", "times", "courier"], default: "helvetica" },
+    elements: { type: [mongoose.Schema.Types.Mixed], default: [] },
   },
   { _id: false }
 );

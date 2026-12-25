@@ -140,6 +140,29 @@ export async function saveCertificateTemplate(req, res) {
       signatureRight: String(
         body.signatureRight ?? event.certificateTemplate?.signatureRight ?? ""
       ).trim(),
+      signatureLeftImg: String(
+        body.signatureLeftImg ?? event.certificateTemplate?.signatureLeftImg ?? ""
+      ).trim(),
+      signatureRightImg: String(
+        body.signatureRightImg ?? event.certificateTemplate?.signatureRightImg ?? ""
+      ).trim(),
+      logoLeftUrl: String(
+        body.logoLeftUrl ?? event.certificateTemplate?.logoLeftUrl ?? ""
+      ).trim(),
+      logoRightUrl: String(
+        body.logoRightUrl ?? event.certificateTemplate?.logoRightUrl ?? ""
+      ).trim(),
+      borderStyle: ["double", "modern", "minimal"].includes(
+        String(body.borderStyle || "").toLowerCase()
+      )
+        ? String(body.borderStyle).toLowerCase()
+        : event.certificateTemplate?.borderStyle || "double",
+      titleFontSize: Number(
+        body.titleFontSize ?? event.certificateTemplate?.titleFontSize ?? 34
+      ),
+      italicSubtitle: Boolean(
+        body.italicSubtitle ?? event.certificateTemplate?.italicSubtitle ?? false
+      ),
       accentColor: String(
         body.accentColor ?? event.certificateTemplate?.accentColor ?? "#00629B"
       ).trim(),
@@ -148,6 +171,9 @@ export async function saveCertificateTemplate(req, res) {
       )
         ? String(body.fontFamily).toLowerCase()
         : event.certificateTemplate?.fontFamily || "helvetica",
+      elements: Array.isArray(body.elements)
+        ? body.elements
+        : event.certificateTemplate?.elements || [],
     };
     await event.save();
 

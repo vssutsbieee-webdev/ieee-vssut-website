@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { apiRequest, downloadCsvRequest } from "../../services/api.js";
 import { CloseIcon } from "../Icons.jsx";
+import CertificateWordEditor from "./CertificateWordEditor.jsx";
 
 export default function EventRegistrationsModal({ event, onClose }) {
   const { isAdmin } = useAuth();
@@ -54,8 +55,16 @@ export default function EventRegistrationsModal({ event, onClose }) {
     eventSubtitle: "",
     signatureLeft: "",
     signatureRight: "",
+    signatureLeftImg: "",
+    signatureRightImg: "",
+    logoLeftUrl: "",
+    logoRightUrl: "",
+    borderStyle: "double",
+    titleFontSize: 34,
+    italicSubtitle: false,
     accentColor: "#00629B",
     fontFamily: "helvetica",
+    elements: [],
   });
   const [showAnnouncementForm, setShowAnnouncementForm] = useState(false);
   const [announcements, setAnnouncements] = useState([]);
@@ -524,253 +533,12 @@ export default function EventRegistrationsModal({ event, onClose }) {
               </div>
 
               {!tpl.templateUrl && (
-                <div className="editor-subcard" style={{ display: "grid", gap: "0.85rem" }}>
-                  <div>
-                    <span className="eyebrow">BUILT-IN CERTIFICATE WORD EDITOR</span>
-                    <p className="section-subtitle" style={{ margin: 0 }}>
-                      Customize every text line, font, color, and signature on the
-                      built-in IEEE VSSUT certificate. Use <code>{"{role}"}</code>{" "}
-                      where the participant&apos;s role should appear.
-                    </p>
-                  </div>
-
-                  <div className="editor-grid-2">
-                    <div className="form-field">
-                      <label htmlFor="cert-org-label">Organization Header</label>
-                      <input
-                        id="cert-org-label"
-                        type="text"
-                        value={tpl.orgLabel ?? "IEEE VSSUT STUDENT BRANCH"}
-                        onChange={(e) =>
-                          setTpl((p) => ({ ...p, orgLabel: e.target.value }))
-                        }
-                      />
-                    </div>
-                    <div className="form-field">
-                      <label htmlFor="cert-title-text">Certificate Title</label>
-                      <input
-                        id="cert-title-text"
-                        type="text"
-                        value={tpl.certTitle ?? "CERTIFICATE OF PARTICIPATION"}
-                        onChange={(e) =>
-                          setTpl((p) => ({ ...p, certTitle: e.target.value }))
-                        }
-                      />
-                    </div>
-                    <div className="form-field">
-                      <label htmlFor="cert-intro-line">Presented-To Line</label>
-                      <input
-                        id="cert-intro-line"
-                        type="text"
-                        value={tpl.introLine ?? "This certificate is proudly presented to"}
-                        onChange={(e) =>
-                          setTpl((p) => ({ ...p, introLine: e.target.value }))
-                        }
-                      />
-                    </div>
-                    <div className="form-field">
-                      <label htmlFor="cert-body-line">Body Line (supports {"{role}"})</label>
-                      <input
-                        id="cert-body-line"
-                        type="text"
-                        value={tpl.bodyLine ?? "for active participation as {role} in"}
-                        onChange={(e) =>
-                          setTpl((p) => ({ ...p, bodyLine: e.target.value }))
-                        }
-                      />
-                    </div>
-                    <div className="form-field">
-                      <label htmlFor="cert-event-sub">Event Name Override (optional)</label>
-                      <input
-                        id="cert-event-sub"
-                        type="text"
-                        placeholder={event?.title || "Defaults to event title"}
-                        value={tpl.eventSubtitle ?? ""}
-                        onChange={(e) =>
-                          setTpl((p) => ({ ...p, eventSubtitle: e.target.value }))
-                        }
-                      />
-                    </div>
-                    <div className="form-field">
-                      <label htmlFor="cert-font-family">Font Style</label>
-                      <select
-                        id="cert-font-family"
-                        value={tpl.fontFamily || "helvetica"}
-                        onChange={(e) =>
-                          setTpl((p) => ({ ...p, fontFamily: e.target.value }))
-                        }
-                      >
-                        <option value="helvetica">Clean Sans (Helvetica)</option>
-                        <option value="times">Classic Serif (Times)</option>
-                        <option value="courier">Monospace (Courier)</option>
-                      </select>
-                    </div>
-                    <div className="form-field">
-                      <label htmlFor="cert-sig-left">Signature Left (optional)</label>
-                      <input
-                        id="cert-sig-left"
-                        type="text"
-                        placeholder="e.g. Branch Counselor"
-                        value={tpl.signatureLeft ?? ""}
-                        onChange={(e) =>
-                          setTpl((p) => ({ ...p, signatureLeft: e.target.value }))
-                        }
-                      />
-                    </div>
-                    <div className="form-field">
-                      <label htmlFor="cert-sig-right">Signature Right (optional)</label>
-                      <input
-                        id="cert-sig-right"
-                        type="text"
-                        placeholder="e.g. Chair, IEEE VSSUT SB"
-                        value={tpl.signatureRight ?? ""}
-                        onChange={(e) =>
-                          setTpl((p) => ({ ...p, signatureRight: e.target.value }))
-                        }
-                      />
-                    </div>
-                    <div className="form-field">
-                      <label htmlFor="cert-word-color">Primary Text &amp; Border Color</label>
-                      <input
-                        id="cert-word-color"
-                        type="color"
-                        value={tpl.color || "#0a2540"}
-                        onChange={(e) =>
-                          setTpl((p) => ({ ...p, color: e.target.value }))
-                        }
-                      />
-                    </div>
-                    <div className="form-field">
-                      <label htmlFor="cert-accent-color">Accent Color</label>
-                      <input
-                        id="cert-accent-color"
-                        type="color"
-                        value={tpl.accentColor || "#00629B"}
-                        onChange={(e) =>
-                          setTpl((p) => ({ ...p, accentColor: e.target.value }))
-                        }
-                      />
-                    </div>
-                  </div>
-
-                  {/* Live Word-Editor Certificate Preview */}
-                  <div
-                    style={{
-                      background: "#fbfdff",
-                      border: `3px solid ${tpl.color || "#0a2540"}`,
-                      outline: `1px solid ${tpl.accentColor || "#00629B"}`,
-                      outlineOffset: "-8px",
-                      borderRadius: "6px",
-                      padding: "24px 20px 18px",
-                      textAlign: "center",
-                      color: tpl.color || "#0a2540",
-                      fontFamily:
-                        tpl.fontFamily === "times"
-                          ? "Georgia, 'Times New Roman', serif"
-                          : tpl.fontFamily === "courier"
-                          ? "'Courier New', monospace"
-                          : "system-ui, -apple-system, sans-serif",
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: "11px",
-                        fontWeight: 800,
-                        letterSpacing: "0.08em",
-                        color: tpl.accentColor || "#00629B",
-                      }}
-                    >
-                      {tpl.orgLabel || "IEEE VSSUT STUDENT BRANCH"}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: "20px",
-                        fontWeight: 800,
-                        marginTop: "6px",
-                      }}
-                    >
-                      {tpl.certTitle || "CERTIFICATE OF PARTICIPATION"}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: "11px",
-                        color: "#526173",
-                        marginTop: "10px",
-                      }}
-                    >
-                      {tpl.introLine || "This certificate is proudly presented to"}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: "22px",
-                        fontWeight: 800,
-                        marginTop: "8px",
-                        paddingBottom: "6px",
-                        borderBottom: `1.5px solid ${tpl.accentColor || "#00629B"}`,
-                        display: "inline-block",
-                        minWidth: "55%",
-                      }}
-                    >
-                      SAMPLE PARTICIPANT NAME
-                    </div>
-                    <div
-                      style={{
-                        fontSize: "11px",
-                        color: "#526173",
-                        marginTop: "10px",
-                      }}
-                    >
-                      {(tpl.bodyLine || "for active participation as {role} in").replace(
-                        /\{role\}/gi,
-                        certRole || "Participant"
-                      )}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: "15px",
-                        fontWeight: 800,
-                        color: tpl.accentColor || "#00629B",
-                        marginTop: "4px",
-                      }}
-                    >
-                      {tpl.eventSubtitle || event?.title || "IEEE VSSUT Event"}
-                    </div>
-                    {(tpl.signatureLeft || tpl.signatureRight) && (
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-around",
-                          marginTop: "18px",
-                          fontSize: "10px",
-                          fontWeight: 600,
-                        }}
-                      >
-                        {tpl.signatureLeft && (
-                          <span
-                            style={{
-                              borderTop: "1px solid #64748b",
-                              paddingTop: "4px",
-                              minWidth: "110px",
-                            }}
-                          >
-                            {tpl.signatureLeft}
-                          </span>
-                        )}
-                        {tpl.signatureRight && (
-                          <span
-                            style={{
-                              borderTop: "1px solid #64748b",
-                              paddingTop: "4px",
-                              minWidth: "110px",
-                            }}
-                          >
-                            {tpl.signatureRight}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
+                <CertificateWordEditor
+                  tpl={tpl}
+                  setTpl={setTpl}
+                  eventTitle={event?.title}
+                  certRole={certRole}
+                />
               )}
 
               {tpl.templateUrl && (
