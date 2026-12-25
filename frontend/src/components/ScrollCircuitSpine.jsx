@@ -9,7 +9,6 @@ import { getPrefersReducedMotion } from "../utils/scrollMotion.js";
 export default function ScrollCircuitSpine() {
   const pathRef = useRef(null);
   const pulseRef = useRef(null);
-  const spineRef = useRef(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
@@ -23,16 +22,13 @@ export default function ScrollCircuitSpine() {
         pathRef.current.style.strokeDasharray = `${len}`;
         pathRef.current.style.strokeDashoffset = `${len * (1 - p)}`;
       }
-      if (pulseRef.current && pathRef.current?.getPointAtLength) {
-        const len = pathRef.current.getTotalLength() || 1000;
-        const pt = pathRef.current.getPointAtLength(len * p);
-        pulseRef.current.setAttribute("cx", String(pt.x));
-        pulseRef.current.setAttribute("cy", String(pt.y));
+      if (pulseRef.current) {
+        pulseRef.current.style.top = `${(p * 100).toFixed(2)}%`;
       }
 
       const membershipEl = document.getElementById("membership");
       if (membershipEl) {
-        membershipEl.classList.toggle("membership--circuit-lit", p >= 0.86);
+        membershipEl.classList.toggle("membership--circuit-lit", p >= 0.85);
       }
     };
 
@@ -46,8 +42,11 @@ export default function ScrollCircuitSpine() {
     let rafId = 0;
     const update = () => {
       rafId = 0;
-      const doc = document.documentElement;
-      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const membershipEl = document.getElementById("membership");
+      const targetEnd = membershipEl
+        ? membershipEl.offsetTop + membershipEl.offsetHeight - window.innerHeight * 0.75
+        : document.documentElement.scrollHeight - window.innerHeight;
+      const maxScroll = Math.max(1, targetEnd);
       applyProgress(window.scrollY / maxScroll);
     };
 
@@ -69,25 +68,27 @@ export default function ScrollCircuitSpine() {
   }, []);
 
   return (
-    <div ref={spineRef} className="scroll-circuit-spine" aria-hidden="true">
+    <div className="scroll-circuit-spine" aria-hidden="true">
       <svg
         className="scroll-circuit-spine__svg"
-        viewBox="0 0 48 1000"
+        viewBox="0 0 24 1000"
         preserveAspectRatio="none"
       >
         <path
-          d="M24 0 V140 L36 165 V320 L14 345 V520 L36 545 V720 L14 745 V900 L24 925 V1000"
+          d="M12 0 V1000"
           fill="none"
+          vectorEffect="non-scaling-stroke"
           className="scroll-circuit-spine__track"
         />
         <path
           ref={pathRef}
-          d="M24 0 V140 L36 165 V320 L14 345 V520 L36 545 V720 L14 745 V900 L24 925 V1000"
+          d="M12 0 V1000"
           fill="none"
+          vectorEffect="non-scaling-stroke"
           className="scroll-circuit-spine__glow"
         />
-        <circle ref={pulseRef} cx="24" cy="0" r="4.5" className="scroll-circuit-spine__node" />
       </svg>
+      <span ref={pulseRef} className="scroll-circuit-spine__pulse" />
     </div>
   );
 }

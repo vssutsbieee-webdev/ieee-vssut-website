@@ -8703,6 +8703,20 @@
   filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.9));
 }
 
+.scroll-circuit-spine__pulse {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #38bdf8;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25),
+    0 0 12px rgba(56, 189, 248, 0.9);
+  pointer-events: none;
+}
+
 /* 1. Hero 3D Depth Wave & Scroll Separation */
 .hero__wave-3d {
   position: absolute;
@@ -11022,5 +11036,72 @@ h1[data-text-anim="ready"],
     opacity: 1 !important;
     transform: none !important;
     pointer-events: auto !important;
+  }
+}
+
+/* Scroll-Driven Auto-Zoom & Slide for Gallery & Achievements (Home + Pages) */
+@supports (animation-timeline: view()) {
+  @keyframes ieeeScrollZoomSlide {
+    0% {
+      opacity: 0.28;
+      transform: translate3d(-28px, 30px, 0) scale(0.9);
+    }
+    45% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1.03);
+    }
+    100% {
+      opacity: 0.92;
+      transform: translate3d(18px, -10px, 0) scale(0.98);
+    }
+  }
+
+  @keyframes ieeePhotoScrollZoom {
+    0% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.08);
+    }
+    100% {
+      transform: scale(1.02);
+    }
+  }
+
+  .gallery-wall-3d__slot,
+  .curved-carousel,
+  .achievements-carousel,
+  .achievements-grid > *,
+  .achievement-post {
+    animation: ieeeScrollZoomSlide linear both;
+    animation-timeline: view();
+    animation-range: entry 0% exit 95%;
+  }
+
+  .gallery-wall-3d__slot:nth-child(even),
+  .achievements-grid > *:nth-child(even) {
+    animation-range: entry 4% exit 98%;
+  }
+
+  .gallery-tile__img,
+  .curved-carousel__item img,
+  .achievement-card__img,
+  .achievement-post .achievement-card__img {
+    animation: ieeePhotoScrollZoom linear both;
+    animation-timeline: view();
+    animation-range: entry 0% exit 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-wall-3d__slot,
+  .curved-carousel,
+  .achievements-carousel,
+  .achievements-grid > *,
+  .achievement-post,
+  .gallery-tile__img,
+  .curved-carousel__item img,
+  .achievement-card__img {
+    animation: none !important;
   }
 }
