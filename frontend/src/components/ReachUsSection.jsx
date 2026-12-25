@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRightIcon, ArrowUpRightIcon, PinIcon } from "./Icons.jsx";
-import { useEditorialReveal } from "../utils/scrollMotion.js";
+import { useEditorialReveal, useSectionScrollVar } from "../utils/scrollMotion.js";
 
 const MAP_QUERY =
   "Veer+Surendra+Sai+University+of+Technology,+Burla,+Odisha+768018";
@@ -25,6 +25,7 @@ export default function ReachUsSection({
   sectionId = "reach-us",
 }) {
   const sectionRef = useRef(null);
+  useSectionScrollVar(sectionRef, { startOffset: 0.94, endOffset: 0.32 });
   useEditorialReveal(sectionRef);
   const [mapMode, setMapMode] = useState("satellite");
   const customMapUrl = contact?.mapEmbedUrl?.trim() || "";

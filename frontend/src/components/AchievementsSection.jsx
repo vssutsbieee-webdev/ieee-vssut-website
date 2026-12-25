@@ -6,10 +6,11 @@ import {
   ArrowUpRightIcon,
   TrophyIcon,
 } from "./Icons.jsx";
-import { useEditorialReveal } from "../utils/scrollMotion.js";
+import { useEditorialReveal, useSectionScrollVar } from "../utils/scrollMotion.js";
 
 export default function AchievementsSection({ items = [] }) {
   const sectionRef = useRef(null);
+  useSectionScrollVar(sectionRef, { startOffset: 0.94, endOffset: 0.32 });
   useEditorialReveal(sectionRef);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);

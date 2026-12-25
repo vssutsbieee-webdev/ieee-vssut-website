@@ -8483,20 +8483,64 @@
   z-index: 1;
 }
 
-.home-page--scroll-story .section--white {
-  background-color: rgba(255, 255, 255, 0.72);
-}
-
+.home-page--scroll-story .section--white,
 .home-page--scroll-story .section--tint {
-  background-color: rgba(239, 246, 250, 0.72);
+  background-color: transparent;
 }
 
-[data-theme="dark"] .home-page--scroll-story .section--white {
-  background-color: rgba(7, 25, 43, 0.72);
-}
-
+[data-theme="dark"] .home-page--scroll-story .section--white,
 [data-theme="dark"] .home-page--scroll-story .section--tint {
-  background-color: rgba(9, 36, 59, 0.72);
+  background-color: transparent;
+}
+
+@property --ieee-ground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+.home-page--scroll-story {
+  --ieee-ground: #ffffff;
+  background-color: var(--ieee-ground);
+  transition: --ieee-ground 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-page--scroll-story[data-active-ground="navy"] {
+  --ieee-ground: #eff6fa;
+}
+
+.home-page--scroll-story[data-active-ground="white"] {
+  --ieee-ground: #ffffff;
+}
+
+.home-page--scroll-story[data-active-ground="ice"] {
+  --ieee-ground: #eff6fa;
+}
+
+.home-page--scroll-story[data-active-ground="blue"] {
+  --ieee-ground: #dceef8;
+}
+
+.home-page--scroll-story[data-active-ground="sky"] {
+  --ieee-ground: #bfe3f7;
+}
+
+[data-theme="dark"] .home-page--scroll-story {
+  --ieee-ground: #07192b;
+}
+
+[data-theme="dark"] .home-page--scroll-story[data-active-ground="navy"],
+[data-theme="dark"] .home-page--scroll-story[data-active-ground="white"] {
+  --ieee-ground: #07192b;
+}
+
+[data-theme="dark"] .home-page--scroll-story[data-active-ground="ice"] {
+  --ieee-ground: #09243b;
+}
+
+[data-theme="dark"] .home-page--scroll-story[data-active-ground="blue"],
+[data-theme="dark"] .home-page--scroll-story[data-active-ground="sky"] {
+  --ieee-ground: #0b3a5e;
 }
 
 .ambient-backdrop {
@@ -8510,25 +8554,21 @@
 .ambient-backdrop__gradient {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    #ffffff 0%,
-    #eff6fa 32%,
-    #dceef8 66%,
-    #bfe3f7 100%
+  background: radial-gradient(
+    ellipse 90% 60% at 50% 15%,
+    rgba(191, 227, 247, 0.35) 0%,
+    transparent 70%
   );
-  opacity: calc(0.55 + var(--scroll-progress, 0) * 0.45);
-  transition: opacity 0.2s linear;
+  opacity: 0.75;
 }
 
 [data-theme="dark"] .ambient-backdrop__gradient {
-  background: linear-gradient(
-    180deg,
-    #07192b 0%,
-    #09243b 48%,
-    #0b3a5e 100%
+  background: radial-gradient(
+    ellipse 90% 60% at 50% 15%,
+    rgba(0, 98, 155, 0.28) 0%,
+    transparent 70%
   );
-  opacity: 1;
+  opacity: 0.9;
 }
 
 .ambient-backdrop__grid {
@@ -10360,4 +10400,233 @@ h1[data-text-anim="ready"],
 .editorial-reveal[data-reveal="visible"] .overview__img,
 .editorial-reveal[data-reveal="visible"] .gallery-tile__img {
   transform: scale(1);
+}
+
+/* ==========================================================================
+   Crew/Stuket-Inspired Professional Scroll Choreography
+   ========================================================================== */
+
+/* 1. Adaptive Sticky-to-Floating-Pill Navbar (Desktop) */
+@media (min-width: 961px) {
+  .primary-nav {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    transition: max-width 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      margin 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-radius 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      top 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .primary-nav--floating {
+    top: 10px;
+    max-width: min(1180px, calc(100% - 32px));
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 12px 32px rgba(9, 36, 59, 0.14);
+    border: 1px solid rgba(0, 98, 155, 0.18);
+  }
+
+  [data-theme="dark"] .primary-nav--floating {
+    background-color: rgba(9, 36, 59, 0.9);
+    border-color: rgba(56, 189, 248, 0.24);
+    box-shadow: 0 12px 34px rgba(2, 10, 20, 0.52);
+  }
+}
+
+/* 2. Pure CSS Scroll-Driven Staggered Card Rise (view() timeline) */
+@supports (animation-timeline: view()) {
+  @keyframes ieeeCardRise {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 44px, 0) scale(0.97);
+    }
+    45% {
+      opacity: 1;
+      transform: translate3d(0, 14px, 0) scale(1);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  .home-page--scroll-story .quick-links__item,
+  .home-page--scroll-story .events-split__col,
+  .home-page--scroll-story .gallery-wall-3d__slot,
+  .home-page--scroll-story .reach-us__detail-card {
+    animation: ieeeCardRise linear both;
+    animation-timeline: view();
+    animation-range: entry 4% cover 24%;
+  }
+
+  .home-page--scroll-story .quick-links__item:nth-child(2),
+  .home-page--scroll-story .events-split__col:nth-child(2),
+  .home-page--scroll-story .gallery-wall-3d__slot:nth-child(2),
+  .home-page--scroll-story .reach-us__detail-card:nth-child(2) {
+    animation-range: entry 8% cover 28%;
+  }
+
+  .home-page--scroll-story .quick-links__item:nth-child(3),
+  .home-page--scroll-story .gallery-wall-3d__slot:nth-child(3) {
+    animation-range: entry 12% cover 32%;
+  }
+
+  .home-page--scroll-story .gallery-wall-3d__slot:nth-child(4) {
+    animation-range: entry 6% cover 26%;
+  }
+
+  .home-page--scroll-story .gallery-wall-3d__slot:nth-child(5) {
+    animation-range: entry 10% cover 30%;
+  }
+
+  .home-page--scroll-story .gallery-wall-3d__slot:nth-child(6) {
+    animation-range: entry 14% cover 34%;
+  }
+}
+
+/* 3. Sticky Split-Screen Editorial Stage on Desktop */
+@media (min-width: 1024px) {
+  .overview--scroll-3d .overview__copy,
+  .reach-us .reach-us__copy {
+    position: sticky;
+    top: 92px;
+  }
+}
+
+/* 4. Dual Opposite-Direction Technical Domain Marquee */
+.domain-marquee {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding: 20px 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: rgba(239, 246, 250, 0.78);
+  display: grid;
+  gap: 12px;
+}
+
+[data-theme="dark"] .domain-marquee {
+  background: rgba(8, 30, 50, 0.78);
+  border-color: rgba(125, 211, 252, 0.14);
+}
+
+.domain-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: ieeeMarqueeLeft 36s linear infinite;
+  will-change: transform;
+}
+
+.domain-marquee__track--reverse {
+  animation: ieeeMarqueeRight 40s linear infinite;
+}
+
+.domain-marquee:hover .domain-marquee__track {
+  animation-play-state: paused;
+}
+
+.domain-marquee__list {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  list-style: none;
+  margin: 0;
+  padding: 0 11px;
+}
+
+.domain-marquee__item {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-navy-deep);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.domain-marquee__item::after {
+  content: "◆";
+  font-size: 9px;
+  color: var(--color-ieee-blue);
+  opacity: 0.7;
+}
+
+[data-theme="dark"] .domain-marquee__item {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .domain-marquee__item::after {
+  color: #38bdf8;
+}
+
+.domain-marquee__pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 98, 155, 0.24);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--color-ieee-blue);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .domain-marquee__pill {
+  background: rgba(13, 34, 56, 0.92);
+  border-color: rgba(56, 189, 248, 0.28);
+  color: #7dd3fc;
+}
+
+@keyframes ieeeMarqueeLeft {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes ieeeMarqueeRight {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Continuous Scroll-Driven Section Stage Transitions (Reversible) */
+.home-page--scroll-story > section:not(#home) > .container,
+.membership.editorial-reveal > .membership__inner {
+  transform: translate3d(0, calc((1 - var(--sec-progress, 1)) * 42px), 0)
+    scale(calc(0.955 + var(--sec-progress, 1) * 0.045));
+  opacity: calc(0.18 + var(--sec-progress, 1) * 0.82);
+  transform-origin: center top;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page--scroll-story > section:not(#home) > .container,
+  .membership.editorial-reveal > .membership__inner {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .domain-marquee__track,
+  .domain-marquee__track--reverse,
+  .home-page--scroll-story .quick-links__item,
+  .home-page--scroll-story .events-split__col,
+  .home-page--scroll-story .gallery-wall-3d__slot,
+  .home-page--scroll-story .reach-us__detail-card {
+    animation: none !important;
+  }
 }

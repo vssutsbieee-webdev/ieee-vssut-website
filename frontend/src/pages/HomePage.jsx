@@ -3,6 +3,7 @@ import AchievementsSection from "../components/AchievementsSection.jsx";
 import AmbientBackdrop from "../components/AmbientBackdrop.jsx";
 import BranchOverview from "../components/BranchOverview.jsx";
 import CircuitDivider from "../components/CircuitDivider.jsx";
+import DomainMarquee from "../components/DomainMarquee.jsx";
 import EventsSection from "../components/EventsSection.jsx";
 import GalleryPreviewSection from "../components/GalleryPreviewSection.jsx";
 import HeroSlider from "../components/HeroSlider.jsx";
@@ -36,6 +37,40 @@ export default function HomePage() {
   const [contact, setContact] = useState(null);
   const [societiesCount, setSocietiesCount] = useState(6);
   const [membersCount, setMembersCount] = useState(0);
+  const [activeGround, setActiveGround] = useState("white");
+
+  // Smoothly crossfade full-canvas ground color as sections enter viewport
+  useEffect(() => {
+    const sections = Array.from(
+      document.querySelectorAll(".home-page--scroll-story > section[id]")
+    );
+    if (sections.length === 0 || !("IntersectionObserver" in window)) return undefined;
+
+    const groundById = {
+      home: "navy",
+      about: "white",
+      events: "ice",
+      gallery: "white",
+      achievements: "blue",
+      sponsors: "white",
+      "reach-us": "sky",
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible?.target?.id && groundById[visible.target.id]) {
+          setActiveGround(groundById[visible.target.id]);
+        }
+      },
+      { threshold: [0.25, 0.5], rootMargin: "-15% 0px -15% 0px" }
+    );
+
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, [homeLoading, events.length, gallery.length, achievements.length, sponsors.length]);
 
   // Ensure opening/reloading the homepage always starts framed on the hero slider
   useEffect(() => {
@@ -130,12 +165,16 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="events-page home-page home-page--scroll-story">
+    <div
+      className="events-page home-page home-page--scroll-story"
+      data-active-ground={activeGround}
+    >
       <AmbientBackdrop />
       <ScrollCircuitSpine />
       <HeroSlider slides={homeContent?.slides || []} loading={homeLoading} />
       <NextEventCountdown events={events} />
       <BranchOverview content={homeContent} />
+      <DomainMarquee />
       <CircuitDivider />
       <EventsSection events={events} />
       <CircuitDivider />

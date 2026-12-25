@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { useEditorialReveal } from "../utils/scrollMotion.js";
+import { useEditorialReveal, useSectionScrollVar } from "../utils/scrollMotion.js";
 
 function LogoGroup({ label, items }) {
   if (!items || items.length === 0) return null;
@@ -48,6 +48,7 @@ function LogoGroup({ label, items }) {
 
 export default function SponsorsSection({ items = [] }) {
   const sectionRef = useRef(null);
+  useSectionScrollVar(sectionRef, { startOffset: 0.94, endOffset: 0.35 });
   useEditorialReveal(sectionRef);
   const visibleItems = (items || []).filter((it) => it && it.visible !== false);
   if (visibleItems.length === 0) return null;

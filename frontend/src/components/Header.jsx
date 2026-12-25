@@ -45,6 +45,7 @@ export default function Header() {
   const [searchIndex, setSearchIndex] = useState(null);
   const [searchLoading, setSearchLoading] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [navFloating, setNavFloating] = useState(false);
   const fetchedRef = useRef(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -58,6 +59,15 @@ export default function Header() {
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setNavFloating(window.scrollY > 140);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!mobileMenuOpen) return undefined;
@@ -376,7 +386,9 @@ export default function Header() {
       {/* 3. Primary Navigation + Auth Controls */}
       <nav
         aria-label="Primary navigation"
-        className={`primary-nav ${mobileMenuOpen ? "primary-nav--open" : ""}`}
+        className={`primary-nav ${mobileMenuOpen ? "primary-nav--open" : ""} ${
+          navFloating ? "primary-nav--floating" : ""
+        }`}
       >
         <div className="container primary-nav__bar">
           <div className="primary-nav__inner">

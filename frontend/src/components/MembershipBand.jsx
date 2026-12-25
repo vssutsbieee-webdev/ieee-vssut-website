@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 import { ArrowUpRightIcon } from "./Icons.jsx";
-import { useEditorialReveal } from "../utils/scrollMotion.js";
+import { useEditorialReveal, useSectionScrollVar } from "../utils/scrollMotion.js";
 
 export default function MembershipBand() {
   const sectionRef = useRef(null);
+  useSectionScrollVar(sectionRef, { startOffset: 0.95, endOffset: 0.42 });
   useEditorialReveal(sectionRef);
   const [flipped, setFlipped] = useState(false);
 
