@@ -40,6 +40,8 @@ export default function EventRegistrationsModal({ event, onClose }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const scanTimerRef = useRef(null);
+  const certPreviewRef = useRef(null);
+  const certDragRef = useRef({ active: false, field: "" });
   const [issuingCerts, setIssuingCerts] = useState(false);
   const [showCertStudio, setShowCertStudio] = useState(false);
   const [savingTpl, setSavingTpl] = useState(false);
@@ -128,7 +130,37 @@ export default function EventRegistrationsModal({ event, onClose }) {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    const startCertDrag = (field) => (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    certDragRef.current = { active: true, field };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore unsupported pointer capture
+    }
+  };
+
+  const moveCertDrag = (e) => {
+    const { active, field } = certDragRef.current;
+    if (!active || !field) return;
+    const rect = certPreviewRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return;
+    const xPct = Math.max(4, Math.min(96, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+    const yPct = Math.max(4, Math.min(96, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+    setTpl((p) => {
+      if (field === "name") return { ...p, nameX: xPct, nameY: yPct };
+      if (field === "id") return { ...p, idX: xPct, idY: yPct };
+      if (field === "qr") return { ...p, qrX: xPct, qrY: yPct };
+      return p;
+    });
+  };
+
+  const endCertDrag = () => {
+    certDragRef.current = { active: false, field: "" };
+  };
+
+  return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
   const handleExportCsv = async () => {
@@ -402,6 +434,36 @@ export default function EventRegistrationsModal({ event, onClose }) {
     confirmText.trim() === "DELETE" ||
     confirmText.trim().toLowerCase() === String(event?.title || "").trim().toLowerCase();
 
+  const startCertDrag = (field) => (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    certDragRef.current = { active: true, field };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore unsupported pointer capture
+    }
+  };
+
+  const moveCertDrag = (e) => {
+    const { active, field } = certDragRef.current;
+    if (!active || !field) return;
+    const rect = certPreviewRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return;
+    const xPct = Math.max(4, Math.min(96, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+    const yPct = Math.max(4, Math.min(96, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+    setTpl((p) => {
+      if (field === "name") return { ...p, nameX: xPct, nameY: yPct };
+      if (field === "id") return { ...p, idX: xPct, idY: yPct };
+      if (field === "qr") return { ...p, qrX: xPct, qrY: yPct };
+      return p;
+    });
+  };
+
+  const endCertDrag = () => {
+    certDragRef.current = { active: false, field: "" };
+  };
+
   return (
     <div
       className="upload-modal-backdrop"
@@ -551,33 +613,13 @@ export default function EventRegistrationsModal({ event, onClose }) {
               {tpl.templateUrl && (
                 <>
                   <p className="section-subtitle" style={{ margin: 0, fontSize: "0.82rem" }}>
-                    Tip: Remove placeholder text like <code>{"{{Full Name}}"}</code> or{" "}
-                    <code>{"{{Certificate ID}}"}</code> from your Google Slide so the
-                    generated name and ID appear cleanly without overlapping.
+                    Drag <strong>Sample Participant Name</strong>,{" "}
+                    <strong>Certificate ID</strong>, or <strong>QR</strong> directly
+                    on the preview with your mouse. Remove{" "}
+                    <code>{"{{Full Name}}"}</code> / <code>{"{{Certificate ID}}"}</code>{" "}
+                    from your Google Slide so they appear cleanly.
                   </p>
                   <div className="editor-grid-2">
-                    <div className="form-field">
-                      <label htmlFor="cert-name-x">Name X ({tpl.nameX}%)</label>
-                      <input
-                        id="cert-name-x"
-                        type="range"
-                        min="5"
-                        max="95"
-                        value={tpl.nameX}
-                        onChange={(e) => setTpl((p) => ({ ...p, nameX: Number(e.target.value) }))}
-                      />
-                    </div>
-                    <div className="form-field">
-                      <label htmlFor="cert-name-y">Name Y ({tpl.nameY}%)</label>
-                      <input
-                        id="cert-name-y"
-                        type="range"
-                        min="5"
-                        max="95"
-                        value={tpl.nameY}
-                        onChange={(e) => setTpl((p) => ({ ...p, nameY: Number(e.target.value) }))}
-                      />
-                    </div>
                     <div className="form-field">
                       <label htmlFor="cert-font-size">Name Font Size ({tpl.fontSize}px)</label>
                       <input
@@ -609,9 +651,31 @@ export default function EventRegistrationsModal({ event, onClose }) {
                         style={{ height: "40px", padding: "4px" }}
                       />
                     </div>
+                    <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap" }}>
+                      <label className="admin-perm-check">
+                        <input
+                          type="checkbox"
+                          checked={tpl.showId !== false}
+                          onChange={(e) => setTpl((p) => ({ ...p, showId: e.target.checked }))}
+                        />
+                        <span>Show Certificate ID</span>
+                      </label>
+                      <label className="admin-perm-check">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(tpl.showQr)}
+                          onChange={(e) => setTpl((p) => ({ ...p, showQr: e.target.checked }))}
+                        />
+                        <span>Show QR</span>
+                      </label>
+                    </div>
                   </div>
 
                   <div
+                    ref={certPreviewRef}
+                    onPointerMove={moveCertDrag}
+                    onPointerUp={endCertDrag}
+                    onPointerCancel={endCertDrag}
                     style={{
                       position: "relative",
                       width: "100%",
@@ -620,14 +684,19 @@ export default function EventRegistrationsModal({ event, onClose }) {
                       borderRadius: "8px",
                       overflow: "hidden",
                       border: "1px solid var(--color-border-strong)",
+                      userSelect: "none",
+                      WebkitUserSelect: "none",
                     }}
                   >
                     <img
                       src={normalizePreviewTemplateUrl(tpl.templateUrl)}
                       alt="Certificate template preview"
-                      style={{ width: "100%", display: "block" }}
+                      draggable={false}
+                      style={{ width: "100%", display: "block", pointerEvents: "none" }}
                     />
                     <span
+                      onPointerDown={startCertDrag("name")}
+                      title="Drag to position Name"
                       style={{
                         position: "absolute",
                         left: `${tpl.nameX}%`,
@@ -637,13 +706,19 @@ export default function EventRegistrationsModal({ event, onClose }) {
                         fontWeight: 700,
                         fontSize: "clamp(14px, 2.4vw, 26px)",
                         whiteSpace: "nowrap",
-                        pointerEvents: "none",
+                        cursor: "move",
+                        touchAction: "none",
+                        padding: "2px 6px",
+                        border: "1px dashed rgba(2, 132, 199, 0.7)",
+                        borderRadius: "4px",
                       }}
                     >
                       Sample Participant Name
                     </span>
-                    {tpl.showId && (
+                    {tpl.showId !== false && (
                       <span
+                        onPointerDown={startCertDrag("id")}
+                        title="Drag to position Certificate ID"
                         style={{
                           position: "absolute",
                           left: `${tpl.idX}%`,
@@ -652,14 +727,21 @@ export default function EventRegistrationsModal({ event, onClose }) {
                           color: tpl.idColor || tpl.color,
                           fontSize: "10px",
                           fontFamily: "monospace",
-                          pointerEvents: "none",
+                          whiteSpace: "nowrap",
+                          cursor: "move",
+                          touchAction: "none",
+                          padding: "2px 6px",
+                          border: "1px dashed rgba(2, 132, 199, 0.7)",
+                          borderRadius: "4px",
                         }}
                       >
                         Certificate ID: IEEE-VSSUT-SAMPLE
                       </span>
                     )}
-                    {tpl.showQr && (
+                    {Boolean(tpl.showQr) && (
                       <div
+                        onPointerDown={startCertDrag("qr")}
+                        title="Drag to position QR"
                         style={{
                           position: "absolute",
                           left: `${tpl.qrX}%`,
@@ -674,7 +756,8 @@ export default function EventRegistrationsModal({ event, onClose }) {
                           fontSize: "10px",
                           fontWeight: 700,
                           color: "#0a2540",
-                          pointerEvents: "none",
+                          cursor: "move",
+                          touchAction: "none",
                         }}
                       >
                         QR
