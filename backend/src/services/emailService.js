@@ -46,7 +46,7 @@ function escapeHtml(str) {
  * Sends email via Resend HTTP API (if RESEND_API_KEY is set) or Nodemailer SMTP.
  * Returns { sent: boolean, provider?: string, reason?: string }.
  */
-export async function sendEmail({ to, subject, text, html }) {
+export async function sendEmail({ to, subject, text, html, attachments = [] }) {
   if (!to || !subject) {
     return { sent: false, reason: "missing_to_or_subject" };
   }
@@ -58,13 +58,22 @@ export async function sendEmail({ to, subject, text, html }) {
 
   if (isResendConfigured()) {
     try {
+      const payload = { from, to: [to], subject, text, html };
+      if (Array.isArray(attachments) && attachments.length > 0) {
+        payload.attachments = attachments.map((att) => ({
+          filename: att.filename,
+          content: Buffer.isBuffer(att.content)
+            ? att.content.toString("base64")
+            : att.content,
+        }));
+      }
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ from, to: [to], subject, text, html }),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) {
         const body = await res.text().catch(() => "");
@@ -79,7 +88,11 @@ export async function sendEmail({ to, subject, text, html }) {
   if (isSmtpConfigured()) {
     try {
       const transporter = getTransporter();
-      await transporter.sendMail({ from, to, subject, text, html });
+      const mailOptions = { from, to, subject, text, html };
+      if (Array.isArray(attachments) && attachments.length > 0) {
+        mailOptions.attachments = attachments;
+      }
+      await transporter.sendMail(mailOptions);
       return { sent: true, provider: "smtp" };
     } catch (err) {
       return { sent: false, provider: "smtp", reason: err.message };

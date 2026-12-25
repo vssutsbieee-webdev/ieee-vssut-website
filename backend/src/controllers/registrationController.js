@@ -209,7 +209,7 @@ export async function submitRegistration(req, res) {
 
 async function attachCertificateStatus(eventId, items) {
   const certs = await Certificate.find({ eventId })
-    .select("userId registrationId certificateId unlocked issuedAt")
+    .select("userId registrationId certificateId unlocked issuedAt emailedAt")
     .lean();
   const byRegId = new Map();
   const byUserId = new Map();
@@ -230,6 +230,7 @@ async function attachCertificateStatus(eventId, items) {
       certificateIssued,
       certificateId: certificateIssued ? cert.certificateId || "" : "",
       certificateIssuedAt: certificateIssued ? cert.issuedAt || null : null,
+      certificateEmailedAt: certificateIssued ? cert.emailedAt || null : null,
     };
   });
 }
@@ -253,6 +254,7 @@ export async function listEventRegistrations(req, res) {
         mode: event.mode || "Offline",
         status: event.status,
         customFields: event.customFields || [],
+        certificateTemplate: event.certificateTemplate || {},
       },
       total: items.length,
       items,

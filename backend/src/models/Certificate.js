@@ -35,6 +35,7 @@ const certificateSchema = new mongoose.Schema(
     },
     unlocked: { type: Boolean, default: true },
     issuedAt: { type: Date, default: Date.now },
+    emailedAt: { type: Date, default: null },
     issuedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

@@ -1,4 +1,4 @@
-const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+export const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 const TOKEN_KEY = "ieee_vssut_token";
 
 export function getStoredToken() {

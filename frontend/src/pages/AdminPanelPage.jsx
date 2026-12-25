@@ -265,6 +265,273 @@ function ArchiveCleanupPanel({ onDeleted }) {
   );
 }
 
+function NewsletterNotifyPanel() {
+  const [open, setOpen] = useState(false);
+  const [subscribers, setSubscribers] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [loadingSubs, setLoadingSubs] = useState(false);
+  const [showSubs, setShowSubs] = useState(false);
+
+  const [audience, setAudience] = useState("subscribers");
+  const [eventId, setEventId] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [statusMsg, setStatusMsg] = useState({ type: "", text: "" });
+
+  const loadPanelData = useCallback(async () => {
+    setLoadingSubs(true);
+    try {
+      const [subRes, evRes] = await Promise.all([
+        apiRequest("/api/newsletter/subscribers"),
+        apiRequest("/api/events"),
+      ]);
+      if (Array.isArray(subRes?.items)) setSubscribers(subRes.items);
+      if (Array.isArray(evRes?.items)) {
+        setEvents(evRes.items);
+        if (!eventId && evRes.items[0]?._id) {
+          setEventId(evRes.items[0]._id);
+        }
+      }
+    } catch (err) {
+      setStatusMsg({
+        type: "error",
+        text: err.message || "Failed to load subscribers or events.",
+      });
+    } finally {
+      setLoadingSubs(false);
+    }
+  }, [eventId]);
+
+  const handleToggle = () => {
+    const next = !open;
+    setOpen(next);
+    if (next) loadPanelData();
+  };
+
+  const handleSend = async (e) => {
+    e.preventDefault();
+    if (audience === "event_registrants" && !eventId) {
+      setStatusMsg({ type: "error", text: "Please select an event." });
+      return;
+    }
+    setSending(true);
+    setStatusMsg({ type: "", text: "" });
+    try {
+      const escaped = message
+        .trim()
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\n/g, "<br/>");
+      const html = `<div style="font-family:sans-serif;line-height:1.6;color:#0f172a">${escaped}</div>`;
+
+      const res = await apiRequest("/api/newsletter/notify", {
+        method: "POST",
+        body: {
+          audience,
+          eventId: audience === "event_registrants" ? eventId : "",
+          subject: subject.trim(),
+          html,
+        },
+      });
+      setStatusMsg({
+        type: "success",
+        text: `Notification sent to ${res.sent ?? 0} of ${res.targeted ?? 0} recipient(s).`,
+      });
+      setSubject("");
+      setMessage("");
+    } catch (err) {
+      setStatusMsg({
+        type: "error",
+        text: err.message || "Failed to send email notification.",
+      });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="panel-card">
+      <div className="editor-section-head">
+        <div>
+          <span className="eyebrow">EMAIL &amp; RESEND NOTIFICATIONS</span>
+          <h2 className="panel-card__title">
+            Newsletter &amp; Targeted Notifications
+          </h2>
+          <p className="section-subtitle">
+            Compose and send bulk email updates via Resend/SMTP to newsletter
+            subscribers or specific event registrants.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn btn--secondary"
+          onClick={handleToggle}
+        >
+          {open ? "Hide Panel" : "Open Notification Center"}
+        </button>
+      </div>
+
+      {open && (
+        <div style={{ display: "grid", gap: "1rem", marginTop: "0.5rem" }}>
+          {statusMsg.text && (
+            <div
+              className={`alert alert--${statusMsg.type}`}
+              role={statusMsg.type === "error" ? "alert" : "status"}
+            >
+              {statusMsg.text}
+            </div>
+          )}
+
+          <div className="editor-subcard">
+            <div className="editor-section-head">
+              <div>
+                <strong>
+                  Active Subscribers:{" "}
+                  {loadingSubs ? "Loading…" : subscribers.length}
+                </strong>
+              </div>
+              <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => setShowSubs((prev) => !prev)}
+                  disabled={loadingSubs || subscribers.length === 0}
+                >
+                  {showSubs ? "Hide List" : "View Subscribers"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={loadPanelData}
+                  disabled={loadingSubs}
+                >
+                  Refresh
+                </button>
+              </div>
+            </div>
+
+            {showSubs && subscribers.length > 0 && (
+              <div
+                style={{
+                  maxHeight: "180px",
+                  overflowY: "auto",
+                  display: "grid",
+                  gap: "0.35rem",
+                  paddingTop: "0.5rem",
+                }}
+              >
+                {subscribers.map((s) => (
+                  <div
+                    key={s._id || s.email}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      gap: "0.5rem",
+                      fontSize: "0.85rem",
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <span>
+                      {s.email}
+                      {s.name ? ` (${s.name})` : ""}
+                    </span>
+                    <span style={{ opacity: 0.7 }}>
+                      {s.createdAt
+                        ? new Date(s.createdAt).toLocaleDateString()
+                        : ""}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <form
+            onSubmit={handleSend}
+            className="editor-subcard"
+            style={{ display: "grid", gap: "0.9rem" }}
+          >
+            <div className="editor-grid-2">
+              <div className="form-field">
+                <label htmlFor="notify-audience">Target Audience</label>
+                <select
+                  id="notify-audience"
+                  value={audience}
+                  onChange={(e) => setAudience(e.target.value)}
+                >
+                  <option value="subscribers">
+                    All Newsletter Subscribers ({subscribers.length})
+                  </option>
+                  <option value="event_registrants">
+                    Specific Event Registrants
+                  </option>
+                </select>
+              </div>
+
+              {audience === "event_registrants" && (
+                <div className="form-field">
+                  <label htmlFor="notify-event">Select Event</label>
+                  <select
+                    id="notify-event"
+                    value={eventId}
+                    onChange={(e) => setEventId(e.target.value)}
+                  >
+                    {events.length === 0 ? (
+                      <option value="">No events available</option>
+                    ) : (
+                      events.map((ev) => (
+                        <option key={ev._id} value={ev._id}>
+                          {ev.title}
+                        </option>
+                      ))
+                    )}
+                  </select>
+                </div>
+              )}
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="notify-subject">Email Subject</label>
+              <input
+                id="notify-subject"
+                type="text"
+                required
+                placeholder="e.g., IEEE VSSUT SB — Upcoming Workshop Reminder"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="notify-message">Message</label>
+              <textarea
+                id="notify-message"
+                rows={4}
+                required
+                placeholder="Write your announcement or update…"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+              />
+            </div>
+
+            <div className="form-actions">
+              <button
+                type="submit"
+                className="btn btn--primary"
+                disabled={sending}
+              >
+                {sending ? "Sending…" : "Send Email Notification"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ActivityAndApplicationsPanel() {
   const [logs, setLogs] = useState([]);
   const [apps, setApps] = useState([]);
@@ -688,6 +955,8 @@ export default function AdminPanelPage() {
           )}
 
           {hasPermission("contact") && <ContactInboxPanel />}
+
+          <NewsletterNotifyPanel />
 
           <ActivityAndApplicationsPanel />
 

@@ -25,7 +25,31 @@ export default function EventRegistrationsModal({ event, onClose }) {
   const streamRef = useRef(null);
   const scanTimerRef = useRef(null);
   const [issuingCerts, setIssuingCerts] = useState(false);
+  const [showCertStudio, setShowCertStudio] = useState(false);
+  const [savingTpl, setSavingTpl] = useState(false);
+  const [certCheckedInOnly, setCertCheckedInOnly] = useState(false);
+  const [certSendEmail, setCertSendEmail] = useState(true);
+  const [certRole, setCertRole] = useState("Participant");
+  const [certBatchLimit, setCertBatchLimit] = useState(90);
+  const [tpl, setTpl] = useState({
+    templateUrl: "",
+    nameX: 50,
+    nameY: 50,
+    fontSize: 36,
+    color: "#0a2540",
+    showRole: false,
+    roleX: 50,
+    roleY: 60,
+    showId: true,
+    idX: 18,
+    idY: 90,
+    showQr: true,
+    qrX: 86,
+    qrY: 82,
+    qrSize: 96,
+  });
   const [showAnnouncementForm, setShowAnnouncementForm] = useState(false);
+  const [announcements, setAnnouncements] = useState([]);
   const [annTitle, setAnnTitle] = useState("");
   const [annMessage, setAnnMessage] = useState("");
   const [annNotify, setAnnNotify] = useState(false);
@@ -40,6 +64,9 @@ export default function EventRegistrationsModal({ event, onClose }) {
     try {
       const res = await apiRequest(`/api/events/${encodeURIComponent(eventId)}/registrations`);
       setData(res);
+      if (res?.event?.certificateTemplate) {
+        setTpl((prev) => ({ ...prev, ...res.event.certificateTemplate }));
+      }
     } catch (err) {
       setError(err.message || "Failed to load registrations.");
     } finally {
@@ -47,9 +74,20 @@ export default function EventRegistrationsModal({ event, onClose }) {
     }
   }, [eventId]);
 
+  const loadAnnouncements = useCallback(async () => {
+    if (!eventId) return;
+    try {
+      const res = await apiRequest(`/api/announcements/event/${encodeURIComponent(eventId)}`);
+      if (Array.isArray(res?.items)) setAnnouncements(res.items);
+    } catch {
+      // Ignore transient load error
+    }
+  }, [eventId]);
+
   useEffect(() => {
     loadRegistrations();
-  }, [loadRegistrations]);
+    loadAnnouncements();
+  }, [loadRegistrations, loadAnnouncements]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -228,16 +266,40 @@ export default function EventRegistrationsModal({ event, onClose }) {
     }
   };
 
+  const handleSaveTemplate = async (e) => {
+    e.preventDefault();
+    setSavingTpl(true);
+    setError("");
+    setNotice("");
+    try {
+      await apiRequest(`/api/certificates/template/${encodeURIComponent(event._id || eventId)}`, {
+        method: "PUT",
+        body: tpl,
+      });
+      setNotice("Certificate template saved!");
+      await loadRegistrations();
+    } catch (err) {
+      setError(err.message || "Failed to save certificate template.");
+    } finally {
+      setSavingTpl(false);
+    }
+  };
+
   const handleIssueCertificates = async () => {
     setIssuingCerts(true);
     setError("");
     setNotice("");
     try {
       const res = await apiRequest(
-        `/api/certificates/issue/${encodeURIComponent(eventId)}`,
+        `/api/certificates/issue/${encodeURIComponent(event._id || eventId)}`,
         {
           method: "POST",
-          body: { checkedInOnly: false },
+          body: {
+            checkedInOnly: certCheckedInOnly,
+            role: certRole,
+            sendEmailNow: certSendEmail,
+            batchLimit: Number(certBatchLimit) || 90,
+          },
         }
       );
       setNotice(res.message || "Certificates issued!");
@@ -271,10 +333,25 @@ export default function EventRegistrationsModal({ event, onClose }) {
       setAnnMessage("");
       setAnnNotify(false);
       setShowAnnouncementForm(false);
+      await loadAnnouncements();
     } catch (err) {
       setError(err.message || "Failed to post announcement.");
     } finally {
       setPostingAnn(false);
+    }
+  };
+
+  const handleDeleteAnnouncement = async (annId) => {
+    setError("");
+    setNotice("");
+    try {
+      await apiRequest(`/api/announcements/${encodeURIComponent(annId)}`, {
+        method: "DELETE",
+      });
+      setNotice("Announcement deleted.");
+      await loadAnnouncements();
+    } catch (err) {
+      setError(err.message || "Failed to delete announcement.");
     }
   };
 
@@ -341,10 +418,10 @@ export default function EventRegistrationsModal({ event, onClose }) {
           <button
             type="button"
             className="btn btn--secondary"
-            disabled={issuingCerts || items.length === 0}
-            onClick={handleIssueCertificates}
+            disabled={items.length === 0}
+            onClick={() => setShowCertStudio((prev) => !prev)}
           >
-            {issuingCerts ? "Issuing…" : "Issue Certificates"}
+            {showCertStudio ? "Hide Certificate Studio" : "Certificates & Mail Merge"}
           </button>
 
           <button
@@ -406,42 +483,301 @@ export default function EventRegistrationsModal({ event, onClose }) {
           </div>
         )}
 
-        {showAnnouncementForm && (
-          <form
-            className="editor-subcard"
-            onSubmit={handlePostAnnouncement}
-            style={{ display: "grid", gap: "0.65rem" }}
-          >
-            <input
-              type="text"
-              required
-              placeholder="Announcement title…"
-              value={annTitle}
-              onChange={(e) => setAnnTitle(e.target.value)}
-            />
-            <textarea
-              rows={3}
-              required
-              placeholder="Announcement message…"
-              value={annMessage}
-              onChange={(e) => setAnnMessage(e.target.value)}
-            />
-            <label className="admin-perm-check">
-              <input
-                type="checkbox"
-                checked={annNotify}
-                onChange={(e) => setAnnNotify(e.target.checked)}
-              />
-              <span>Email all registered participants</span>
-            </label>
-            <button
-              type="submit"
-              className="btn btn--primary btn--sm"
-              disabled={postingAnn}
+        {showCertStudio && (
+          <div className="editor-subcard" style={{ display: "grid", gap: "1rem" }}>
+            <div className="editor-section-head">
+              <div>
+                <span className="card-kicker">INTEGRATED CERTIFICATE STUDIO</span>
+                <h4 style={{ margin: "0.2rem 0 0" }}>
+                  Template Design &amp; Phased Email Delivery
+                </h4>
+              </div>
+            </div>
+
+            <form onSubmit={handleSaveTemplate} style={{ display: "grid", gap: "0.85rem" }}>
+              <div className="form-field">
+                <label htmlFor="cert-tpl-url">
+                  Blank Template Image URL (PNG/JPG — leave blank for default IEEE VSSUT certificate)
+                </label>
+                <input
+                  id="cert-tpl-url"
+                  type="url"
+                  placeholder="https://res.cloudinary.com/.../certificate-blank.png"
+                  value={tpl.templateUrl}
+                  onChange={(e) => setTpl((p) => ({ ...p, templateUrl: e.target.value }))}
+                />
+              </div>
+
+              {tpl.templateUrl && (
+                <>
+                  <div className="editor-grid-2">
+                    <div className="form-field">
+                      <label htmlFor="cert-name-x">Name X ({tpl.nameX}%)</label>
+                      <input
+                        id="cert-name-x"
+                        type="range"
+                        min="5"
+                        max="95"
+                        value={tpl.nameX}
+                        onChange={(e) => setTpl((p) => ({ ...p, nameX: Number(e.target.value) }))}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="cert-name-y">Name Y ({tpl.nameY}%)</label>
+                      <input
+                        id="cert-name-y"
+                        type="range"
+                        min="5"
+                        max="95"
+                        value={tpl.nameY}
+                        onChange={(e) => setTpl((p) => ({ ...p, nameY: Number(e.target.value) }))}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="cert-font-size">Name Font Size ({tpl.fontSize}px)</label>
+                      <input
+                        id="cert-font-size"
+                        type="range"
+                        min="16"
+                        max="72"
+                        value={tpl.fontSize}
+                        onChange={(e) => setTpl((p) => ({ ...p, fontSize: Number(e.target.value) }))}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="cert-color">Text Color</label>
+                      <input
+                        id="cert-color"
+                        type="color"
+                        value={tpl.color}
+                        onChange={(e) => setTpl((p) => ({ ...p, color: e.target.value }))}
+                        style={{ height: "40px", padding: "4px" }}
+                      />
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      position: "relative",
+                      width: "100%",
+                      maxWidth: "680px",
+                      margin: "0 auto",
+                      borderRadius: "8px",
+                      overflow: "hidden",
+                      border: "1px solid var(--color-border-strong)",
+                    }}
+                  >
+                    <img
+                      src={tpl.templateUrl}
+                      alt="Certificate template preview"
+                      style={{ width: "100%", display: "block" }}
+                    />
+                    <span
+                      style={{
+                        position: "absolute",
+                        left: `${tpl.nameX}%`,
+                        top: `${tpl.nameY}%`,
+                        transform: "translate(-50%, -50%)",
+                        color: tpl.color,
+                        fontWeight: 700,
+                        fontSize: "clamp(14px, 2.4vw, 26px)",
+                        whiteSpace: "nowrap",
+                        pointerEvents: "none",
+                      }}
+                    >
+                      Sample Participant Name
+                    </span>
+                    {tpl.showId && (
+                      <span
+                        style={{
+                          position: "absolute",
+                          left: `${tpl.idX}%`,
+                          top: `${tpl.idY}%`,
+                          transform: "translate(-50%, -50%)",
+                          color: tpl.color,
+                          fontSize: "10px",
+                          fontFamily: "monospace",
+                          pointerEvents: "none",
+                        }}
+                      >
+                        ID: IEEE-VSSUT-SAMPLE
+                      </span>
+                    )}
+                    {tpl.showQr && (
+                      <div
+                        style={{
+                          position: "absolute",
+                          left: `${tpl.qrX}%`,
+                          top: `${tpl.qrY}%`,
+                          transform: "translate(-50%, -50%)",
+                          width: "48px",
+                          height: "48px",
+                          background: "#fff",
+                          border: "1px solid #0a2540",
+                          display: "grid",
+                          placeItems: "center",
+                          fontSize: "10px",
+                          fontWeight: 700,
+                          color: "#0a2540",
+                          pointerEvents: "none",
+                        }}
+                      >
+                        QR
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+
+              <div className="form-actions">
+                <button type="submit" className="btn btn--secondary btn--sm" disabled={savingTpl}>
+                  {savingTpl ? "Saving…" : "Save Template Settings"}
+                </button>
+              </div>
+            </form>
+
+            <div
+              style={{
+                borderTop: "1px solid var(--color-border)",
+                paddingTop: "0.85rem",
+                display: "grid",
+                gap: "0.75rem",
+              }}
             >
-              {postingAnn ? "Publishing…" : "Publish Announcement"}
-            </button>
-          </form>
+              <div className="editor-grid-2">
+                <div className="form-field">
+                  <label htmlFor="cert-role">Certificate Role</label>
+                  <select
+                    id="cert-role"
+                    value={certRole}
+                    onChange={(e) => setCertRole(e.target.value)}
+                  >
+                    <option value="Participant">Participant</option>
+                    <option value="Winner">Winner</option>
+                    <option value="Runner-Up">Runner-Up</option>
+                    <option value="Coordinator">Coordinator</option>
+                    <option value="Speaker">Speaker</option>
+                  </select>
+                </div>
+                <div className="form-field">
+                  <label htmlFor="cert-batch">Email Batch Limit (Resend free tier: ≤90/day)</label>
+                  <input
+                    id="cert-batch"
+                    type="number"
+                    min="1"
+                    max="200"
+                    value={certBatchLimit}
+                    onChange={(e) => setCertBatchLimit(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+                <label className="admin-perm-check">
+                  <input
+                    type="checkbox"
+                    checked={certCheckedInOnly}
+                    onChange={(e) => setCertCheckedInOnly(e.target.checked)}
+                  />
+                  <span>Checked-In Participants Only</span>
+                </label>
+                <label className="admin-perm-check">
+                  <input
+                    type="checkbox"
+                    checked={certSendEmail}
+                    onChange={(e) => setCertSendEmail(e.target.checked)}
+                  />
+                  <span>Attach PDF &amp; Email Next Batch</span>
+                </label>
+              </div>
+
+              <div className="form-actions">
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  disabled={issuingCerts || items.length === 0}
+                  onClick={handleIssueCertificates}
+                >
+                  {issuingCerts
+                    ? "Generating & Sending…"
+                    : certSendEmail
+                    ? `Issue & Email Next ${certBatchLimit} Certificates`
+                    : "Issue / Unlock Certificates on Website"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showAnnouncementForm && (
+          <div style={{ display: "grid", gap: "0.75rem" }}>
+            <form
+              className="editor-subcard"
+              onSubmit={handlePostAnnouncement}
+              style={{ display: "grid", gap: "0.75rem" }}
+            >
+              <div className="form-field">
+                <label htmlFor="ann-title">Announcement Title</label>
+                <input
+                  id="ann-title"
+                  type="text"
+                  required
+                  placeholder="Announcement title…"
+                  value={annTitle}
+                  onChange={(e) => setAnnTitle(e.target.value)}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="ann-message">Message</label>
+                <textarea
+                  id="ann-message"
+                  rows={3}
+                  required
+                  placeholder="Announcement message…"
+                  value={annMessage}
+                  onChange={(e) => setAnnMessage(e.target.value)}
+                />
+              </div>
+              <label className="admin-perm-check">
+                <input
+                  type="checkbox"
+                  checked={annNotify}
+                  onChange={(e) => setAnnNotify(e.target.checked)}
+                />
+                <span>Email all registered participants (via Resend/SMTP)</span>
+              </label>
+              <button
+                type="submit"
+                className="btn btn--primary btn--sm"
+                disabled={postingAnn}
+              >
+                {postingAnn ? "Publishing…" : "Publish Announcement"}
+              </button>
+            </form>
+
+            {announcements.length > 0 && (
+              <div className="editor-subcard" style={{ display: "grid", gap: "0.5rem" }}>
+                <strong>Posted Announcements ({announcements.length})</strong>
+                {announcements.map((a) => (
+                  <div key={a._id} className="editor-item-row">
+                    <div className="editor-item-row__info">
+                      <strong>{a.title}</strong>
+                      <span>{a.message}</span>
+                    </div>
+                    <div className="editor-item-row__actions">
+                      <button
+                        type="button"
+                        className="btn-danger-link"
+                        onClick={() => handleDeleteAnnouncement(a._id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
         {isAdmin && showDeleteConfirm && (
@@ -571,6 +907,11 @@ export default function EventRegistrationsModal({ event, onClose }) {
                       {reg.certificateIssued && reg.certificateId && (
                         <div style={{ fontSize: "11px", marginTop: "4px" }}>
                           <code>{reg.certificateId}</code>
+                          {reg.certificateEmailedAt && (
+                            <div style={{ color: "#059669", fontWeight: 600 }}>
+                              Emailed {new Date(reg.certificateEmailedAt).toLocaleDateString()}
+                            </div>
+                          )}
                         </div>
                       )}
                     </td>

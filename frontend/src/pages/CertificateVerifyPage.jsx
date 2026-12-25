@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import PageBanner from "../components/PageBanner.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
-import { apiRequest } from "../services/api.js";
+import { API_BASE, apiRequest } from "../services/api.js";
 
 export default function CertificateVerifyPage() {
   const { certificateId: paramId } = useParams();
+  const [searchParams] = useSearchParams();
+  const initialId = paramId || searchParams.get("id") || "";
   const { user } = useAuth();
-  const [certInput, setCertInput] = useState(paramId || "");
+  const [certInput, setCertInput] = useState(initialId);
   const [verifiedCert, setVerifiedCert] = useState(null);
   const [verifyError, setVerifyError] = useState("");
   const [verifying, setVerifying] = useState(false);
@@ -33,11 +35,11 @@ export default function CertificateVerifyPage() {
   };
 
   useEffect(() => {
-    if (paramId) {
-      setCertInput(paramId);
-      runVerify(paramId);
+    if (initialId) {
+      setCertInput(initialId);
+      runVerify(initialId);
     }
-  }, [paramId]);
+  }, [initialId]);
 
   useEffect(() => {
     if (!user) {
@@ -122,6 +124,17 @@ export default function CertificateVerifyPage() {
                     {new Date(verifiedCert.issuedAt).toLocaleDateString()}
                   </p>
                 )}
+                <div style={{ marginTop: "0.6rem" }}>
+                  <a
+                    href={`${API_BASE}/api/certificates/download/${encodeURIComponent(
+                      verifiedCert.certificateId
+                    )}`}
+                    className="btn btn--primary btn--sm"
+                    download
+                  >
+                    Download PDF Certificate
+                  </a>
+                </div>
               </div>
             )}
           </form>
@@ -143,16 +156,27 @@ export default function CertificateVerifyPage() {
                           {c.role} · <code>{c.certificateId}</code>
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        className="btn btn--secondary btn--sm"
-                        onClick={() => {
-                          setCertInput(c.certificateId);
-                          runVerify(c.certificateId);
-                        }}
-                      >
-                        Verify
-                      </button>
+                      <div className="editor-item-row__actions">
+                        <a
+                          href={`${API_BASE}/api/certificates/download/${encodeURIComponent(
+                            c.certificateId
+                          )}`}
+                          className="btn btn--primary btn--sm"
+                          download
+                        >
+                          Download PDF
+                        </a>
+                        <button
+                          type="button"
+                          className="btn btn--secondary btn--sm"
+                          onClick={() => {
+                            setCertInput(c.certificateId);
+                            runVerify(c.certificateId);
+                          }}
+                        >
+                          Verify
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>

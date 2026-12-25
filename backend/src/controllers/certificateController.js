@@ -3,6 +3,8 @@ import Certificate from "../models/Certificate.js";
 import Event from "../models/Event.js";
 import EventRegistration from "../models/EventRegistration.js";
 import { logActivity } from "../services/auditService.js";
+import { buildCertificatePdf } from "../services/certificatePdfService.js";
+import { sendEmail } from "../services/emailService.js";
 
 function generateCertificateCode(eventSlug = "EVENT") {
   const prefix = String(eventSlug || "EVENT")
@@ -48,10 +50,83 @@ export async function getMyCertificates(req, res) {
   }
 }
 
+export async function downloadCertificatePdf(req, res) {
+  try {
+    const { certificateId } = req.params;
+    const cert = await Certificate.findOne({
+      certificateId: String(certificateId || "").trim(),
+      unlocked: true,
+    })
+      .populate("eventId")
+      .lean();
+
+    if (!cert) {
+      return res.status(404).json({ error: "Certificate not found or not unlocked" });
+    }
+
+    const pdfBuffer = await buildCertificatePdf({
+      certificate: cert,
+      event: cert.eventId || {},
+    });
+
+    const safeId = String(cert.certificateId).replace(/[^a-zA-Z0-9_-]/g, "_");
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="Certificate-${safeId}.pdf"`
+    );
+    return res.send(pdfBuffer);
+  } catch (err) {
+    return res.status(500).json({ error: err.message || "Failed to generate certificate PDF" });
+  }
+}
+
+export async function saveCertificateTemplate(req, res) {
+  try {
+    const { eventId } = req.params;
+    const event = await Event.findById(eventId);
+    if (!event) {
+      return res.status(404).json({ error: "Event not found" });
+    }
+
+    const body = req.body || {};
+    event.certificateTemplate = {
+      templateUrl: String(body.templateUrl ?? event.certificateTemplate?.templateUrl ?? "").trim(),
+      nameX: Number(body.nameX ?? event.certificateTemplate?.nameX ?? 50),
+      nameY: Number(body.nameY ?? event.certificateTemplate?.nameY ?? 50),
+      fontSize: Number(body.fontSize ?? event.certificateTemplate?.fontSize ?? 36),
+      color: String(body.color ?? event.certificateTemplate?.color ?? "#0a2540").trim(),
+      roleX: Number(body.roleX ?? event.certificateTemplate?.roleX ?? 50),
+      roleY: Number(body.roleY ?? event.certificateTemplate?.roleY ?? 60),
+      showRole: Boolean(body.showRole ?? event.certificateTemplate?.showRole ?? false),
+      idX: Number(body.idX ?? event.certificateTemplate?.idX ?? 18),
+      idY: Number(body.idY ?? event.certificateTemplate?.idY ?? 90),
+      showId: body.showId === undefined ? true : Boolean(body.showId),
+      qrX: Number(body.qrX ?? event.certificateTemplate?.qrX ?? 86),
+      qrY: Number(body.qrY ?? event.certificateTemplate?.qrY ?? 82),
+      qrSize: Number(body.qrSize ?? event.certificateTemplate?.qrSize ?? 96),
+      showQr: body.showQr === undefined ? true : Boolean(body.showQr),
+    };
+    await event.save();
+
+    return res.json({
+      message: "Certificate template saved",
+      certificateTemplate: event.certificateTemplate,
+    });
+  } catch (err) {
+    return res.status(400).json({ error: err.message || "Failed to save template" });
+  }
+}
+
 export async function issueEventCertificates(req, res) {
   try {
     const { eventId } = req.params;
-    const { checkedInOnly = true, role = "Participant" } = req.body || {};
+    const {
+      checkedInOnly = true,
+      role = "Participant",
+      sendEmailNow = false,
+      batchLimit = 90,
+    } = req.body || {};
 
     const event = await Event.findById(eventId);
     if (!event) {
@@ -94,17 +169,86 @@ export async function issueEventCertificates(req, res) {
       issuedCount += 1;
     }
 
+    let emailedCount = 0;
+    let pendingEmailCount = 0;
+
+    if (sendEmailNow) {
+      const limit = Math.max(1, Math.min(200, Number(batchLimit) || 90));
+      const regEmailByUser = new Map(
+        registrations.map((r) => [String(r.userId), r.email])
+      );
+
+      const unemailed = await Certificate.find({
+        eventId: event._id,
+        unlocked: true,
+        emailedAt: null,
+      });
+
+      const batch = unemailed.slice(0, limit);
+      pendingEmailCount = Math.max(0, unemailed.length - batch.length);
+
+      for (const cert of batch) {
+        const to = regEmailByUser.get(String(cert.userId));
+        if (!to) continue;
+        try {
+          const pdfBuffer = await buildCertificatePdf({
+            certificate: cert.toObject(),
+            event: event.toObject(),
+          });
+          const safeId = String(cert.certificateId).replace(/[^a-zA-Z0-9_-]/g, "_");
+          const result = await sendEmail({
+            to,
+            subject: `Your Certificate for ${event.title} — IEEE VSSUT SB`,
+            text: `Hi ${cert.recipientName},\n\nCongratulations! Your certificate for ${event.title} is attached.\nCertificate ID: ${cert.certificateId}\n\nRegards,\nIEEE VSSUT Student Branch`,
+            html: `<p>Hi <strong>${cert.recipientName}</strong>,</p><p>Congratulations! Your certificate for <strong>${event.title}</strong> is attached to this email.</p><p>Certificate ID: <code>${cert.certificateId}</code></p><p>Regards,<br/>IEEE VSSUT Student Branch</p>`,
+            attachments: [
+              {
+                filename: `Certificate-${safeId}.pdf`,
+                content: pdfBuffer,
+              },
+            ],
+          });
+          if (result?.sent) {
+            cert.emailedAt = new Date();
+            await cert.save();
+            emailedCount += 1;
+          } else {
+            pendingEmailCount += 1;
+          }
+          await new Promise((r) => setTimeout(r, 220));
+        } catch {
+          pendingEmailCount += 1;
+        }
+      }
+    }
+
     await logActivity({
       req,
       action: "certificate.issue_bulk",
       resourceType: "Event",
       resourceId: event._id,
-      details: { issuedCount, checkedInOnly: Boolean(checkedInOnly) },
+      details: {
+        issuedCount,
+        emailedCount,
+        pendingEmailCount,
+        checkedInOnly: Boolean(checkedInOnly),
+        sendEmailNow: Boolean(sendEmailNow),
+      },
     });
 
+    const summary = sendEmailNow
+      ? `Issued/unlocked ${issuedCount} certificate(s). Emailed ${emailedCount}${
+          pendingEmailCount > 0
+            ? ` (${pendingEmailCount} remaining for next batch)`
+            : ""
+        }.`
+      : `Issued/unlocked ${issuedCount} certificate(s).`;
+
     return res.json({
-      message: `Issued/unlocked ${issuedCount} certificate(s)`,
+      message: summary,
       issuedCount,
+      emailedCount,
+      pendingEmailCount,
     });
   } catch (err) {
     return res

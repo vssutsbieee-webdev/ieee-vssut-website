@@ -16,6 +16,27 @@ const customFieldSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const certificateTemplateSchema = new mongoose.Schema(
+  {
+    templateUrl: { type: String, default: "", trim: true },
+    nameX: { type: Number, default: 50 },
+    nameY: { type: Number, default: 50 },
+    fontSize: { type: Number, default: 36 },
+    color: { type: String, default: "#0a2540", trim: true },
+    roleX: { type: Number, default: 50 },
+    roleY: { type: Number, default: 60 },
+    showRole: { type: Boolean, default: false },
+    idX: { type: Number, default: 18 },
+    idY: { type: Number, default: 90 },
+    showId: { type: Boolean, default: true },
+    qrX: { type: Number, default: 86 },
+    qrY: { type: Number, default: 82 },
+    qrSize: { type: Number, default: 96 },
+    showQr: { type: Boolean, default: true },
+  },
+  { _id: false }
+);
+
 const eventSchema = new mongoose.Schema(
   {
     slug: { type: String, required: true, unique: true, trim: true, index: true },
@@ -37,6 +58,10 @@ const eventSchema = new mongoose.Schema(
     },
     registrationEnabled: { type: Boolean, default: true },
     customFields: { type: [customFieldSchema], default: [] },
+    certificateTemplate: {
+      type: certificateTemplateSchema,
+      default: () => ({}),
+    },
     category: { type: String, default: "General" },
     dateRange: { type: String, default: "" },
     displayDate: { type: String, default: "" },
