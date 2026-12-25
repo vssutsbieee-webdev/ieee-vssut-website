@@ -8452,3 +8452,230 @@
     width: 100%;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   Studio Editor & Admin Control Center Layout (Desktop + Mobile + Dark Mode)
+   -------------------------------------------------------------------------- */
+.studio-section {
+  padding-top: 28px;
+}
+
+.studio-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.studio-sidebar__card {
+  position: sticky;
+  top: 20px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+[data-theme="dark"] .studio-sidebar__card {
+  background: rgba(13, 34, 56, 0.92);
+  border-color: rgba(125, 211, 252, 0.16);
+}
+
+.studio-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.studio-nav-group__label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-slate-muted);
+  padding: 0 10px;
+}
+
+.studio-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.studio-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-slate-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.studio-nav-btn:hover {
+  background: var(--color-surface-tint);
+  color: var(--color-navy-deep);
+}
+
+.studio-nav-btn.is-active {
+  background: var(--color-ieee-blue);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .studio-nav-btn:hover:not(.is-active) {
+  background: rgba(56, 189, 248, 0.12);
+  color: #f1f5f9;
+}
+
+.studio-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.studio-main__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.studio-main__title {
+  margin: 0;
+  font-size: 1.4rem;
+  color: var(--color-navy-deep);
+}
+
+/* Admin Workspace Tabs */
+.studio-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--color-surface-tint);
+  border: 1px solid var(--color-border);
+  scrollbar-width: none;
+}
+
+.studio-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+[data-theme="dark"] .studio-tabs {
+  background: #091a2c;
+  border-color: rgba(125, 211, 252, 0.16);
+}
+
+.studio-tab-pill {
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-slate-body);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.studio-tab-pill:hover {
+  color: var(--color-navy-deep);
+  background: rgba(0, 98, 155, 0.08);
+}
+
+.studio-tab-pill.is-active {
+  background: var(--color-ieee-blue);
+  color: #ffffff;
+}
+
+.admin-users-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-user-card__identity {
+  min-width: 0;
+}
+
+.admin-user-card__email {
+  word-break: break-word;
+}
+
+.admin-user-card__drawer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .studio-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .studio-sidebar__card {
+    position: static;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .studio-nav-list {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .studio-nav-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .studio-nav-btn {
+    width: auto;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    border-color: var(--color-border);
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-user-card__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .admin-user-card__controls {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .admin-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stats-strip--6 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

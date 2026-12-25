@@ -1,9 +1,14 @@
 import { Router } from "express";
 import {
+  addSmtpAccount,
+  getEmailProviderStatus,
   listSubscribers,
+  removeSmtpAccount,
   sendTargetedNotification,
+  sendTestNotificationEmail,
   subscribeNewsletter,
   unsubscribeNewsletter,
+  updateEmailProviderMode,
 } from "../controllers/newsletterController.js";
 import { requireRole, verifyAuth } from "../middleware/auth.js";
 
@@ -24,6 +29,36 @@ router.post(
   verifyAuth,
   requireRole("superadmin", "admin"),
   sendTargetedNotification
+);
+router.get(
+  "/newsletter/email-status",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  getEmailProviderStatus
+);
+router.put(
+  "/newsletter/email-mode",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  updateEmailProviderMode
+);
+router.post(
+  "/newsletter/test-email",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  sendTestNotificationEmail
+);
+router.post(
+  "/newsletter/smtp-accounts",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  addSmtpAccount
+);
+router.delete(
+  "/newsletter/smtp-accounts/:accountId",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  removeSmtpAccount
 );
 
 export default router;

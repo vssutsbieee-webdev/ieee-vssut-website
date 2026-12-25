@@ -20,48 +20,100 @@ export default function EditorPanelPage() {
     ? activeKey
     : allowedTabs[0]?.key || "";
 
+  const currentTab = allowedTabs.find((t) => t.key === currentKey);
+  const pageTabs = allowedTabs.filter((t) => SINGLETON_KEYS.has(t.key));
+  const collectionTabs = allowedTabs.filter((t) => !SINGLETON_KEYS.has(t.key));
+
   return (
-    <div className="events-page">
+    <div className="events-page studio-page">
       <PageBanner
         eyebrow="EDITOR PANEL"
-        title="Content Editor"
-        description="Dynamically shows only the sections your account has permission to edit. All changes save straight to MongoDB."
-        cardLabel="ACTIVE PERMISSIONS"
+        title="Content Studio"
+        description="Edit website pages, events, committee members, gallery photos, and branch updates from one clean workspace."
+        cardLabel="ACTIVE ACCESS"
         cardTitle={`${allowedTabs.length} Section${allowedTabs.length === 1 ? "" : "s"}`}
-        cardText={`${user?.email || ""} (${user?.role || ""})`}
+        cardText={`${user?.email || ""} · ${(user?.role || "").toUpperCase()}`}
       />
 
-      <div className="events-filter-bar">
-        <div
-          className="container events-filter-bar__inner"
-          role="tablist"
-          aria-label="Editable website sections"
-        >
-          {allowedTabs.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={currentKey === tab.key}
-              onClick={() => setActiveKey(tab.key)}
-              className={`events-filter-pill ${
-                currentKey === tab.key ? "events-filter-pill--active" : ""
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <section className="section section--transparent">
+      <section className="section section--transparent studio-section">
         <div className="container">
-          {currentKey &&
-            (SINGLETON_KEYS.has(currentKey) ? (
-              <SingletonEditor key={currentKey} sectionKey={currentKey} />
-            ) : (
-              <CollectionEditor key={currentKey} sectionKey={currentKey} />
-            ))}
+          {allowedTabs.length === 0 ? (
+            <div className="panel-card">
+              <h2 className="panel-card__title">No Editing Permissions Yet</h2>
+              <p className="section-subtitle">
+                Your account does not have section editing permissions assigned.
+                Contact a branch administrator to request access.
+              </p>
+            </div>
+          ) : (
+            <div className="studio-layout">
+              <aside className="studio-sidebar" aria-label="Editable website sections">
+                <div className="studio-sidebar__card">
+                  {pageTabs.length > 0 && (
+                    <div className="studio-nav-group">
+                      <span className="studio-nav-group__label">Page Content</span>
+                      <div className="studio-nav-list" role="tablist">
+                        {pageTabs.map((tab) => (
+                          <button
+                            key={tab.key}
+                            type="button"
+                            role="tab"
+                            aria-selected={currentKey === tab.key}
+                            onClick={() => setActiveKey(tab.key)}
+                            className={`studio-nav-btn ${
+                              currentKey === tab.key ? "is-active" : ""
+                            }`}
+                          >
+                            <span>{tab.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {collectionTabs.length > 0 && (
+                    <div className="studio-nav-group">
+                      <span className="studio-nav-group__label">Collections</span>
+                      <div className="studio-nav-list" role="tablist">
+                        {collectionTabs.map((tab) => (
+                          <button
+                            key={tab.key}
+                            type="button"
+                            role="tab"
+                            aria-selected={currentKey === tab.key}
+                            onClick={() => setActiveKey(tab.key)}
+                            className={`studio-nav-btn ${
+                              currentKey === tab.key ? "is-active" : ""
+                            }`}
+                          >
+                            <span>{tab.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </aside>
+
+              <div className="studio-main">
+                <div className="studio-main__head">
+                  <span className="card-kicker">
+                    {SINGLETON_KEYS.has(currentKey) ? "PAGE SECTION" : "COLLECTION"}
+                  </span>
+                  <h2 className="studio-main__title">
+                    {currentTab?.label || "Editor"}
+                  </h2>
+                </div>
+
+                {currentKey &&
+                  (SINGLETON_KEYS.has(currentKey) ? (
+                    <SingletonEditor key={currentKey} sectionKey={currentKey} />
+                  ) : (
+                    <CollectionEditor key={currentKey} sectionKey={currentKey} />
+                  ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </div>

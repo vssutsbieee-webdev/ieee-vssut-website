@@ -4,7 +4,7 @@ import Event from "../models/Event.js";
 import EventRegistration from "../models/EventRegistration.js";
 import { logActivity } from "../services/auditService.js";
 import { buildCertificatePdf } from "../services/certificatePdfService.js";
-import { sendEmail } from "../services/emailService.js";
+import { isEmailConfigured, sendEmail, syncEmailSettingsFromDb } from "../services/emailService.js";
 
 function generateCertificateCode(eventSlug = "EVENT") {
   const prefix = String(eventSlug || "EVENT")
@@ -169,10 +169,13 @@ export async function issueEventCertificates(req, res) {
       issuedCount += 1;
     }
 
+    await syncEmailSettingsFromDb();
     let emailedCount = 0;
     let pendingEmailCount = 0;
+    const emailConfigured = isEmailConfigured();
+    let lastEmailError = "";
 
-    if (sendEmailNow) {
+    if (sendEmailNow && emailConfigured) {
       const limit = Math.max(1, Math.min(200, Number(batchLimit) || 90));
       const regEmailByUser = new Map(
         registrations.map((r) => [String(r.userId), r.email])
@@ -214,10 +217,12 @@ export async function issueEventCertificates(req, res) {
             emailedCount += 1;
           } else {
             pendingEmailCount += 1;
+            if (result?.reason) lastEmailError = result.reason;
           }
           await new Promise((r) => setTimeout(r, 220));
-        } catch {
+        } catch (err) {
           pendingEmailCount += 1;
+          if (err?.message) lastEmailError = err.message;
         }
       }
     }
@@ -237,11 +242,13 @@ export async function issueEventCertificates(req, res) {
     });
 
     const summary = sendEmailNow
-      ? `Issued/unlocked ${issuedCount} certificate(s). Emailed ${emailedCount}${
-          pendingEmailCount > 0
-            ? ` (${pendingEmailCount} remaining for next batch)`
-            : ""
-        }.`
+      ? !emailConfigured
+        ? `Issued/unlocked ${issuedCount} certificate(s), but email is NOT configured on the backend (set RESEND_API_KEY + MAIL_FROM or SMTP_*).`
+        : `Issued/unlocked ${issuedCount} certificate(s). Emailed ${emailedCount}${
+            pendingEmailCount > 0
+              ? ` (${pendingEmailCount} remaining for next batch)`
+              : ""
+          }.`
       : `Issued/unlocked ${issuedCount} certificate(s).`;
 
     return res.json({
@@ -249,6 +256,8 @@ export async function issueEventCertificates(req, res) {
       issuedCount,
       emailedCount,
       pendingEmailCount,
+      emailConfigured,
+      emailError: lastEmailError,
     });
   } catch (err) {
     return res

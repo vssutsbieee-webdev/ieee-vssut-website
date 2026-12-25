@@ -1,36 +1,170 @@
+import mongoose from "mongoose";
 import nodemailer from "nodemailer";
+import EmailSettings from "../models/EmailSettings.js";
 
-let cachedTransporter = null;
+const transporterCache = new Map();
+let runtimeProviderOverride = "";
+let runtimeMailFromOverride = "";
+let dbSmtpAccountsCache = [];
+let resendPointer = 0;
+let smtpPointer = 0;
+
+export async function syncEmailSettingsFromDb() {
+  if (mongoose.connection.readyState !== 1) return null;
+  try {
+    const doc = await EmailSettings.findOne({ key: "default" }).lean();
+    if (doc) {
+      if (doc.mode) runtimeProviderOverride = doc.mode;
+      if (doc.mailFrom !== undefined) runtimeMailFromOverride = doc.mailFrom || "";
+      dbSmtpAccountsCache = Array.isArray(doc.smtpAccounts)
+        ? doc.smtpAccounts.filter((a) => a.enabled !== false && a.user && a.pass)
+        : [];
+    }
+    return doc;
+  } catch {
+    return null;
+  }
+}
+
+export function setEmailRuntimeSettings({ provider, mailFrom } = {}) {
+  if (provider !== undefined) {
+    const clean = String(provider || "").trim().toLowerCase();
+    runtimeProviderOverride = ["auto", "resend", "smtp"].includes(clean)
+      ? clean
+      : "";
+  }
+  if (mailFrom !== undefined) {
+    runtimeMailFromOverride = String(mailFrom || "").trim();
+  }
+}
+
+export function getEmailProviderMode() {
+  const raw = (
+    runtimeProviderOverride ||
+    process.env.EMAIL_PROVIDER ||
+    "auto"
+  )
+    .trim()
+    .toLowerCase();
+  return ["auto", "resend", "smtp"].includes(raw) ? raw : "auto";
+}
+
+function getResendAccounts() {
+  const accounts = [];
+  const defaultFrom =
+    runtimeMailFromOverride ||
+    process.env.MAIL_FROM ||
+    process.env.SMTP_USER ||
+    "";
+  const suffixes = ["", "_2", "_3", "_4", "_5"];
+  for (const sfx of suffixes) {
+    const apiKey = process.env[`RESEND_API_KEY${sfx}`];
+    const from =
+      runtimeMailFromOverride ||
+      process.env[`MAIL_FROM${sfx}`] ||
+      defaultFrom;
+    if (apiKey && from) {
+      accounts.push({ apiKey, from, label: `resend${sfx || "_1"}` });
+    }
+  }
+  return accounts;
+}
+
+function getSmtpAccounts() {
+  const accounts = [];
+  const seenUsers = new Set();
+
+  // 1. Database-configured SMTP accounts (managed from Admin Panel UI)
+  for (const acc of dbSmtpAccountsCache) {
+    if (!acc.user || !acc.pass) continue;
+    const host = acc.host || process.env.SMTP_HOST || "smtp.gmail.com";
+    const port = Number(acc.port || process.env.SMTP_PORT || 587);
+    seenUsers.add(acc.user.toLowerCase());
+    accounts.push({
+      host,
+      port,
+      user: acc.user,
+      pass: acc.pass,
+      from: `IEEE VSSUT Student Branch <${acc.user}>`,
+      label: acc.label || acc.user,
+    });
+  }
+
+  // 2. Environment-configured SMTP accounts (.env / Render)
+  const defaultHost = process.env.SMTP_HOST || "";
+  const defaultPort = Number(process.env.SMTP_PORT || 587);
+  const suffixes = ["", "_2", "_3", "_4", "_5"];
+  for (const sfx of suffixes) {
+    const host = process.env[`SMTP_HOST${sfx}`] || defaultHost;
+    const port = Number(process.env[`SMTP_PORT${sfx}`] || defaultPort || 587);
+    const user = process.env[`SMTP_USER${sfx}`];
+    const pass = process.env[`SMTP_PASS${sfx}`];
+    if (host && user && pass && !seenUsers.has(user.toLowerCase())) {
+      const from =
+        runtimeMailFromOverride ||
+        process.env[`SMTP_FROM${sfx}`] ||
+        `IEEE VSSUT Student Branch <${user}>`;
+      accounts.push({ host, port, user, pass, from, label: `smtp${sfx || "_1"}` });
+    }
+  }
+  return accounts;
+}
 
 function isResendConfigured() {
-  return Boolean(process.env.RESEND_API_KEY && process.env.MAIL_FROM);
+  return getResendAccounts().length > 0;
 }
 
 function isSmtpConfigured() {
-  return Boolean(
-    process.env.SMTP_HOST &&
-      process.env.SMTP_USER &&
-      process.env.SMTP_PASS
-  );
+  return getSmtpAccounts().length > 0;
 }
 
 export function isEmailConfigured() {
+  const mode = getEmailProviderMode();
+  if (mode === "resend") return isResendConfigured();
+  if (mode === "smtp") return isSmtpConfigured();
   return isResendConfigured() || isSmtpConfigured();
 }
 
-function getTransporter() {
-  if (cachedTransporter) return cachedTransporter;
-  const port = Number(process.env.SMTP_PORT || 587);
-  cachedTransporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port,
-    secure: port === 465,
+export function getEmailStatus() {
+  const resendAccounts = getResendAccounts();
+  const smtpAccounts = getSmtpAccounts();
+  return {
+    configured: isEmailConfigured(),
+    mode: getEmailProviderMode(),
+    resendConfigured: resendAccounts.length > 0,
+    resendCount: resendAccounts.length,
+    smtpConfigured: smtpAccounts.length > 0,
+    smtpCount: smtpAccounts.length,
+    dbSmtpAccounts: dbSmtpAccountsCache.map((a) => ({
+      _id: a._id,
+      label: a.label || "",
+      host: a.host || "smtp.gmail.com",
+      port: a.port || 587,
+      user: a.user,
+      enabled: a.enabled !== false,
+    })),
+    mailFrom:
+      runtimeMailFromOverride ||
+      process.env.MAIL_FROM ||
+      process.env.SMTP_USER ||
+      "",
+  };
+}
+
+function getTransporterFor(account) {
+  const key = `${account.host}:${account.port}:${account.user}`;
+  if (transporterCache.has(key)) return transporterCache.get(key);
+  const transporter = nodemailer.createTransport({
+    host: account.host,
+    port: account.port,
+    secure: account.port === 465,
     auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
+      user: account.user,
+      pass: account.pass,
     },
   });
-  return cachedTransporter;
+  transporterCache.set(key, transporter);
+  return transporter;
 }
 
 function escapeHtml(str) {
@@ -46,60 +180,108 @@ function escapeHtml(str) {
  * Sends email via Resend HTTP API (if RESEND_API_KEY is set) or Nodemailer SMTP.
  * Returns { sent: boolean, provider?: string, reason?: string }.
  */
-export async function sendEmail({ to, subject, text, html, attachments = [] }) {
+export async function sendEmail({ to, subject, text, html, attachments = [], providerOverride = "" }) {
   if (!to || !subject) {
     return { sent: false, reason: "missing_to_or_subject" };
   }
+  await syncEmailSettingsFromDb();
 
   const from =
+    runtimeMailFromOverride ||
     process.env.MAIL_FROM ||
     process.env.SMTP_USER ||
     "IEEE VSSUT Student Branch <no-reply@ieeevssutsb.pages.dev>";
 
-  if (isResendConfigured()) {
-    try {
-      const payload = { from, to: [to], subject, text, html };
-      if (Array.isArray(attachments) && attachments.length > 0) {
-        payload.attachments = attachments.map((att) => ({
-          filename: att.filename,
-          content: Buffer.isBuffer(att.content)
-            ? att.content.toString("base64")
-            : att.content,
-        }));
-      }
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) {
+  const mode = ["auto", "resend", "smtp"].includes(String(providerOverride).toLowerCase())
+    ? String(providerOverride).toLowerCase()
+    : getEmailProviderMode();
+
+  const tryResendPool = async () => {
+    const accounts = getResendAccounts();
+    if (accounts.length === 0) {
+      return { sent: false, reason: "resend_not_configured" };
+    }
+    let lastErr = { sent: false, provider: "resend", reason: "resend_failed" };
+    const start = resendPointer % accounts.length;
+    resendPointer = (resendPointer + 1) % accounts.length;
+
+    for (let i = 0; i < accounts.length; i += 1) {
+      const acc = accounts[(start + i) % accounts.length];
+      try {
+        const payload = { from: acc.from, to: [to], subject, text, html };
+        if (Array.isArray(attachments) && attachments.length > 0) {
+          payload.attachments = attachments.map((att) => ({
+            filename: att.filename,
+            content: Buffer.isBuffer(att.content)
+              ? att.content.toString("base64")
+              : att.content,
+          }));
+        }
+        const res = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${acc.apiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+          return { sent: true, provider: acc.label };
+        }
         const body = await res.text().catch(() => "");
-        return { sent: false, provider: "resend", reason: `HTTP ${res.status}: ${body}` };
+        lastErr = { sent: false, provider: acc.label, reason: `HTTP ${res.status}: ${body}` };
+      } catch (err) {
+        lastErr = { sent: false, provider: acc.label, reason: err.message };
       }
-      return { sent: true, provider: "resend" };
-    } catch (err) {
-      return { sent: false, provider: "resend", reason: err.message };
     }
+    return lastErr;
+  };
+
+  const trySmtpPool = async () => {
+    const accounts = getSmtpAccounts();
+    if (accounts.length === 0) {
+      return { sent: false, reason: "smtp_not_configured" };
+    }
+    let lastErr = { sent: false, provider: "smtp", reason: "smtp_failed" };
+    const start = smtpPointer % accounts.length;
+    smtpPointer = (smtpPointer + 1) % accounts.length;
+
+    for (let i = 0; i < accounts.length; i += 1) {
+      const acc = accounts[(start + i) % accounts.length];
+      try {
+        const transporter = getTransporterFor(acc);
+        const mailOptions = { from: acc.from, to, subject, text, html };
+        if (Array.isArray(attachments) && attachments.length > 0) {
+          mailOptions.attachments = attachments;
+        }
+        await transporter.sendMail(mailOptions);
+        return { sent: true, provider: acc.label };
+      } catch (err) {
+        lastErr = { sent: false, provider: acc.label, reason: err.message };
+      }
+    }
+    return lastErr;
+  };
+
+  if (mode === "resend") {
+    return tryResendPool();
   }
 
+  if (mode === "smtp") {
+    return trySmtpPool();
+  }
+
+  // Auto mode: try Resend pool first, and automatically fall back to SMTP pool (round-robin across all accounts)
+  let lastResult = { sent: false, reason: "not_configured" };
+  if (isResendConfigured()) {
+    lastResult = await tryResendPool();
+    if (lastResult.sent) return lastResult;
+  }
   if (isSmtpConfigured()) {
-    try {
-      const transporter = getTransporter();
-      const mailOptions = { from, to, subject, text, html };
-      if (Array.isArray(attachments) && attachments.length > 0) {
-        mailOptions.attachments = attachments;
-      }
-      await transporter.sendMail(mailOptions);
-      return { sent: true, provider: "smtp" };
-    } catch (err) {
-      return { sent: false, provider: "smtp", reason: err.message };
-    }
+    return trySmtpPool();
   }
 
-  return { sent: false, reason: "not_configured" };
+  return lastResult;
 }
 
 /**

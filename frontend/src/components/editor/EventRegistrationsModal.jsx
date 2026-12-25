@@ -302,7 +302,13 @@ export default function EventRegistrationsModal({ event, onClose }) {
           },
         }
       );
-      setNotice(res.message || "Certificates issued!");
+      if (res.emailConfigured === false) {
+        setError(res.message);
+      } else if (res.emailError && (res.emailedCount || 0) === 0) {
+        setError(`${res.message} (${res.emailError})`);
+      } else {
+        setNotice(res.message || "Certificates issued!");
+      }
       await loadRegistrations();
     } catch (err) {
       setError(err.message || "Failed to issue certificates.");

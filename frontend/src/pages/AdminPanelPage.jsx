@@ -278,15 +278,26 @@ function NewsletterNotifyPanel() {
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [statusMsg, setStatusMsg] = useState({ type: "", text: "" });
+  const [emailStatus, setEmailStatus] = useState(null);
+  const [testEmail, setTestEmail] = useState("");
+  const [testingEmail, setTestingEmail] = useState(false);
+  const [smtpUser, setSmtpUser] = useState("");
+  const [smtpPass, setSmtpPass] = useState("");
+  const [smtpLabel, setSmtpLabel] = useState("");
+  const [smtpHost, setSmtpHost] = useState("smtp.gmail.com");
+  const [smtpPort, setSmtpPort] = useState(587);
+  const [addingSmtp, setAddingSmtp] = useState(false);
 
   const loadPanelData = useCallback(async () => {
     setLoadingSubs(true);
     try {
-      const [subRes, evRes] = await Promise.all([
+      const [subRes, evRes, mailRes] = await Promise.all([
         apiRequest("/api/newsletter/subscribers"),
         apiRequest("/api/events"),
+        apiRequest("/api/newsletter/email-status"),
       ]);
       if (Array.isArray(subRes?.items)) setSubscribers(subRes.items);
+      if (mailRes) setEmailStatus(mailRes);
       if (Array.isArray(evRes?.items)) {
         setEvents(evRes.items);
         if (!eventId && evRes.items[0]?._id) {
@@ -302,6 +313,95 @@ function NewsletterNotifyPanel() {
       setLoadingSubs(false);
     }
   }, [eventId]);
+
+  const handleModeChange = async (nextMode) => {
+    try {
+      const res = await apiRequest("/api/newsletter/email-mode", {
+        method: "PUT",
+        body: { mode: nextMode },
+      });
+      setEmailStatus(res);
+      setStatusMsg({
+        type: "success",
+        text: `Email delivery mode set to ${res.mode.toUpperCase()}.`,
+      });
+    } catch (err) {
+      setStatusMsg({
+        type: "error",
+        text: err.message || "Failed to switch email provider mode.",
+      });
+    }
+  };
+
+  const handleSendTest = async (e) => {
+    e.preventDefault();
+    setTestingEmail(true);
+    setStatusMsg({ type: "", text: "" });
+    try {
+      const res = await apiRequest("/api/newsletter/test-email", {
+        method: "POST",
+        body: { to: testEmail.trim() },
+      });
+      setStatusMsg({ type: "success", text: res.message || "Test email sent!" });
+    } catch (err) {
+      setStatusMsg({
+        type: "error",
+        text: err.message || "Test email failed.",
+      });
+    } finally {
+      setTestingEmail(false);
+    }
+  };
+
+  const handleAddSmtp = async (e) => {
+    e.preventDefault();
+    setAddingSmtp(true);
+    setStatusMsg({ type: "", text: "" });
+    try {
+      const res = await apiRequest("/api/newsletter/smtp-accounts", {
+        method: "POST",
+        body: {
+          label: smtpLabel.trim(),
+          host: smtpHost.trim() || "smtp.gmail.com",
+          port: Number(smtpPort) || 587,
+          user: smtpUser.trim(),
+          pass: smtpPass.trim(),
+        },
+      });
+      setEmailStatus(res);
+      setSmtpUser("");
+      setSmtpPass("");
+      setSmtpLabel("");
+      setStatusMsg({
+        type: "success",
+        text: `Added sender ${smtpUser.trim()} (${res.smtpCount} SMTP account(s) active).`,
+      });
+    } catch (err) {
+      setStatusMsg({
+        type: "error",
+        text: err.message || "Failed to add SMTP sender.",
+      });
+    } finally {
+      setAddingSmtp(false);
+    }
+  };
+
+  const handleRemoveSmtp = async (accountId) => {
+    setStatusMsg({ type: "", text: "" });
+    try {
+      const res = await apiRequest(
+        `/api/newsletter/smtp-accounts/${encodeURIComponent(accountId)}`,
+        { method: "DELETE" }
+      );
+      setEmailStatus(res);
+      setStatusMsg({ type: "success", text: "Removed SMTP sender account." });
+    } catch (err) {
+      setStatusMsg({
+        type: "error",
+        text: err.message || "Failed to remove SMTP sender.",
+      });
+    }
+  };
 
   const handleToggle = () => {
     const next = !open;
@@ -381,6 +481,169 @@ function NewsletterNotifyPanel() {
               role={statusMsg.type === "error" ? "alert" : "status"}
             >
               {statusMsg.text}
+            </div>
+          )}
+
+          {emailStatus && (
+            <div className="editor-subcard" style={{ display: "grid", gap: "0.75rem" }}>
+              <div className="editor-section-head">
+                <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+                  <strong>Email Providers:</strong>
+                  <span
+                    className={`inbox-status-pill ${
+                      emailStatus.resendConfigured ? "inbox-status-pill--resolved" : ""
+                    }`}
+                  >
+                    Resend:{" "}
+                    {emailStatus.resendConfigured
+                      ? `${emailStatus.resendCount || 1} Ready`
+                      : "Not Set"}
+                  </span>
+                  <span
+                    className={`inbox-status-pill ${
+                      emailStatus.smtpConfigured ? "inbox-status-pill--resolved" : ""
+                    }`}
+                  >
+                    SMTP:{" "}
+                    {emailStatus.smtpConfigured
+                      ? `${emailStatus.smtpCount || 1} Account(s) Ready`
+                      : "Not Set"}
+                  </span>
+                </div>
+                <div className="form-field" style={{ minWidth: "220px" }}>
+                  <select
+                    aria-label="Email delivery mode"
+                    value={emailStatus.mode || "auto"}
+                    onChange={(e) => handleModeChange(e.target.value)}
+                  >
+                    <option value="auto">Auto (Resend → SMTP Fallback)</option>
+                    <option value="resend">Resend Only</option>
+                    <option value="smtp">SMTP Only (Gmail / Workspace)</option>
+                  </select>
+                </div>
+              </div>
+
+              <form onSubmit={handleSendTest} className="event-team-form">
+                <input
+                  type="email"
+                  required
+                  className="event-team-form__input"
+                  placeholder="Send a test email to…"
+                  value={testEmail}
+                  onChange={(e) => setTestEmail(e.target.value)}
+                />
+                <button
+                  type="submit"
+                  className="btn btn--secondary btn--sm event-team-form__btn"
+                  disabled={testingEmail || !emailStatus.configured}
+                >
+                  {testingEmail ? "Testing…" : "Send Test Email"}
+                </button>
+              </form>
+
+              <div
+                style={{
+                  borderTop: "1px solid var(--color-border)",
+                  paddingTop: "0.75rem",
+                  display: "grid",
+                  gap: "0.75rem",
+                }}
+              >
+                <strong>Connected Gmail / SMTP Senders (Managed Here)</strong>
+                {(emailStatus.dbSmtpAccounts || []).length > 0 ? (
+                  <div style={{ display: "grid", gap: "0.5rem" }}>
+                    {emailStatus.dbSmtpAccounts.map((acc) => (
+                      <div key={acc._id} className="editor-item-row">
+                        <div className="editor-item-row__info">
+                          <strong>{acc.user}</strong>
+                          <span>
+                            {acc.label ? `${acc.label} · ` : ""}
+                            {acc.host}:{acc.port}
+                          </span>
+                        </div>
+                        <div className="editor-item-row__actions">
+                          <button
+                            type="button"
+                            className="btn-danger-link"
+                            onClick={() => handleRemoveSmtp(acc._id)}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p style={{ margin: 0, fontSize: "0.85rem", opacity: 0.8 }}>
+                    No Gmail/SMTP accounts added here yet. Add one below (uses Google App Password—no backend edits needed).
+                  </p>
+                )}
+
+                <form onSubmit={handleAddSmtp} style={{ display: "grid", gap: "0.65rem" }}>
+                  <div className="editor-grid-2">
+                    <div className="form-field">
+                      <label htmlFor="smtp-user">Gmail / Sender Email</label>
+                      <input
+                        id="smtp-user"
+                        type="email"
+                        required
+                        placeholder="ieeevssut.sender@gmail.com"
+                        value={smtpUser}
+                        onChange={(e) => setSmtpUser(e.target.value)}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="smtp-pass">Google App Password</label>
+                      <input
+                        id="smtp-pass"
+                        type="password"
+                        required
+                        placeholder="16-character App Password"
+                        value={smtpPass}
+                        onChange={(e) => setSmtpPass(e.target.value)}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="smtp-label">Label (optional)</label>
+                      <input
+                        id="smtp-label"
+                        type="text"
+                        placeholder="e.g., Sender 1"
+                        value={smtpLabel}
+                        onChange={(e) => setSmtpLabel(e.target.value)}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="smtp-host">SMTP Host &amp; Port</label>
+                      <div style={{ display: "flex", gap: "0.5rem" }}>
+                        <input
+                          id="smtp-host"
+                          type="text"
+                          value={smtpHost}
+                          onChange={(e) => setSmtpHost(e.target.value)}
+                          style={{ flex: 1, minWidth: 0 }}
+                        />
+                        <input
+                          type="number"
+                          aria-label="SMTP Port"
+                          value={smtpPort}
+                          onChange={(e) => setSmtpPort(e.target.value)}
+                          style={{ width: "86px" }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="form-actions">
+                    <button
+                      type="submit"
+                      className="btn btn--secondary btn--sm"
+                      disabled={addingSmtp}
+                    >
+                      {addingSmtp ? "Adding…" : "+ Add Gmail / SMTP Account"}
+                    </button>
+                  </div>
+                </form>
+              </div>
             </div>
           )}
 
@@ -654,8 +917,9 @@ export default function AdminPanelPage() {
   const [roleFilter, setRoleFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState(null);
-  const [showSliderEditor, setShowSliderEditor] = useState(true);
   const [feedback, setFeedback] = useState({ type: "", message: "" });
+  const [activeTab, setActiveTab] = useState("users");
+  const [expandedUserId, setExpandedUserId] = useState(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -734,18 +998,29 @@ export default function AdminPanelPage() {
     }
   };
 
+  const adminTabs = [
+    { key: "users", label: "Users & Access" },
+    ...(hasPermission("home") ? [{ key: "slider", label: "Hero Slider" }] : []),
+    ...(hasPermission("contact") ? [{ key: "inbox", label: "Contact Inbox" }] : []),
+    { key: "notifications", label: "Notifications" },
+    { key: "operations", label: "Applications & Logs" },
+    ...(currentUser?.role === "superadmin"
+      ? [{ key: "system", label: "System Tools" }]
+      : []),
+  ];
+
   return (
-    <div className="events-page">
+    <div className="events-page admin-page">
       <PageBanner
         eyebrow="ADMIN PANEL"
-        title="Access & User Management"
-        description="Manage registered users, assign roles, toggle granular per-section editing permissions, and run authenticated yearly storage cleanup."
+        title="Branch Control Center"
+        description="Manage user roles, section permissions, notifications, applications, and branch operations from one organized workspace."
         cardLabel="SIGNED IN AS"
         cardTitle={(currentUser?.role || "admin").toUpperCase()}
         cardText={currentUser?.email || ""}
       />
 
-      <section className="section section--transparent">
+      <section className="section section--transparent studio-section">
         <div className="container admin-stack">
           {stats && (
             <div className="stats-strip stats-strip--6">
@@ -776,6 +1051,27 @@ export default function AdminPanelPage() {
             </div>
           )}
 
+          <div
+            className="studio-tabs"
+            role="tablist"
+            aria-label="Admin workspace sections"
+          >
+            {adminTabs.map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.key}
+                onClick={() => setActiveTab(tab.key)}
+                className={`studio-tab-pill ${
+                  activeTab === tab.key ? "is-active" : ""
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           {feedback.message && (
             <div
               className={`alert alert--${feedback.type}`}
@@ -785,186 +1081,202 @@ export default function AdminPanelPage() {
             </div>
           )}
 
-          <div>
-            <div className="admin-toolbar">
-              <input
-                type="search"
-                placeholder="Search users by name or email…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="admin-search"
-              />
-              <select
-                value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value)}
-                className="admin-select"
-                aria-label="Filter by role"
-              >
-                <option value="">All roles</option>
-                <option value="superadmin">Superadmin</option>
-                <option value="admin">Admin</option>
-                <option value="editor">Editor</option>
-                <option value="member">Member</option>
-              </select>
-              <button
-                type="button"
-                className="btn btn--secondary"
-                onClick={loadData}
-              >
-                Refresh
-              </button>
-            </div>
-
-            {loading ? (
-              <p className="loading-text">Loading users…</p>
-            ) : users.length === 0 ? (
-              <div className="panel-card">
-                <p className="section-subtitle">No matching users found.</p>
+          {activeTab === "users" && (
+            <div className="panel-card admin-users-panel">
+              <div className="admin-toolbar">
+                <input
+                  type="search"
+                  placeholder="Search users by name or email…"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="admin-search"
+                />
+                <select
+                  value={roleFilter}
+                  onChange={(e) => setRoleFilter(e.target.value)}
+                  className="admin-select"
+                  aria-label="Filter by role"
+                >
+                  <option value="">All roles</option>
+                  <option value="superadmin">Superadmin</option>
+                  <option value="admin">Admin</option>
+                  <option value="editor">Editor</option>
+                  <option value="member">Member</option>
+                </select>
+                <button
+                  type="button"
+                  className="btn btn--secondary"
+                  onClick={loadData}
+                >
+                  Refresh
+                </button>
               </div>
-            ) : (
-              <div className="admin-users-list">
-                {users.map((u) => {
-                  const isTargetSuper = u.role === "superadmin";
-                  const locked =
-                    isTargetSuper && currentUser?.role !== "superadmin";
-                  const socString =
-                    u.allowedSocietiesInput !== undefined
-                      ? u.allowedSocietiesInput
-                      : (u.allowedSocieties || []).join(", ");
 
-                  return (
-                    <article key={u.id} className="admin-user-card">
-                      <div className="admin-user-card__head">
-                        <div>
-                          <h3>{u.name}</h3>
-                          <p className="admin-user-card__email">
-                            {u.email} · <span>{u.authProvider}</span>
-                          </p>
-                        </div>
+              {loading ? (
+                <p className="loading-text">Loading users…</p>
+              ) : users.length === 0 ? (
+                <p className="section-subtitle">No matching users found.</p>
+              ) : (
+                <div className="admin-users-list">
+                  {users.map((u) => {
+                    const isTargetSuper = u.role === "superadmin";
+                    const locked =
+                      isTargetSuper && currentUser?.role !== "superadmin";
+                    const isExpanded = expandedUserId === u.id;
+                    const enabledPermCount = isTargetSuper
+                      ? PERMISSION_SECTIONS.length
+                      : PERMISSION_SECTIONS.filter(
+                          (sec) => u.permissions?.[sec.key]
+                        ).length;
+                    const socString =
+                      u.allowedSocietiesInput !== undefined
+                        ? u.allowedSocietiesInput
+                        : (u.allowedSocieties || []).join(", ");
 
-                        <div className="admin-user-card__controls">
-                          <label className="sr-only" htmlFor={`role-${u.id}`}>
-                            Role for {u.email}
-                          </label>
-                          <select
-                            id={`role-${u.id}`}
-                            value={u.role}
-                            disabled={locked || isTargetSuper}
-                            onChange={(e) =>
-                              handleLocalChange(u.id, (prev) => ({
-                                ...prev,
-                                role: e.target.value,
-                              }))
-                            }
-                            className="admin-select"
-                          >
-                            {isTargetSuper && (
-                              <option value="superadmin">superadmin</option>
-                            )}
-                            {ROLE_OPTIONS.map((r) => (
-                              <option key={r} value={r}>
-                                {r}
-                              </option>
-                            ))}
-                          </select>
+                    return (
+                      <article key={u.id} className="admin-user-card">
+                        <div className="admin-user-card__head">
+                          <div className="admin-user-card__identity">
+                            <h3>{u.name}</h3>
+                            <p className="admin-user-card__email">
+                              {u.email} · <span>{u.authProvider}</span> ·{" "}
+                              <strong>{enabledPermCount}</strong> section(s)
+                            </p>
+                          </div>
 
-                          <button
-                            type="button"
-                            className="btn btn--primary"
-                            disabled={locked || savingId === u.id}
-                            onClick={() => handleSaveUser(u)}
-                          >
-                            {savingId === u.id ? "Saving…" : "Save"}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="admin-perms-grid">
-                        {PERMISSION_SECTIONS.map((sec) => {
-                          const checked =
-                            isTargetSuper || Boolean(u.permissions?.[sec.key]);
-                          return (
-                            <label
-                              key={sec.key}
-                              className={`admin-perm-check ${
-                                checked ? "admin-perm-check--on" : ""
-                              }`}
+                          <div className="admin-user-card__controls">
+                            <label className="sr-only" htmlFor={`role-${u.id}`}>
+                              Role for {u.email}
+                            </label>
+                            <select
+                              id={`role-${u.id}`}
+                              value={u.role}
+                              disabled={locked || isTargetSuper}
+                              onChange={(e) =>
+                                handleLocalChange(u.id, (prev) => ({
+                                  ...prev,
+                                  role: e.target.value,
+                                }))
+                              }
+                              className="admin-select"
                             >
+                              {isTargetSuper && (
+                                <option value="superadmin">superadmin</option>
+                              )}
+                              {ROLE_OPTIONS.map((r) => (
+                                <option key={r} value={r}>
+                                  {r}
+                                </option>
+                              ))}
+                            </select>
+
+                            <button
+                              type="button"
+                              className="btn btn--secondary btn--sm"
+                              onClick={() =>
+                                setExpandedUserId(isExpanded ? null : u.id)
+                              }
+                            >
+                              {isExpanded ? "Hide Perms" : "Permissions"}
+                            </button>
+
+                            <button
+                              type="button"
+                              className="btn btn--primary btn--sm"
+                              disabled={locked || savingId === u.id}
+                              onClick={() => handleSaveUser(u)}
+                            >
+                              {savingId === u.id ? "Saving…" : "Save"}
+                            </button>
+                          </div>
+                        </div>
+
+                        {isExpanded && (
+                          <div className="admin-user-card__drawer">
+                            <div className="admin-perms-grid">
+                              {PERMISSION_SECTIONS.map((sec) => {
+                                const checked =
+                                  isTargetSuper ||
+                                  Boolean(u.permissions?.[sec.key]);
+                                return (
+                                  <label
+                                    key={sec.key}
+                                    className={`admin-perm-check ${
+                                      checked ? "admin-perm-check--on" : ""
+                                    }`}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={checked}
+                                      disabled={locked || isTargetSuper}
+                                      onChange={() =>
+                                        handleTogglePermission(u.id, sec.key)
+                                      }
+                                    />
+                                    <span>{sec.label}</span>
+                                  </label>
+                                );
+                              })}
+                            </div>
+
+                            <div className="admin-society-scope">
+                              <label htmlFor={`soc-${u.id}`}>
+                                Allowed societies (optional comma-separated, e.g.{" "}
+                                <code>CASS, CS</code> — blank = all):
+                              </label>
                               <input
-                                type="checkbox"
-                                checked={checked}
+                                id={`soc-${u.id}`}
+                                type="text"
                                 disabled={locked || isTargetSuper}
-                                onChange={() =>
-                                  handleTogglePermission(u.id, sec.key)
+                                placeholder="All societies"
+                                value={socString}
+                                onChange={(e) =>
+                                  handleLocalChange(u.id, (prev) => ({
+                                    ...prev,
+                                    allowedSocietiesInput: e.target.value,
+                                  }))
                                 }
                               />
-                              <span>{sec.label}</span>
-                            </label>
-                          );
-                        })}
-                      </div>
+                            </div>
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
 
-                      <div className="admin-society-scope">
-                        <label htmlFor={`soc-${u.id}`}>
-                          Allowed societies (optional comma-separated, e.g.{" "}
-                          <code>CASS, CS</code> — blank = all):
-                        </label>
-                        <input
-                          id={`soc-${u.id}`}
-                          type="text"
-                          disabled={locked || isTargetSuper}
-                          placeholder="All societies"
-                          value={socString}
-                          onChange={(e) =>
-                            handleLocalChange(u.id, (prev) => ({
-                              ...prev,
-                              allowedSocietiesInput: e.target.value,
-                            }))
-                          }
-                        />
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {hasPermission("home") && (
+          {activeTab === "slider" && hasPermission("home") && (
             <div className="panel-card">
               <div className="editor-section-head">
                 <div>
                   <span className="eyebrow">HOME HERO BANNER</span>
                   <h2 className="panel-card__title">Master Slider Editor</h2>
                   <p className="section-subtitle">
-                    Upload banner photos to Cloudinary, add/edit/remove slides,
-                    and update hero headings and CTA buttons right from the
-                    Admin Panel.
+                    Upload banner photos to Cloudinary, reorder slides, and
+                    configure focus framing for desktop and mobile.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  className="btn btn--secondary"
-                  onClick={() => setShowSliderEditor((prev) => !prev)}
-                >
-                  {showSliderEditor ? "Hide Editor" : "Edit Master Slider"}
-                </button>
               </div>
-              {showSliderEditor && <SingletonEditor sectionKey="home" />}
+              <SingletonEditor sectionKey="home" />
             </div>
           )}
 
-          {hasPermission("contact") && <ContactInboxPanel />}
+          {activeTab === "inbox" && hasPermission("contact") && (
+            <ContactInboxPanel />
+          )}
 
-          <NewsletterNotifyPanel />
+          {activeTab === "notifications" && <NewsletterNotifyPanel />}
 
-          <ActivityAndApplicationsPanel />
+          {activeTab === "operations" && <ActivityAndApplicationsPanel />}
 
-          {currentUser?.role === "superadmin" && (
-            <>
+          {activeTab === "system" && currentUser?.role === "superadmin" && (
+            <div className="admin-stack">
               <ImportDefaultsPanel onImported={loadData} />
               <ArchiveCleanupPanel onDeleted={loadData} />
-            </>
+            </div>
           )}
         </div>
       </section>
