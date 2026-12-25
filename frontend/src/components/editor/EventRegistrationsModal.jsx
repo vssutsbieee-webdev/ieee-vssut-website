@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { apiRequest, downloadCsvRequest } from "../../services/api.js";
+import ImageField from "../ImageField.jsx";
 import { CloseIcon } from "../Icons.jsx";
 
 function normalizePreviewTemplateUrl(rawUrl = "") {
@@ -41,6 +43,7 @@ export default function EventRegistrationsModal({ event, onClose }) {
   const streamRef = useRef(null);
   const scanTimerRef = useRef(null);
   const certPreviewRef = useRef(null);
+  const certStudioRef = useRef(null);
   const certDragRef = useRef({ active: false, field: "" });
   const [issuingCerts, setIssuingCerts] = useState(false);
   const [showCertStudio, setShowCertStudio] = useState(false);
@@ -469,7 +472,7 @@ export default function EventRegistrationsModal({ event, onClose }) {
     certDragRef.current = { active: false, field: "" };
   };
 
-  return (
+  return createPortal(
     <div
       className="upload-modal-backdrop"
       role="dialog"
@@ -526,7 +529,20 @@ export default function EventRegistrationsModal({ event, onClose }) {
             type="button"
             className="btn btn--secondary"
             disabled={items.length === 0}
-            onClick={() => setShowCertStudio((prev) => !prev)}
+            onClick={() => {
+              setShowCertStudio((prev) => {
+                const next = !prev;
+                if (next) {
+                  setTimeout(() => {
+                    certStudioRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    });
+                  }, 60);
+                }
+                return next;
+              });
+            }}
           >
             {showCertStudio ? "Hide Certificate Studio" : "Certificates & Mail Merge"}
           </button>
@@ -591,7 +607,11 @@ export default function EventRegistrationsModal({ event, onClose }) {
         )}
 
         {showCertStudio && (
-          <div className="editor-subcard" style={{ display: "grid", gap: "1rem" }}>
+          <div
+            ref={certStudioRef}
+            className="editor-subcard"
+            style={{ display: "grid", gap: "1rem" }}
+          >
             <div className="editor-section-head">
               <div>
                 <span className="card-kicker">INTEGRATED CERTIFICATE STUDIO</span>
@@ -602,18 +622,13 @@ export default function EventRegistrationsModal({ event, onClose }) {
             </div>
 
             <form onSubmit={handleSaveTemplate} style={{ display: "grid", gap: "0.85rem" }}>
-              <div className="form-field">
-                <label htmlFor="cert-tpl-url">
-                  Template Image or Public Google Slides URL (leave blank for default IEEE VSSUT certificate)
-                </label>
-                <input
-                  id="cert-tpl-url"
-                  type="url"
-                  placeholder="https://docs.google.com/presentation/d/... or PNG/JPG URL"
-                  value={tpl.templateUrl}
-                  onChange={(e) => setTpl((p) => ({ ...p, templateUrl: e.target.value }))}
-                />
-              </div>
+              <ImageField
+                id="cert-tpl-url"
+                label="Certificate Template Image (Upload high-res PNG/JPG to Cloudinary or paste URL / Google Slides link)"
+                value={tpl.templateUrl}
+                section="certificates"
+                onChange={({ url }) => setTpl((p) => ({ ...p, templateUrl: url }))}
+              />
 
               {tpl.templateUrl && (
                 <>
@@ -1191,6 +1206,7 @@ export default function EventRegistrationsModal({ event, onClose }) {
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

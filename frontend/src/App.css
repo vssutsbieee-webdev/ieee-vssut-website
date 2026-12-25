@@ -3929,7 +3929,7 @@
 .upload-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1100;
+  z-index: 2200;
   background: rgba(5, 20, 34, 0.72);
   display: flex;
   align-items: center;
