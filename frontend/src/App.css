@@ -8706,8 +8706,15 @@
 /* 4. Living Circuit Section */
 .living-circuit__toggle {
   display: inline-flex;
+  align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.living-circuit__toggle .events-filter-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .living-circuit__layout {
