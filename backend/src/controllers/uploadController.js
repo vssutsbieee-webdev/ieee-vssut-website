@@ -5,12 +5,23 @@ import {
 } from "../config/cloudinary.js";
 import { PERMISSION_KEYS } from "../constants/permissions.js";
 
-const ALLOWED_FOLDERS = new Set([...PERMISSION_KEYS, "avatars", "general"]);
+const ALLOWED_FOLDERS = new Set([
+  ...PERMISSION_KEYS,
+  "avatars",
+  "certificates",
+  "sponsors",
+  "developers",
+  "general",
+]);
 
 export function canAccessUploadFolder(user, folder) {
   if (!user) return false;
   if (user.role === "superadmin") return true;
   if (folder === "avatars") return true; // Any signed-in user may upload their own profile photo
+  if (folder === "certificates") return Boolean(user.permissions?.events);
+  if (folder === "sponsors" || folder === "developers") {
+    return user.role === "admin";
+  }
   if (PERMISSION_KEYS.includes(folder)) {
     return Boolean(user.permissions?.[folder]);
   }
