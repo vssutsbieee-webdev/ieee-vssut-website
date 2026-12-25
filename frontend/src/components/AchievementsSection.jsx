@@ -34,6 +34,10 @@ export default function AchievementsSection({ items = [] }) {
   }, [paused, flipped, items.length]);
 
   const current = items[index] || items[0] || null;
+  const prevItem =
+    items.length > 2 ? items[(index - 1 + items.length) % items.length] : null;
+  const nextItem =
+    items.length > 1 ? items[(index + 1) % items.length] : null;
   const imgSrc = current?.imageUrl || "";
   const showImage = Boolean(imgSrc) && !failedImages[imgSrc];
 
@@ -71,12 +75,26 @@ export default function AchievementsSection({ items = [] }) {
 
         {current ? (
           <div
-            className="achievements-carousel"
+            className="achievements-carousel achievements-carousel--3d"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
             aria-roledescription="carousel"
             aria-label="Awards and milestones"
           >
+            {prevItem && (
+              <button
+                type="button"
+                className="achievement-3d-wing achievement-3d-wing--prev"
+                onClick={goPrev}
+                aria-label={`Previous: ${prevItem.title}`}
+                tabIndex={-1}
+              >
+                <span className="card-kicker">{prevItem.awardType || "Recognition"}</span>
+                <strong>{prevItem.title}</strong>
+                {prevItem.year && <span>{prevItem.year}</span>}
+              </button>
+            )}
+
             {items.length > 1 && (
               <button
                 type="button"
@@ -195,6 +213,20 @@ export default function AchievementsSection({ items = [] }) {
                 </article>
               </div>
             </div>
+
+            {nextItem && (
+              <button
+                type="button"
+                className="achievement-3d-wing achievement-3d-wing--next"
+                onClick={goNext}
+                aria-label={`Next: ${nextItem.title}`}
+                tabIndex={-1}
+              >
+                <span className="card-kicker">{nextItem.awardType || "Recognition"}</span>
+                <strong>{nextItem.title}</strong>
+                {nextItem.year && <span>{nextItem.year}</span>}
+              </button>
+            )}
 
             {items.length > 1 && (
               <button

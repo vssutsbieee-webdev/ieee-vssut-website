@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRightIcon, CloseIcon } from "./Icons.jsx";
+import { useSectionScrollVar } from "../utils/scrollMotion.js";
 
 function GalleryThumb({ item, onOpen }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -35,12 +36,15 @@ function GalleryThumb({ item, onOpen }) {
 
 export default function GalleryPreviewSection({ items = [] }) {
   const [activeItem, setActiveItem] = useState(null);
+  const sectionRef = useRef(null);
+  useSectionScrollVar(sectionRef, { startOffset: 0.94, endOffset: 0.32 });
   const previewItems = items.slice(0, 6);
 
   return (
     <section
       id="gallery"
-      className="section section--white"
+      ref={sectionRef}
+      className="section section--white gallery-wall-3d"
       aria-labelledby="gallery-heading"
     >
       <div className="container">
@@ -63,12 +67,14 @@ export default function GalleryPreviewSection({ items = [] }) {
 
         {previewItems.length > 0 ? (
           <div className="gallery-grid">
-            {previewItems.map((item) => (
-              <GalleryThumb
+            {previewItems.map((item, idx) => (
+              <div
                 key={item._id || item.title}
-                item={item}
-                onOpen={setActiveItem}
-              />
+                className="gallery-wall-3d__slot"
+                style={{ "--tile-idx": idx }}
+              >
+                <GalleryThumb item={item} onOpen={setActiveItem} />
+              </div>
             ))}
           </div>
         ) : (

@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import HeroWaveCanvas from "./HeroWaveCanvas.jsx";
 import { ArrowLeftIcon, ArrowRightIcon } from "./Icons.jsx";
 import { HeroCtaButton, normalizeHeroHref } from "./IntroHero3D.jsx";
+import { getPrefersReducedMotion } from "../utils/scrollMotion.js";
+
+const HeroDepthWave3D = lazy(() => import("./HeroDepthWave3D.jsx"));
 
 export default function HeroSlider({ slides = [], loading = false }) {
   const activeSlides = slides.filter((s) => s.active !== false);
@@ -11,6 +14,37 @@ export default function HeroSlider({ slides = [], loading = false }) {
   const [failedImages, setFailedImages] = useState({});
   const touchStartXRef = useRef(null);
   const sliderRef = useRef(null);
+  const exitProgressRef = useRef(0);
+
+  useEffect(() => {
+    const el = sliderRef.current;
+    if (!el || typeof window === "undefined") return undefined;
+    if (getPrefersReducedMotion()) {
+      el.style.setProperty("--hero-exit", "0");
+      return undefined;
+    }
+
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
+      const rect = el.getBoundingClientRect();
+      const h = Math.max(1, rect.height);
+      const raw = Math.max(0, Math.min(1, -rect.top / h));
+      exitProgressRef.current = raw;
+      el.style.setProperty("--hero-exit", raw.toFixed(4));
+    };
+    const schedule = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [activeSlides.length]);
 
   useEffect(() => {
     setIndex((prev) => (prev >= activeSlides.length ? 0 : prev));
@@ -89,7 +123,9 @@ export default function HeroSlider({ slides = [], loading = false }) {
       onTouchEnd={onTouchEnd}
       onKeyDown={onKeyDown}
     >
-      <HeroWaveCanvas />
+      <Suspense fallback={<HeroWaveCanvas />}>
+        <HeroDepthWave3D scrollProgressRef={exitProgressRef} />
+      </Suspense>
       <div className="hero__slides" aria-live="polite">
         {activeSlides.map((slide, i) => {
           const isActive = i === index;

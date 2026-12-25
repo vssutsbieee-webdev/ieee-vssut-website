@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeftIcon,
@@ -6,6 +6,7 @@ import {
   ChevronRightIcon,
   ImageIcon,
 } from "./Icons.jsx";
+import { useSectionScrollVar } from "../utils/scrollMotion.js";
 
 function EventSlideshowPanel({
   title,
@@ -209,13 +210,16 @@ function EventSlideshowPanel({
 }
 
 export default function EventsSection({ events = [] }) {
+  const sectionRef = useRef(null);
+  useSectionScrollVar(sectionRef, { startOffset: 0.94, endOffset: 0.35 });
   const liveEvents = events.filter((e) => e.status === "live");
   const upcomingEvents = events.filter((e) => e.status === "upcoming");
 
   return (
     <section
       id="events"
-      className="section section--tint events"
+      ref={sectionRef}
+      className="section section--tint events events--scroll-fan"
       aria-labelledby="events-heading"
     >
       <div className="container">
