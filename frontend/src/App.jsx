@@ -20,6 +20,7 @@ const AdminPanelPage = lazy(() => import("./pages/AdminPanelPage.jsx"));
 const CertificateVerifyPage = lazy(() => import("./pages/CertificateVerifyPage.jsx"));
 const CommitteePage = lazy(() => import("./pages/CommitteePage.jsx"));
 const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
+const DevelopersPage = lazy(() => import("./pages/DevelopersPage.jsx"));
 const EditorPanelPage = lazy(() => import("./pages/EditorPanelPage.jsx"));
 const EventDetailPage = lazy(() => import("./pages/EventDetailPage.jsx"));
 const EventRegistrationPage = lazy(() => import("./pages/EventRegistrationPage.jsx"));
@@ -113,6 +114,7 @@ function App() {
                 element={<CertificateVerifyPage />}
               />
               <Route path="/join-team" element={<JoinTeamPage />} />
+              <Route path="/developers" element={<DevelopersPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
               <Route path="/terms-of-service" element={<TermsOfServicePage />} />

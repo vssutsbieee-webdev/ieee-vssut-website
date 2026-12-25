@@ -11,6 +11,7 @@ const SITE_LINKS = [
   { label: "Gallery", to: "/gallery" },
   { label: "Achievements", to: "/achievements" },
   { label: "Join the team", to: "/join-team" },
+  { label: "Developers", to: "/developers" },
   { label: "Verify certificate", to: "/certificate" },
   { label: "Contact", to: "/contact" },
 ];

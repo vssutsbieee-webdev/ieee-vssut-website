@@ -34,6 +34,7 @@ const NAV_ITEMS = [
   { to: "/societies", label: "SOCIETIES & AGs" },
   { to: "/gallery", label: "GALLERY" },
   { to: "/achievements", label: "ACHIEVEMENTS" },
+  { to: "/developers", label: "DEVELOPERS" },
   { to: "/contact", label: "CONTACT" },
 ];
 
@@ -119,6 +120,7 @@ export default function Header() {
             { id: "page-ec", type: "Page", title: "Executive Committee", subtitle: "Authorising body, SB, and chapter officers", to: "/ec-members" },
             { id: "page-societies", type: "Page", title: "Societies & Affinity Groups", subtitle: "CASS, CS, Sensors Council, ComSoc, IES, WIE AG", to: "/societies" },
             { id: "page-gallery", type: "Page", title: "Gallery", subtitle: "Campus and event photographs", to: "/gallery" },
+            { id: "page-developers", type: "Page", title: "Developers", subtitle: "Lead and junior web developers of IEEE VSSUT SB", to: "/developers" },
             { id: "page-contact", type: "Page", title: "Contact", subtitle: "Address, email, and campus location", to: "/contact" },
           ];
 

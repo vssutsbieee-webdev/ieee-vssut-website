@@ -1,0 +1,185 @@
+import { useMemo, useState } from "react";
+import PageBanner from "../components/PageBanner.jsx";
+import PageTicker from "../components/PageTicker.jsx";
+
+const LEAD_DEVELOPERS = [
+  {
+    name: "Sabyasachi Sahoo",
+    role: "Lead Developer",
+    specialty: "Architecture & Full Stack",
+    initials: "SS",
+  },
+  {
+    name: "Suvam Sabyasachi",
+    role: "Lead Developer",
+    specialty: "Architecture & Full Stack",
+    initials: "SS",
+  },
+];
+
+const JUNIOR_DEVELOPERS = [
+  {
+    name: "Durga Prasad Mahapatra",
+    role: "Junior Developer",
+    track: "Full Stack",
+    initials: "DP",
+  },
+  {
+    name: "Ankur Dasgupta",
+    role: "Junior Developer",
+    track: "Full Stack",
+    initials: "AD",
+  },
+  {
+    name: "Srinibash Padhy",
+    role: "Junior Developer",
+    track: "Frontend",
+    initials: "SP",
+  },
+  {
+    name: "Om Bajarang Purohit",
+    role: "Junior Developer",
+    track: "Backend",
+    initials: "OB",
+  },
+  {
+    name: "Bitu Biswas",
+    role: "Junior Developer",
+    track: "Cybersecurity",
+    initials: "BB",
+  },
+];
+
+const TRACK_FILTERS = [
+  "All",
+  "Full Stack",
+  "Frontend",
+  "Backend",
+  "Cybersecurity",
+];
+
+export default function DevelopersPage() {
+  const [activeTrack, setActiveTrack] = useState("All");
+
+  const filteredJuniors = useMemo(() => {
+    if (activeTrack === "All") return JUNIOR_DEVELOPERS;
+    return JUNIOR_DEVELOPERS.filter((dev) => dev.track === activeTrack);
+  }, [activeTrack]);
+
+  return (
+    <div className="events-page committee-page">
+      <PageBanner
+        eyebrow="WEB DEVELOPMENT TEAM"
+        title="Meet the"
+        accent="Developers"
+        description="The student engineers who built, maintain, and secure the IEEE VSSUT Student Branch web platform."
+        cardLabel="ENGINEERING"
+        cardTitle="IEEE VSSUT Web Team"
+        cardText={`${LEAD_DEVELOPERS.length} Lead Developers · ${JUNIOR_DEVELOPERS.length} Junior Developers`}
+      />
+
+      <section
+        className="section section--white"
+        aria-labelledby="lead-devs-heading"
+      >
+        <div className="container">
+          <div className="section-head">
+            <span className="eyebrow">CORE LEADERSHIP</span>
+            <h2 id="lead-devs-heading" className="section-heading">
+              Lead Developers
+            </h2>
+            <p className="section-subtitle">
+              Guiding system architecture, code quality, and platform releases.
+            </p>
+          </div>
+
+          <div
+            className="org-grid"
+            style={{
+              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            }}
+          >
+            {LEAD_DEVELOPERS.map((dev) => (
+              <article key={dev.name} className="org-card org-card--lead">
+                <div className="org-avatar org-avatar--lg">
+                  <span className="org-avatar__initials" aria-hidden="true">
+                    {dev.initials}
+                  </span>
+                </div>
+                <h3 className="org-card__name org-card__name--lg">
+                  {dev.name}
+                </h3>
+                <p className="org-card__role">{dev.role}</p>
+                <span className="org-card__scope">{dev.specialty}</span>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="section section--tint"
+        aria-labelledby="junior-devs-heading"
+      >
+        <div className="container">
+          <div className="section-head section-head--row">
+            <div>
+              <span className="eyebrow">CONTRIBUTORS</span>
+              <h2 id="junior-devs-heading" className="section-heading">
+                Junior Developers
+              </h2>
+              <p className="section-subtitle">
+                Building features across full stack, frontend, backend, and
+                cybersecurity.
+              </p>
+            </div>
+          </div>
+
+          <div
+            className="events-filter-bar"
+            style={{ marginBottom: "28px" }}
+            role="tablist"
+            aria-label="Filter junior developers by track"
+          >
+            {TRACK_FILTERS.map((track) => (
+              <button
+                key={track}
+                type="button"
+                role="tab"
+                aria-selected={activeTrack === track}
+                className={`filter-tab ${
+                  activeTrack === track ? "filter-tab--active" : ""
+                }`}
+                onClick={() => setActiveTrack(track)}
+              >
+                {track}
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="org-grid"
+            style={{
+              gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
+            }}
+          >
+            {filteredJuniors.map((dev) => (
+              <article key={dev.name} className="org-card">
+                <div className="org-avatar">
+                  <span className="org-avatar__initials" aria-hidden="true">
+                    {dev.initials}
+                  </span>
+                </div>
+                <h3 className="org-card__name">{dev.name}</h3>
+                <p className="org-card__role">{dev.role}</p>
+                <span className="org-card__chapter">{dev.track}</span>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <PageTicker label="Built by IEEE VSSUT Web Team" />
+    </div>
+  );
+}
