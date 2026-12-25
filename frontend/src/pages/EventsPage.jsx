@@ -190,7 +190,6 @@ export default function EventsPage() {
   const statusParam = searchParams.get("status") || "all";
   const societyParam = searchParams.get("society") || "all";
   const yearParam = searchParams.get("year") || "all";
-  const viewParam = searchParams.get("view") === "timeline" ? "timeline" : "grid";
 
   const activeFilter = EVENT_STATUS_FILTERS.some((f) => f.id === statusParam)
     ? statusParam
@@ -356,27 +355,6 @@ export default function EventsPage() {
                 </option>
               ))}
             </select>
-
-            <div className="events-view-toggle" role="group" aria-label="View mode">
-              <button
-                type="button"
-                className={`events-filter-pill ${
-                  viewParam === "grid" ? "events-filter-pill--active" : ""
-                }`}
-                onClick={() => updateParams({ view: "grid" })}
-              >
-                Grid
-              </button>
-              <button
-                type="button"
-                className={`events-filter-pill ${
-                  viewParam === "timeline" ? "events-filter-pill--active" : ""
-                }`}
-                onClick={() => updateParams({ view: "timeline" })}
-              >
-                Timeline
-              </button>
-            </div>
           </div>
         </div>
       </div>
@@ -410,19 +388,7 @@ export default function EventsPage() {
               </div>
             </div>
           ) : filteredEvents.length > 0 ? (
-            viewParam === "timeline" ? (
-              <EventTimelineView events={filteredEvents} />
-            ) : (
-              <div className="events-poster-grid">
-                {filteredEvents.map((event, index) => (
-                  <EventPosterCard
-                    key={event._id || event.slug || event.id}
-                    event={event}
-                    index={index}
-                  />
-                ))}
-              </div>
-            )
+            <EventTimelineView events={filteredEvents} />
           ) : (
             <div className="events-empty">
               <div className="events-empty__card">

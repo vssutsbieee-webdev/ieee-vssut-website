@@ -45,7 +45,13 @@ export default function Header() {
   const [searchIndex, setSearchIndex] = useState(null);
   const [searchLoading, setSearchLoading] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [navFloating, setNavFloating] = useState(false);
+  const [navFrozen, setNavFrozen] = useState(false);
+  const [peekFullHeader, setPeekFullHeader] = useState(false);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const headerRef = useRef(null);
+  const lastScrollYRef = useRef(0);
+  const lastScrollTimeRef = useRef(0);
+  const peekTimerRef = useRef(null);
   const fetchedRef = useRef(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -61,12 +67,66 @@ export default function Header() {
   }, [location.pathname]);
 
   useEffect(() => {
-    const onScroll = () => {
-      setNavFloating(window.scrollY > 140);
+    const measure = () => {
+      if (headerRef.current && window.scrollY <= 120) {
+        setHeaderHeight(headerRef.current.offsetHeight || 0);
+      }
     };
+    measure();
+    window.addEventListener("resize", measure, { passive: true });
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  useEffect(() => {
+    lastScrollYRef.current = window.scrollY || 0;
+    lastScrollTimeRef.current = performance.now();
+
+    const clearPeekTimer = () => {
+      if (peekTimerRef.current) {
+        clearTimeout(peekTimerRef.current);
+        peekTimerRef.current = null;
+      }
+    };
+
+    const onScroll = () => {
+      const y = window.scrollY || 0;
+      const now = performance.now();
+      const delta = y - lastScrollYRef.current;
+      const dt = Math.max(8, now - lastScrollTimeRef.current);
+      const upVelocity = delta < 0 ? -delta / dt : 0; // px per ms
+      lastScrollYRef.current = y;
+      lastScrollTimeRef.current = now;
+
+      const threshold = Math.max(120, headerRef.current?.offsetHeight || 156);
+      const frozen = y >= threshold;
+      setNavFrozen(frozen);
+
+      if (!frozen) {
+        clearPeekTimer();
+        setPeekFullHeader(false);
+        return;
+      }
+
+      // Only reveal the full header briefly on a fast/speedy upward scroll
+      if (delta < -42 || (delta < -14 && upVelocity > 1.35)) {
+        setPeekFullHeader(true);
+        clearPeekTimer();
+        peekTimerRef.current = setTimeout(() => {
+          setPeekFullHeader(false);
+          peekTimerRef.current = null;
+        }, 1600);
+      } else if (delta > 6) {
+        clearPeekTimer();
+        setPeekFullHeader(false);
+      }
+    };
+
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      clearPeekTimer();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -228,8 +288,19 @@ export default function Header() {
     else handleResultNavigate("/about");
   };
 
+  const showFullTop = !navFrozen || peekFullHeader || searchOpen || mobileMenuOpen;
+
   return (
-    <header className="site-header">
+    <div
+      className="site-header-shell"
+      style={headerHeight ? { minHeight: `${headerHeight}px` } : undefined}
+    >
+      <header
+        ref={headerRef}
+        className={`site-header ${navFrozen ? "site-header--frozen" : ""} ${
+          showFullTop ? "site-header--full" : "site-header--nav-only"
+        }`}
+      >
       {/* 1. IEEE Utility Bar */}
       <div className="utility-bar">
         <div className="container utility-bar__inner">
@@ -387,7 +458,7 @@ export default function Header() {
       <nav
         aria-label="Primary navigation"
         className={`primary-nav ${mobileMenuOpen ? "primary-nav--open" : ""} ${
-          navFloating ? "primary-nav--floating" : ""
+          navFrozen && !showFullTop ? "primary-nav--floating" : ""
         }`}
       >
         <div className="container primary-nav__bar">
@@ -467,5 +538,6 @@ export default function Header() {
         </div>
       </nav>
     </header>
+    </div>
   );
 }

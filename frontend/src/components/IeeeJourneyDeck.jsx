@@ -105,17 +105,14 @@ export default function IeeeJourneyDeck() {
 
             <ol className="ieee-deck-index" aria-label="Journey stages">
               {DECK_CARDS.map((card, idx) => (
-                <li key={card.num}>
-                  <button
-                    type="button"
-                    className={`ieee-deck-index__btn ${
-                      idx === activeIdx ? "is-active" : ""
-                    }`}
-                    onClick={() => setActiveIdx(idx)}
-                  >
-                    <span className="ieee-deck-index__num">{card.num}</span>
-                    <span className="ieee-deck-index__title">{card.title}</span>
-                  </button>
+                <li
+                  key={card.num}
+                  className={`ieee-deck-index__item ${
+                    idx === activeIdx ? "is-active" : ""
+                  }`}
+                >
+                  <span className="ieee-deck-index__num">{card.num}</span>
+                  <span className="ieee-deck-index__title">{card.title}</span>
                 </li>
               ))}
             </ol>
