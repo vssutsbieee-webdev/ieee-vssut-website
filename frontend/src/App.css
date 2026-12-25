@@ -3645,7 +3645,7 @@
 
 .legal-toc {
   position: sticky;
-  top: 24px;
+  top: 76px;
   padding: 24px;
   background-color: var(--color-surface-tint);
   border: 1px solid var(--color-border);
@@ -9333,8 +9333,8 @@
 
 .studio-sidebar {
   position: sticky;
-  top: 20px;
-  max-height: calc(100vh - 40px);
+  top: 76px;
+  max-height: calc(100vh - 92px);
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -10535,13 +10535,17 @@ h1[data-text-anim="ready"],
 
   .primary-nav--floating {
     margin-top: 2px;
-    max-width: min(1180px, calc(100% - 32px));
+    max-width: min(1280px, calc(100% - 24px));
     border-radius: 14px;
     background-color: rgba(255, 255, 255, 0.56);
     backdrop-filter: blur(18px) saturate(160%);
     -webkit-backdrop-filter: blur(18px) saturate(160%);
     box-shadow: 0 12px 32px rgba(9, 36, 59, 0.14);
     border: 1px solid rgba(0, 98, 155, 0.18);
+  }
+
+  .primary-nav--floating .primary-nav__bar {
+    padding-inline: 18px;
   }
 
   [data-theme="dark"] .primary-nav--floating {
@@ -11169,4 +11173,39 @@ h1[data-text-anim="ready"],
   .achievement-card__img {
     animation: none !important;
   }
+}
+
+/* Studio Sub-Tabs & Collapsible Accordion Controls */
+.studio-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.studio-accordion-trigger {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14.5px;
+}
+
+.studio-accordion-trigger span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-ieee-blue);
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .studio-accordion-trigger span {
+  color: #38bdf8;
 }

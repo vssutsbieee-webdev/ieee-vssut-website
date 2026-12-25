@@ -607,6 +607,7 @@ export default function CollectionEditor({ sectionKey }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [viewMode, setViewMode] = useState("list");
   const [editingId, setEditingId] = useState(null);
   const [registrationsEvent, setRegistrationsEvent] = useState(null);
   const [form, setForm] = useState(schema.defaults);
@@ -688,11 +689,13 @@ export default function CollectionEditor({ sectionKey }) {
     setCurrentPage(1);
     setForm(schema.defaults);
     setFeedback({ type: "", message: "" });
+    setViewMode("list");
     loadItems();
   }, [loadItems, schema.defaults]);
 
   const startEdit = (item) => {
     setEditingId(item._id);
+    setViewMode("form");
     const next = { ...schema.defaults };
     schema.fields.forEach((f) => {
       if (f.type === "csv" || f.type === "creatableMulti") {
@@ -712,6 +715,7 @@ export default function CollectionEditor({ sectionKey }) {
 
   const resetForm = () => {
     setEditingId(null);
+    setViewMode("list");
     const activeFilterCfg =
       sectionKey === "ec_members"
         ? EC_CHAPTER_FILTERS.find((f) => f.id === ecChapterFilter)
@@ -874,24 +878,56 @@ export default function CollectionEditor({ sectionKey }) {
 
   return (
     <div className="editor-stack">
+      <div className="editor-section-head">
+        <div className="studio-subtabs" role="tablist" aria-label={`${schema.title} workspace`}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === "list"}
+            className={`events-filter-pill ${
+              viewMode === "list" ? "events-filter-pill--active" : ""
+            }`}
+            onClick={() => setViewMode("list")}
+          >
+            All {schema.title} ({items.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === "form"}
+            className={`events-filter-pill ${
+              viewMode === "form" ? "events-filter-pill--active" : ""
+            }`}
+            onClick={() => {
+              if (viewMode !== "form") {
+                setEditingId(null);
+                setForm({ ...schema.defaults });
+              }
+              setViewMode("form");
+            }}
+          >
+            {editingId ? `Editing ${schema.title}` : `+ Add New ${schema.title}`}
+          </button>
+        </div>
+      </div>
+
+      {feedback.message && (
+        <div
+          className={`alert alert--${feedback.type}`}
+          role={feedback.type === "error" ? "alert" : "status"}
+        >
+          {feedback.message}
+        </div>
+      )}
+
+      {viewMode === "form" && (
       <form className="panel-card auth-form editor-form-panel" onSubmit={handleSubmit}>
         <div className="editor-section-head">
           <h3>{editingId ? `Edit ${schema.title}` : `Add New ${schema.title}`}</h3>
-          {editingId && (
-            <button type="button" className="btn-danger-link" onClick={resetForm}>
-              Cancel Edit
-            </button>
-          )}
+          <button type="button" className="btn btn--secondary btn--sm" onClick={resetForm}>
+            ← Back to List
+          </button>
         </div>
-
-        {feedback.message && (
-          <div
-            className={`alert alert--${feedback.type}`}
-            role={feedback.type === "error" ? "alert" : "status"}
-          >
-            {feedback.message}
-          </div>
-        )}
 
         <div className="editor-grid-2">
           {schema.fields.map((field) => {
@@ -1144,7 +1180,9 @@ export default function CollectionEditor({ sectionKey }) {
           {saving ? "Saving…" : editingId ? "Update Record" : "Add Record"}
         </button>
       </form>
+      )}
 
+      {viewMode === "list" && (
       <div className="panel-card editor-list-panel">
         <div className="editor-list-panel__head">
           <div>
@@ -1299,6 +1337,7 @@ export default function CollectionEditor({ sectionKey }) {
           </>
         )}
       </div>
+      )}
 
       {registrationsEvent && (
         <EventRegistrationsModal

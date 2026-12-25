@@ -70,6 +70,45 @@ function linesToArray(text) {
     .filter(Boolean);
 }
 
+function SingletonContactWorkspace({ data, setData, onSave, saving }) {
+  const [subTab, setSubTab] = useState("details");
+
+  return (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      <div className="studio-subtabs" role="tablist" aria-label="Contact workspace">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subTab === "details"}
+          className={`events-filter-pill ${
+            subTab === "details" ? "events-filter-pill--active" : ""
+          }`}
+          onClick={() => setSubTab("details")}
+        >
+          Contact Details
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subTab === "inbox"}
+          className={`events-filter-pill ${
+            subTab === "inbox" ? "events-filter-pill--active" : ""
+          }`}
+          onClick={() => setSubTab("inbox")}
+        >
+          Contact Inbox
+        </button>
+      </div>
+
+      {subTab === "details" ? (
+        <ContactForm data={data} setData={setData} onSave={onSave} saving={saving} />
+      ) : (
+        <ContactInboxPanel />
+      )}
+    </div>
+  );
+}
+
 export default function SingletonEditor({ sectionKey }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -140,11 +179,14 @@ export default function SingletonEditor({ sectionKey }) {
           <AboutForm data={data} setData={setData} onSave={handleSave} saving={saving} />
         )}
         {sectionKey === "contact" && (
-          <ContactForm data={data} setData={setData} onSave={handleSave} saving={saving} />
+          <SingletonContactWorkspace
+            data={data}
+            setData={setData}
+            onSave={handleSave}
+            saving={saving}
+          />
         )}
       </div>
-
-      {sectionKey === "contact" && <ContactInboxPanel />}
     </div>
   );
 }
@@ -209,6 +251,8 @@ function getDefaults(sectionKey) {
 
 function HomeForm({ data, setData, onSave, saving }) {
   const slides = data.slides || [];
+  const [subTab, setSubTab] = useState("slides");
+  const [openSlideIdx, setOpenSlideIdx] = useState(null);
 
   const updateSlide = (idx, patch) => {
     const next = slides.map((s, i) => (i === idx ? { ...s, ...patch } : s));
@@ -216,6 +260,7 @@ function HomeForm({ data, setData, onSave, saving }) {
   };
 
   const addSlide = () => {
+    const nextIdx = slides.length;
     setData({
       ...data,
       slides: [
@@ -236,10 +281,13 @@ function HomeForm({ data, setData, onSave, saving }) {
         },
       ],
     });
+    setSubTab("slides");
+    setOpenSlideIdx(nextIdx);
   };
 
   const removeSlide = (idx) => {
     setData({ ...data, slides: slides.filter((_, i) => i !== idx) });
+    setOpenSlideIdx((prev) => (prev === idx ? null : prev > idx ? prev - 1 : prev));
   };
 
   return (
@@ -251,35 +299,85 @@ function HomeForm({ data, setData, onSave, saving }) {
       }}
     >
       <div className="editor-section-head">
-        <h3>Additional Hero Banner Slides ({slides.length})</h3>
-        <button type="button" className="btn btn--secondary" onClick={addSlide}>
-          + Add Slide
+        <div className="studio-subtabs" role="tablist" aria-label="Home sections">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === "slides"}
+            className={`events-filter-pill ${
+              subTab === "slides" ? "events-filter-pill--active" : ""
+            }`}
+            onClick={() => setSubTab("slides")}
+          >
+            Hero Slides ({slides.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === "overview"}
+            className={`events-filter-pill ${
+              subTab === "overview" ? "events-filter-pill--active" : ""
+            }`}
+            onClick={() => setSubTab("overview")}
+          >
+            Home Overview
+          </button>
+        </div>
+
+        <button type="submit" className="btn btn--primary btn--sm" disabled={saving}>
+          {saving ? "Saving…" : "Save Home Content"}
         </button>
       </div>
 
-      {slides.map((slide, idx) => (
-        <div key={slide._id || idx} className="editor-subcard">
+      {subTab === "slides" && (
+        <div style={{ display: "grid", gap: "0.75rem" }}>
           <div className="editor-section-head">
-            <strong>Slide {idx + 1}</strong>
-            <div className="editor-item-row__actions">
-              <label className="admin-perm-check">
-                <input
-                  type="checkbox"
-                  checked={slide.active !== false}
-                  onChange={(e) => updateSlide(idx, { active: e.target.checked })}
-                />
-                <span>Active</span>
-              </label>
-              <button
-                type="button"
-                className="btn-danger-link"
-                onClick={() => removeSlide(idx)}
-              >
-                Delete
-              </button>
-            </div>
+            <span className="editor-list-count">
+              Click any slide below to expand and edit
+            </span>
+            <button type="button" className="btn btn--secondary btn--sm" onClick={addSlide}>
+              + Add Slide
+            </button>
           </div>
-          <div className="editor-grid-2">
+
+          {slides.map((slide, idx) => {
+            const isOpen = openSlideIdx === idx;
+            return (
+              <div key={slide._id || idx} className="editor-subcard">
+                <div className="editor-section-head">
+                  <button
+                    type="button"
+                    className="studio-accordion-trigger"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenSlideIdx(isOpen ? null : idx)}
+                  >
+                    <strong>
+                      Slide {idx + 1}
+                      {slide.title ? ` · ${slide.title}` : ""}
+                    </strong>
+                    <span>{isOpen ? "Hide ▲" : "Edit ▼"}</span>
+                  </button>
+                  <div className="editor-item-row__actions">
+                    <label className="admin-perm-check">
+                      <input
+                        type="checkbox"
+                        checked={slide.active !== false}
+                        onChange={(e) => updateSlide(idx, { active: e.target.checked })}
+                      />
+                      <span>Active</span>
+                    </label>
+                    <button
+                      type="button"
+                      className="btn-danger-link"
+                      onClick={() => removeSlide(idx)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+
+                {isOpen && (
+                  <div className="editor-grid-2">
             <div className="form-field">
               <label>Eyebrow</label>
               <CreatableSelect
@@ -411,62 +509,65 @@ function HomeForm({ data, setData, onSave, saving }) {
                 onChange={(val) => updateSlide(idx, { secondaryCtaLink: val })}
               />
             </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {subTab === "overview" && (
+        <div className="editor-grid-2">
+          <div className="form-field">
+            <label>Heading</label>
+            <input
+              value={data.overviewHeading || ""}
+              onChange={(e) => setData({ ...data, overviewHeading: e.target.value })}
+            />
+          </div>
+          <div className="editor-span-2">
+            <ImageField
+              id="home-overview-img"
+              label="Overview Campus Image"
+              value={data.overviewImageUrl || ""}
+              publicId={data.overviewImagePublicId || ""}
+              section="home"
+              onChange={({ url, publicId }) =>
+                setData({
+                  ...data,
+                  overviewImageUrl: url,
+                  overviewImagePublicId: publicId,
+                })
+              }
+            />
+          </div>
+          <div className="form-field editor-span-2">
+            <label>Paragraph 1</label>
+            <textarea
+              rows={2}
+              value={data.overviewPara1 || ""}
+              onChange={(e) => setData({ ...data, overviewPara1: e.target.value })}
+            />
+          </div>
+          <div className="form-field editor-span-2">
+            <label>Paragraph 2</label>
+            <textarea
+              rows={2}
+              value={data.overviewPara2 || ""}
+              onChange={(e) => setData({ ...data, overviewPara2: e.target.value })}
+            />
           </div>
         </div>
-      ))}
-
-      <h3 className="editor-subhead">Home Overview Section</h3>
-      <div className="editor-grid-2">
-        <div className="form-field">
-          <label>Heading</label>
-          <input
-            value={data.overviewHeading || ""}
-            onChange={(e) => setData({ ...data, overviewHeading: e.target.value })}
-          />
-        </div>
-        <div className="editor-span-2">
-          <ImageField
-            id="home-overview-img"
-            label="Overview Campus Image"
-            value={data.overviewImageUrl || ""}
-            publicId={data.overviewImagePublicId || ""}
-            section="home"
-            onChange={({ url, publicId }) =>
-              setData({
-                ...data,
-                overviewImageUrl: url,
-                overviewImagePublicId: publicId,
-              })
-            }
-          />
-        </div>
-        <div className="form-field editor-span-2">
-          <label>Paragraph 1</label>
-          <textarea
-            rows={2}
-            value={data.overviewPara1 || ""}
-            onChange={(e) => setData({ ...data, overviewPara1: e.target.value })}
-          />
-        </div>
-        <div className="form-field editor-span-2">
-          <label>Paragraph 2</label>
-          <textarea
-            rows={2}
-            value={data.overviewPara2 || ""}
-            onChange={(e) => setData({ ...data, overviewPara2: e.target.value })}
-          />
-        </div>
-      </div>
-
-      <button type="submit" className="btn btn--primary" disabled={saving}>
-        {saving ? "Saving…" : "Save Home Content"}
-      </button>
+      )}
     </form>
   );
 }
 
 function AboutForm({ data, setData, onSave, saving }) {
   const [ecNames, setEcNames] = useState([]);
+  const [subTab, setSubTab] = useState("story");
+  const [openMsgIdx, setOpenMsgIdx] = useState(null);
   const messages = data.messages || [];
 
   useEffect(() => {
@@ -491,6 +592,7 @@ function AboutForm({ data, setData, onSave, saving }) {
   };
 
   const addMessage = () => {
+    const nextIdx = messages.length;
     setData({
       ...data,
       messages: [
@@ -506,10 +608,13 @@ function AboutForm({ data, setData, onSave, saving }) {
         },
       ],
     });
+    setSubTab("messages");
+    setOpenMsgIdx(nextIdx);
   };
 
   const removeMessage = (idx) => {
     setData({ ...data, messages: messages.filter((_, i) => i !== idx) });
+    setOpenMsgIdx((prev) => (prev === idx ? null : prev > idx ? prev - 1 : prev));
   };
 
   return (
@@ -520,8 +625,38 @@ function AboutForm({ data, setData, onSave, saving }) {
         onSave(data);
       }}
     >
-      <h3>About Page Content</h3>
-      <div className="editor-grid-2">
+      <div className="editor-section-head">
+        <div className="studio-subtabs" role="tablist" aria-label="About sections">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === "story"}
+            className={`events-filter-pill ${
+              subTab === "story" ? "events-filter-pill--active" : ""
+            }`}
+            onClick={() => setSubTab("story")}
+          >
+            About Story
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === "messages"}
+            className={`events-filter-pill ${
+              subTab === "messages" ? "events-filter-pill--active" : ""
+            }`}
+            onClick={() => setSubTab("messages")}
+          >
+            Leadership Messages ({messages.length})
+          </button>
+        </div>
+        <button type="submit" className="btn btn--primary btn--sm" disabled={saving}>
+          {saving ? "Saving…" : "Save About Content"}
+        </button>
+      </div>
+
+      {subTab === "story" && (
+        <div className="editor-grid-2">
         <div className="form-field">
           <label>Banner Title</label>
           <input
@@ -575,34 +710,52 @@ function AboutForm({ data, setData, onSave, saving }) {
             onChange={(e) => setData({ ...data, imageCaption: e.target.value })}
           />
         </div>
-      </div>
-
-      <div className="editor-subhead">
-        <div className="editor-section-head">
-          <h3>Messages from Leadership ({messages.length})</h3>
-          <button
-            type="button"
-            className="btn btn--secondary"
-            onClick={addMessage}
-          >
-            + Add Message
-          </button>
         </div>
-      </div>
+      )}
 
-      {messages.map((msg, idx) => (
-        <div key={msg._id || idx} className="editor-subcard">
+      {subTab === "messages" && (
+        <div style={{ display: "grid", gap: "0.75rem" }}>
           <div className="editor-section-head">
-            <strong>Message {idx + 1}</strong>
+            <span className="editor-list-count">
+              Click any message below to expand and edit
+            </span>
             <button
               type="button"
-              className="btn-danger-link"
-              onClick={() => removeMessage(idx)}
+              className="btn btn--secondary btn--sm"
+              onClick={addMessage}
             >
-              Delete
+              + Add Message
             </button>
           </div>
-          <div className="editor-grid-2">
+
+          {messages.map((msg, idx) => {
+            const isOpen = openMsgIdx === idx;
+            return (
+              <div key={msg._id || idx} className="editor-subcard">
+                <div className="editor-section-head">
+                  <button
+                    type="button"
+                    className="studio-accordion-trigger"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenMsgIdx(isOpen ? null : idx)}
+                  >
+                    <strong>
+                      Message {idx + 1}
+                      {msg.name ? ` · ${msg.name}` : ""}
+                      {msg.role ? ` (${msg.role})` : ""}
+                    </strong>
+                    <span>{isOpen ? "Hide ▲" : "Edit ▼"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-danger-link"
+                    onClick={() => removeMessage(idx)}
+                  >
+                    Delete
+                  </button>
+                </div>
+                {isOpen && (
+                  <div className="editor-grid-2">
             <div className="form-field">
               <label htmlFor={`about-msg-name-${idx}`}>Name *</label>
               <CreatableSelect
@@ -667,13 +820,13 @@ function AboutForm({ data, setData, onSave, saving }) {
                 onChange={(e) => updateMessage(idx, { message: e.target.value })}
               />
             </div>
-          </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
-      ))}
-
-      <button type="submit" className="btn btn--primary" disabled={saving}>
-        {saving ? "Saving…" : "Save About Content"}
-      </button>
+      )}
     </form>
   );
 }
