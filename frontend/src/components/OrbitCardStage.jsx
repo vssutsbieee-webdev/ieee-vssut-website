@@ -16,9 +16,12 @@ export default function OrbitCardStage({
   const [activeIdx, setActiveIdx] = useState(0);
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
   const [gridMode, setGridMode] = useState(false);
   const reducedMotion = useReducedMotion();
+  const isTouchOnly =
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(hover: none)").matches);
   const stageRef = useRef(null);
   const dragStateRef = useRef({
     active: false,
@@ -39,14 +42,20 @@ export default function OrbitCardStage({
   }, [resetKey, len]);
 
   useEffect(() => {
-    if (paused || isDragging || gridMode || reducedMotion || len <= 1) {
+    if (
+      (!isHovered && !isTouchOnly) ||
+      isDragging ||
+      gridMode ||
+      reducedMotion ||
+      len <= 1
+    ) {
       return undefined;
     }
     const timer = setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % len);
-    }, 3200);
+    }, 2600);
     return () => clearInterval(timer);
-  }, [paused, isDragging, gridMode, reducedMotion, len]);
+  }, [isHovered, isTouchOnly, isDragging, gridMode, reducedMotion, len]);
 
   const goPrev = () => setActiveIdx((prev) => (prev - 1 + len) % len);
   const goNext = () => setActiveIdx((prev) => (prev + 1) % len);
@@ -151,8 +160,14 @@ export default function OrbitCardStage({
       ) : (
         <div
           className="org-orbit"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
+          onMouseEnter={() => {
+            setActiveIdx(0);
+            setIsHovered(true);
+          }}
+          onMouseLeave={() => {
+            setIsHovered(false);
+            setActiveIdx(0);
+          }}
           aria-roledescription="carousel"
           aria-label={ariaLabel}
         >

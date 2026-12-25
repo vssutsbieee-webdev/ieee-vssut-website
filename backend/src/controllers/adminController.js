@@ -44,6 +44,11 @@ export async function listUsers(req, res) {
   try {
     const search = String(req.query.search || "").trim();
     const roleFilter = String(req.query.role || "").trim();
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(
+      100,
+      Math.max(5, Number.parseInt(req.query.limit, 10) || 15)
+    );
     const filter = {};
 
     if (search) {
@@ -52,11 +57,42 @@ export async function listUsers(req, res) {
         { name: { $regex: search, $options: "i" } },
       ];
     }
-    if (roleFilter && ROLES.includes(roleFilter)) {
+    if (roleFilter === "staff") {
+      filter.role = { $in: ["superadmin", "admin", "editor"] };
+    } else if (roleFilter && ROLES.includes(roleFilter)) {
       filter.role = roleFilter;
     }
 
-    const users = await User.find(filter).sort({ createdAt: -1 }).lean();
+    const [total, users, countsAgg] = await Promise.all([
+      User.countDocuments(filter),
+      User.find(filter)
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      User.aggregate([{ $group: { _id: "$role", count: { $sum: 1 } } }]),
+    ]);
+
+    const roleCounts = {
+      all: 0,
+      superadmin: 0,
+      admin: 0,
+      editor: 0,
+      member: 0,
+      staff: 0,
+    };
+    countsAgg.forEach((row) => {
+      if (row._id && row._id in roleCounts) {
+        roleCounts[row._id] = row.count;
+      }
+      roleCounts.all += row.count;
+      if (["superadmin", "admin", "editor"].includes(row._id)) {
+        roleCounts.staff += row.count;
+      }
+    });
+
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+
     return res.json({
       users: users.map((u) => ({
         id: u._id,
@@ -69,6 +105,11 @@ export async function listUsers(req, res) {
         authProvider: u.authProvider,
         createdAt: u.createdAt,
       })),
+      total,
+      page: Math.min(page, totalPages),
+      limit,
+      totalPages,
+      roleCounts,
     });
   } catch (err) {
     console.error("listUsers error:", err);

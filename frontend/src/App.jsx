@@ -28,28 +28,10 @@ import TermsOfServicePage from "./pages/TermsOfServicePage.jsx";
 import { useGlobalTextAnimations } from "./utils/scrollMotion.js";
 import "./App.css";
 
-const IntroSplash = lazy(() => import("./components/IntroSplash.jsx"));
 const AdminPanelPage = lazy(() => import("./pages/AdminPanelPage.jsx"));
 const EditorPanelPage = lazy(() => import("./pages/EditorPanelPage.jsx"));
 const EventRegistrationPage = lazy(() => import("./pages/EventRegistrationPage.jsx"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage.jsx"));
-
-function shouldLoadIntroSplash() {
-  try {
-    if (localStorage.getItem("ieee_vssut_intro_seen_v1") === "1") {
-      return false;
-    }
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -64,7 +46,6 @@ function RouteTransition({ children }) {
   useGlobalTextAnimations(pathname);
   return (
     <div className="route-transition">
-      <div key={`wipe-${pathname}`} className="ieee-route-wipe" aria-hidden="true" />
       <div key={`view-${pathname}`} className="ieee-route-stage">
         {children}
       </div>
@@ -73,7 +54,6 @@ function RouteTransition({ children }) {
 }
 
 function App() {
-  const showSplash = shouldLoadIntroSplash();
   const { pathname } = useLocation();
 
   return (
@@ -83,11 +63,6 @@ function App() {
           Skip to main content
         </a>
         <ScrollToTop />
-        {showSplash && (
-          <Suspense fallback={null}>
-            <IntroSplash />
-          </Suspense>
-        )}
         <NoticePopupModal />
         <AmbientBackdrop />
         <Header />
