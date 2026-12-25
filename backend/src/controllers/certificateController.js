@@ -117,13 +117,19 @@ export async function saveCertificateTemplate(req, res) {
       roleX: Number(body.roleX ?? event.certificateTemplate?.roleX ?? 50),
       roleY: Number(body.roleY ?? event.certificateTemplate?.roleY ?? 60),
       showRole: Boolean(body.showRole ?? event.certificateTemplate?.showRole ?? false),
-      idX: Number(body.idX ?? event.certificateTemplate?.idX ?? 18),
-      idY: Number(body.idY ?? event.certificateTemplate?.idY ?? 90),
+      idX: Number(body.idX ?? event.certificateTemplate?.idX ?? 50),
+      idY: Number(body.idY ?? event.certificateTemplate?.idY ?? 95),
+      idColor: String(
+        body.idColor ?? event.certificateTemplate?.idColor ?? "#ffffff"
+      ).trim(),
       showId: body.showId === undefined ? true : Boolean(body.showId),
       qrX: Number(body.qrX ?? event.certificateTemplate?.qrX ?? 86),
       qrY: Number(body.qrY ?? event.certificateTemplate?.qrY ?? 82),
       qrSize: Number(body.qrSize ?? event.certificateTemplate?.qrSize ?? 96),
-      showQr: body.showQr === undefined ? true : Boolean(body.showQr),
+      showQr:
+        body.showQr === undefined
+          ? Boolean(event.certificateTemplate?.showQr ?? false)
+          : Boolean(body.showQr),
       orgLabel: String(
         body.orgLabel ?? event.certificateTemplate?.orgLabel ?? "IEEE VSSUT STUDENT BRANCH"
       ).trim(),

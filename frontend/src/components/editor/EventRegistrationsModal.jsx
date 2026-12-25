@@ -57,9 +57,10 @@ export default function EventRegistrationsModal({ event, onClose }) {
     roleX: 50,
     roleY: 60,
     showId: true,
-    idX: 18,
-    idY: 90,
-    showQr: true,
+    idX: 50,
+    idY: 95,
+    idColor: "#ffffff",
+    showQr: false,
     qrX: 86,
     qrY: 82,
     qrSize: 96,
@@ -549,6 +550,11 @@ export default function EventRegistrationsModal({ event, onClose }) {
 
               {tpl.templateUrl && (
                 <>
+                  <p className="section-subtitle" style={{ margin: 0, fontSize: "0.82rem" }}>
+                    Tip: Remove placeholder text like <code>{"{{Full Name}}"}</code> or{" "}
+                    <code>{"{{Certificate ID}}"}</code> from your Google Slide so the
+                    generated name and ID appear cleanly without overlapping.
+                  </p>
                   <div className="editor-grid-2">
                     <div className="form-field">
                       <label htmlFor="cert-name-x">Name X ({tpl.nameX}%)</label>
@@ -584,12 +590,22 @@ export default function EventRegistrationsModal({ event, onClose }) {
                       />
                     </div>
                     <div className="form-field">
-                      <label htmlFor="cert-color">Text Color</label>
+                      <label htmlFor="cert-color">Name Color</label>
                       <input
                         id="cert-color"
                         type="color"
                         value={tpl.color}
                         onChange={(e) => setTpl((p) => ({ ...p, color: e.target.value }))}
+                        style={{ height: "40px", padding: "4px" }}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="cert-id-color">Certificate ID Color</label>
+                      <input
+                        id="cert-id-color"
+                        type="color"
+                        value={tpl.idColor || "#ffffff"}
+                        onChange={(e) => setTpl((p) => ({ ...p, idColor: e.target.value }))}
                         style={{ height: "40px", padding: "4px" }}
                       />
                     </div>
@@ -633,13 +649,13 @@ export default function EventRegistrationsModal({ event, onClose }) {
                           left: `${tpl.idX}%`,
                           top: `${tpl.idY}%`,
                           transform: "translate(-50%, -50%)",
-                          color: tpl.color,
+                          color: tpl.idColor || tpl.color,
                           fontSize: "10px",
                           fontFamily: "monospace",
                           pointerEvents: "none",
                         }}
                       >
-                        ID: IEEE-VSSUT-SAMPLE
+                        Certificate ID: IEEE-VSSUT-SAMPLE
                       </span>
                     )}
                     {tpl.showQr && (

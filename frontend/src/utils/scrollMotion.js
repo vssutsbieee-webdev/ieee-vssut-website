@@ -189,8 +189,7 @@ export function useGlobalTextAnimations(pathname) {
 
     const reduced = getPrefersReducedMotion();
     const root = document.getElementById("main-content");
-    const footer = document.querySelector("footer.site-footer");
-    const containers = [root, footer].filter(Boolean);
+    const containers = [root].filter(Boolean);
     if (containers.length === 0) return undefined;
 
     if (reduced || typeof IntersectionObserver === "undefined") {
@@ -221,7 +220,7 @@ export function useGlobalTextAnimations(pathname) {
         nodes.forEach((el) => {
           if (
             el.closest(
-              ".notice-modal-backdrop, .intro-splash, .membership, [data-no-anim]"
+              "footer, .notice-modal-backdrop, .intro-splash, .membership, [data-no-anim]"
             ) ||
             el.classList.contains("sr-only")
           ) {

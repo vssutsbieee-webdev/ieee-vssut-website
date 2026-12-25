@@ -274,20 +274,20 @@ export async function buildCertificatePdf({ certificate, event }) {
 
     if (tpl.showId !== false && certificate.certificateId) {
       const idSize = 11;
-      const idText = `ID: ${certificate.certificateId}`;
+      const idText = `Certificate ID: ${certificate.certificateId}`;
       const idWidth = regularFont.widthOfTextAtSize(idText, idSize);
-      const idX = ((Number(tpl.idX) ?? 18) / 100) * width - idWidth / 2;
-      const idY = height - ((Number(tpl.idY) ?? 90) / 100) * height - idSize * 0.35;
+      const idX = ((Number(tpl.idX) ?? 50) / 100) * width - idWidth / 2;
+      const idY = height - ((Number(tpl.idY) ?? 95) / 100) * height - idSize * 0.35;
       page.drawText(idText, {
         x: Math.max(16, Math.min(width - idWidth - 16, idX)),
         y: Math.max(14, Math.min(height - idSize, idY)),
         size: idSize,
         font: regularFont,
-        color: textColor,
+        color: hexToRgb(tpl.idColor, textColor),
       });
     }
 
-    if (tpl.showQr !== false) {
+    if (tpl.showQr === true) {
       const qrSize = Math.max(48, Math.min(180, Number(tpl.qrSize) || 96));
       const qrX = ((Number(tpl.qrX) ?? 86) / 100) * width - qrSize / 2;
       const qrY = height - ((Number(tpl.qrY) ?? 82) / 100) * height - qrSize / 2;
@@ -482,7 +482,9 @@ export async function buildCertificatePdf({ certificate, event }) {
       color: navy,
     });
 
-    page.drawImage(qrImage, { x: width - 165, y: 66, width: 95, height: 95 });
+    if (tpl.showQr === true) {
+      page.drawImage(qrImage, { x: width - 165, y: 66, width: 95, height: 95 });
+    }
   }
 
   const bytes = await pdfDoc.save();
