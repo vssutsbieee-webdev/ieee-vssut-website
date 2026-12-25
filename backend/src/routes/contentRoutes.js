@@ -12,6 +12,8 @@ import AboutContent from "../models/AboutContent.js";
 import Achievement from "../models/Achievement.js";
 import BlogPost from "../models/BlogPost.js";
 import ContactInfo from "../models/ContactInfo.js";
+import { DEFAULT_DEVELOPERS } from "../data/defaultDevelopers.js";
+import Developer from "../models/Developer.js";
 import ECMember from "../models/ECMember.js";
 import Event from "../models/Event.js";
 import GalleryItem from "../models/GalleryItem.js";
@@ -89,7 +91,10 @@ mountCollection("/events", Event, "events", {
 mountCollection("/societies", Society, "societies", {
   sortBy: { order: 1, name: 1 },
   societyField: "code",
-  mediaFields: [{ urlKey: "logo", publicIdKey: "logoPublicId" }],
+  mediaFields: [
+    { urlKey: "logo", publicIdKey: "logoPublicId" },
+    { urlKey: "logoDark", publicIdKey: "logoDarkPublicId" },
+  ],
 });
 mountCollection("/gallery", GalleryItem, "gallery", {
   sortBy: { order: 1, createdAt: -1 },
@@ -131,6 +136,59 @@ router.delete(
   verifyAuth,
   requireRole("superadmin", "admin"),
   sponsorCtrl.remove
+);
+
+const developerCtrl = createCollectionController(Developer, {
+  sortBy: { category: 1, order: 1, createdAt: 1 },
+  mediaFields: [{ urlKey: "photo", publicIdKey: "photoPublicId" }],
+});
+router.get("/developers", developerCtrl.list);
+router.get("/developers/:id", developerCtrl.getByIdOrSlug);
+router.post(
+  "/developers/seed",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  async (_req, res, next) => {
+    try {
+      let inserted = 0;
+      for (const dev of DEFAULT_DEVELOPERS) {
+        const exists = await Developer.findOne({
+          name: dev.name,
+          category: dev.category,
+        });
+        if (!exists) {
+          await Developer.create(dev);
+          inserted += 1;
+        }
+      }
+      const items = await Developer.find().sort({
+        category: 1,
+        order: 1,
+        createdAt: 1,
+      });
+      res.json({ inserted, items });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+router.post(
+  "/developers",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  developerCtrl.create
+);
+router.put(
+  "/developers/:id",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  developerCtrl.update
+);
+router.delete(
+  "/developers/:id",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  developerCtrl.remove
 );
 
 export default router;

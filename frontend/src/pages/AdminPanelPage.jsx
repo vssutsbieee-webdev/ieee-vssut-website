@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import ContactInboxPanel from "../components/editor/ContactInboxPanel.jsx";
+import DevelopersAdminPanel from "../components/editor/DevelopersAdminPanel.jsx";
 import SingletonEditor from "../components/editor/SingletonEditor.jsx";
 import SponsorsAdminPanel from "../components/editor/SponsorsAdminPanel.jsx";
 import PageBanner from "../components/PageBanner.jsx";
@@ -1005,6 +1006,7 @@ export default function AdminPanelPage() {
     ...(hasPermission("contact") ? [{ key: "inbox", label: "Contact Inbox" }] : []),
     { key: "notifications", label: "Notifications" },
     { key: "sponsors", label: "Sponsors" },
+    { key: "developers", label: "Developers" },
     { key: "operations", label: "Applications & Logs" },
     ...(currentUser?.role === "superadmin"
       ? [{ key: "system", label: "System Tools" }]
@@ -1273,6 +1275,8 @@ export default function AdminPanelPage() {
           {activeTab === "notifications" && <NewsletterNotifyPanel />}
 
           {activeTab === "sponsors" && <SponsorsAdminPanel />}
+
+          {activeTab === "developers" && <DevelopersAdminPanel />}
 
           {activeTab === "operations" && <ActivityAndApplicationsPanel />}
 

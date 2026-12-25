@@ -12,6 +12,8 @@ const societySchema = new mongoose.Schema(
     },
     logo: { type: String, default: "" },
     logoPublicId: { type: String, default: "" },
+    logoDark: { type: String, default: "" },
+    logoDarkPublicId: { type: String, default: "" },
     description: { type: String, default: "" },
     facultyAdvisor: { type: String, default: "" },
     leads: { type: [String], default: [] },

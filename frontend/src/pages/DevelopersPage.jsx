@@ -1,71 +1,140 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import OrbitCardStage from "../components/OrbitCardStage.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import PageTicker from "../components/PageTicker.jsx";
+import { apiRequest } from "../services/api.js";
 
-const LEAD_DEVELOPERS = [
+const DEFAULT_LEAD_DEVELOPERS = [
   {
     name: "Sabyasachi Sahoo",
+    category: "lead",
     role: "Lead Developer",
-    specialty: "Architecture & Full Stack",
-    initials: "SS",
+    track: "Architecture & Full Stack",
   },
   {
     name: "Suvam Sabyasachi",
+    category: "lead",
     role: "Lead Developer",
-    specialty: "Architecture & Full Stack",
-    initials: "SS",
+    track: "Architecture & Full Stack",
   },
 ];
 
-const JUNIOR_DEVELOPERS = [
+const DEFAULT_JUNIOR_DEVELOPERS = [
   {
     name: "Durga Prasad Mahapatra",
+    category: "junior",
     role: "Junior Developer",
     track: "Full Stack",
-    initials: "DP",
   },
   {
     name: "Ankur Dasgupta",
+    category: "junior",
     role: "Junior Developer",
     track: "Full Stack",
-    initials: "AD",
   },
   {
     name: "Srinibash Padhy",
+    category: "junior",
     role: "Junior Developer",
     track: "Frontend",
-    initials: "SP",
   },
   {
     name: "Om Bajarang Purohit",
+    category: "junior",
     role: "Junior Developer",
     track: "Backend",
-    initials: "OB",
   },
   {
     name: "Bitu Biswas",
+    category: "junior",
     role: "Junior Developer",
     track: "Cybersecurity",
-    initials: "BB",
   },
 ];
 
-const TRACK_FILTERS = [
-  "All",
-  "Full Stack",
-  "Frontend",
-  "Backend",
-  "Cybersecurity",
-];
+function getInitials(name = "") {
+  return String(name)
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join("");
+}
+
+function DevAvatar({ name, photo, large = false }) {
+  const [failed, setFailed] = useState(false);
+  const showImg = Boolean(photo) && !failed;
+  return (
+    <div className={`org-avatar ${large ? "org-avatar--lg" : ""}`}>
+      {showImg ? (
+        <img
+          src={photo}
+          alt={name || "Developer portrait"}
+          className="org-avatar__img"
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <span className="org-avatar__initials" aria-hidden="true">
+          {getInitials(name)}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function DevLinks({ linkedin, github }) {
+  if (!linkedin && !github) return null;
+  return (
+    <div className="org-member-links">
+      {linkedin && (
+        <a
+          href={linkedin}
+          target="_blank"
+          rel="noreferrer"
+          className="org-member-link"
+        >
+          LinkedIn ↗
+        </a>
+      )}
+      {github && (
+        <a
+          href={github}
+          target="_blank"
+          rel="noreferrer"
+          className="org-member-link"
+        >
+          GitHub ↗
+        </a>
+      )}
+    </div>
+  );
+}
 
 export default function DevelopersPage() {
-  const [activeTrack, setActiveTrack] = useState("All");
+  const [leadDevelopers, setLeadDevelopers] = useState(DEFAULT_LEAD_DEVELOPERS);
+  const [juniorDevelopers, setJuniorDevelopers] = useState(
+    DEFAULT_JUNIOR_DEVELOPERS
+  );
 
-  const filteredJuniors = useMemo(() => {
-    if (activeTrack === "All") return JUNIOR_DEVELOPERS;
-    return JUNIOR_DEVELOPERS.filter((dev) => dev.track === activeTrack);
-  }, [activeTrack]);
+  useEffect(() => {
+    let active = true;
+    apiRequest("/api/developers")
+      .then((res) => {
+        if (!active) return;
+        const list = Array.isArray(res?.items) ? res.items : [];
+        if (list.length === 0) return;
+        const visible = list.filter((d) => d.visible !== false);
+        setLeadDevelopers(visible.filter((d) => d.category === "lead"));
+        setJuniorDevelopers(visible.filter((d) => d.category !== "lead"));
+      })
+      .catch(() => {
+        // Keep default developers when API is unavailable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="events-page committee-page">
@@ -76,7 +145,7 @@ export default function DevelopersPage() {
         description="The student engineers who built, maintain, and secure the IEEE VSSUT Student Branch web platform."
         cardLabel="ENGINEERING"
         cardTitle="IEEE VSSUT Web Team"
-        cardText={`${LEAD_DEVELOPERS.length} Lead Developers · ${JUNIOR_DEVELOPERS.length} Junior Developers`}
+        cardText={`${leadDevelopers.length} Lead Developers · ${juniorDevelopers.length} Junior Developers`}
       />
 
       <section
@@ -95,33 +164,27 @@ export default function DevelopersPage() {
           </div>
 
           <OrbitCardStage
-            items={LEAD_DEVELOPERS}
+            items={leadDevelopers}
             title="Core Leadership"
             ariaLabel="Lead developers 3D rotating showcase"
             prevLabel="Previous lead developer"
             nextLabel="Next lead developer"
-            renderGridCard={(dev) => (
-              <article key={dev.name} className="org-matrix-card">
-                <div className="org-avatar org-avatar--lg">
-                  <span className="org-avatar__initials" aria-hidden="true">
-                    {dev.initials}
-                  </span>
-                </div>
+            renderGridCard={(dev, idx) => (
+              <article key={dev._id || dev.name || idx} className="org-matrix-card">
+                <DevAvatar name={dev.name} photo={dev.photo} large />
                 <h4 className="org-matrix-card__primary">{dev.name}</h4>
                 <p className="org-matrix-card__secondary">{dev.role}</p>
-                <span className="org-card__scope">{dev.specialty}</span>
+                {dev.track && <span className="org-card__scope">{dev.track}</span>}
+                <DevLinks linkedin={dev.linkedin} github={dev.github} />
               </article>
             )}
             renderOrbitCard={(dev, { isCenter }) => (
               <>
-                <div className={`org-avatar ${isCenter ? "org-avatar--lg" : ""}`}>
-                  <span className="org-avatar__initials" aria-hidden="true">
-                    {dev.initials}
-                  </span>
-                </div>
+                <DevAvatar name={dev.name} photo={dev.photo} large={isCenter} />
                 <h4 className="org-matrix-card__primary">{dev.name}</h4>
                 <p className="org-matrix-card__secondary">{dev.role}</p>
-                <span className="org-card__scope">{dev.specialty}</span>
+                {dev.track && <span className="org-card__scope">{dev.track}</span>}
+                <DevLinks linkedin={dev.linkedin} github={dev.github} />
               </>
             )}
           />
@@ -146,64 +209,35 @@ export default function DevelopersPage() {
             </div>
           </div>
 
-          <div
-            className="events-filter-bar"
-            style={{ marginBottom: "28px" }}
-            role="tablist"
-            aria-label="Filter junior developers by track"
-          >
-            {TRACK_FILTERS.map((track) => (
-              <button
-                key={track}
-                type="button"
-                role="tab"
-                aria-selected={activeTrack === track}
-                className={`filter-tab ${
-                  activeTrack === track ? "filter-tab--active" : ""
-                }`}
-                onClick={() => setActiveTrack(track)}
-              >
-                {track}
-              </button>
-            ))}
-          </div>
-
           <OrbitCardStage
-            items={filteredJuniors}
-            title={activeTrack === "All" ? "All Contributors" : `${activeTrack} Contributors`}
-            resetKey={activeTrack}
+            items={juniorDevelopers}
+            title="Contributors"
             ariaLabel="Junior developers 3D rotating showcase"
             prevLabel="Previous developer"
             nextLabel="Next developer"
-            renderGridCard={(dev) => (
-              <article key={dev.name} className="org-matrix-card">
-                <div className="org-avatar org-avatar--lg">
-                  <span className="org-avatar__initials" aria-hidden="true">
-                    {dev.initials}
-                  </span>
-                </div>
+            renderGridCard={(dev, idx) => (
+              <article key={dev._id || dev.name || idx} className="org-matrix-card">
+                <DevAvatar name={dev.name} photo={dev.photo} large />
                 <h4 className="org-matrix-card__primary">{dev.name}</h4>
                 <p className="org-matrix-card__secondary">{dev.role}</p>
-                <span className="org-card__chapter">{dev.track}</span>
+                {dev.track && <span className="org-card__chapter">{dev.track}</span>}
+                <DevLinks linkedin={dev.linkedin} github={dev.github} />
               </article>
             )}
             renderOrbitCard={(dev, { isCenter }) => (
               <>
-                <div className={`org-avatar ${isCenter ? "org-avatar--lg" : ""}`}>
-                  <span className="org-avatar__initials" aria-hidden="true">
-                    {dev.initials}
-                  </span>
-                </div>
+                <DevAvatar name={dev.name} photo={dev.photo} large={isCenter} />
                 <h4 className="org-matrix-card__primary">{dev.name}</h4>
                 <p className="org-matrix-card__secondary">{dev.role}</p>
-                <span className="org-card__chapter">{dev.track}</span>
+                {dev.track && <span className="org-card__chapter">{dev.track}</span>}
+                <DevLinks linkedin={dev.linkedin} github={dev.github} />
               </>
             )}
           />
         </div>
       </section>
 
-      <PageTicker label="Built by IEEE VSSUT Web Team" />
+      <PageTicker label="Web Development Team" />
     </div>
   );
 }

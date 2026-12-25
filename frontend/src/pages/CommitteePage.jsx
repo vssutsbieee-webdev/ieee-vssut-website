@@ -358,8 +358,12 @@ export default function CommitteePage() {
             ) : (
               <>
                 {branchCounsellor && (
-                  <div className="org-tier-1">
-                    <article className="org-card org-card--lead">
+                  <div
+                    className={`org-tier-1 ${
+                      facultyAdvisors.length > 0 ? "org-tier-1--wired" : ""
+                    }`}
+                  >
+                    <article className="org-card org-card--lead org-card--float">
                       <ProfileAvatar
                         name={branchCounsellor.name}
                         photo={branchCounsellor.photo}
@@ -373,12 +377,70 @@ export default function CommitteePage() {
                   </div>
                 )}
 
+                {branchCounsellor && facultyAdvisors.length > 0 && (
+                  <div className="org-wire-bridge" aria-hidden="true">
+                    <svg
+                      className="org-wire-bridge__svg"
+                      viewBox="0 0 1000 120"
+                      preserveAspectRatio="none"
+                    >
+                      <defs>
+                        <linearGradient id="ieeeWireGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.85" />
+                          <stop offset="100%" stopColor="#0284c7" stopOpacity="0.45" />
+                        </linearGradient>
+                      </defs>
+                      {/* 4 organic random-style connecting wires from Branch Counselor to 4 Faculty Advisors */}
+                      <path
+                        className="org-wire-bridge__path"
+                        d="M 500 0 C 492 48, 220 28, 125 120"
+                      />
+                      <path
+                        className="org-wire-bridge__path"
+                        d="M 500 0 C 470 55, 425 42, 375 120"
+                      />
+                      <path
+                        className="org-wire-bridge__path"
+                        d="M 500 0 C 535 44, 575 68, 625 120"
+                      />
+                      <path
+                        className="org-wire-bridge__path"
+                        d="M 500 0 C 515 60, 770 24, 875 120"
+                      />
+
+                      <path
+                        className="org-wire-bridge__pulse org-wire-bridge__pulse--1"
+                        d="M 500 0 C 492 48, 220 28, 125 120"
+                      />
+                      <path
+                        className="org-wire-bridge__pulse org-wire-bridge__pulse--2"
+                        d="M 500 0 C 470 55, 425 42, 375 120"
+                      />
+                      <path
+                        className="org-wire-bridge__pulse org-wire-bridge__pulse--3"
+                        d="M 500 0 C 535 44, 575 68, 625 120"
+                      />
+                      <path
+                        className="org-wire-bridge__pulse org-wire-bridge__pulse--4"
+                        d="M 500 0 C 515 60, 770 24, 875 120"
+                      />
+
+                      <circle className="org-wire-bridge__node" cx="500" cy="4" r="4.5" />
+                      <circle className="org-wire-bridge__node" cx="125" cy="116" r="4" />
+                      <circle className="org-wire-bridge__node" cx="375" cy="116" r="4" />
+                      <circle className="org-wire-bridge__node" cx="625" cy="116" r="4" />
+                      <circle className="org-wire-bridge__node" cx="875" cy="116" r="4" />
+                    </svg>
+                  </div>
+                )}
+
                 {facultyAdvisors.length > 0 && (
                   <div className="org-advisors-grid">
-                    {facultyAdvisors.map((advisor) => (
+                    {facultyAdvisors.map((advisor, idx) => (
                       <article
                         key={advisor.id || advisor.name}
-                        className="org-card org-card--advisor"
+                        className="org-card org-card--advisor org-card--float"
+                        style={{ "--float-delay": `${idx * -1.15}s` }}
                       >
                         <ProfileAvatar name={advisor.name} photo={advisor.photo} />
                         <h3 className="org-card__name">{advisor.name}</h3>
@@ -523,7 +585,8 @@ export default function CommitteePage() {
                       {group.members.map((member, index) => (
                         <article
                           key={`coord-${group.title}-${member.id || index}-${member.name}`}
-                          className="org-matrix-card"
+                          className="org-matrix-card org-matrix-card--float"
+                          style={{ "--float-delay": `${(index % 5) * -0.95}s` }}
                         >
                           <ProfileAvatar
                             name={member.name}

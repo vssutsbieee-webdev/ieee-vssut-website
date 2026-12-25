@@ -7,7 +7,17 @@ import {
 } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import PageTicker from "../components/PageTicker.jsx";
+import { useTheme } from "../context/ThemeContext.jsx";
 import { apiRequest } from "../services/api.js";
+
+const DEFAULT_SOCIETY_LOGOS = {
+  cass: "/images/societies/cass.png",
+  cs: "/images/societies/cs.png",
+  "sensors-council": "/images/societies/sensors-council.png",
+  comsoc: "/images/societies/comsoc.png",
+  ies: "/images/societies/ies.png",
+  wie: "/images/societies/wie.png",
+};
 
 const COMMUNITIES = [
   {
@@ -43,6 +53,7 @@ export default function SocietiesPage() {
   const [chapters, setChapters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedNode, setSelectedNode] = useState(null);
+  const { theme } = useTheme();
 
   useEffect(() => {
     let active = true;
@@ -195,19 +206,37 @@ export default function SocietiesPage() {
                 </div>
 
                 <div className="chapters-grid">
-                  {chapters.map((chapter) => (
-                    <article
-                      key={chapter._id || chapter.code}
-                      className="chapter-card"
-                    >
-                      {chapter.logo && (
-                        <img
-                          src={chapter.logo}
-                          alt={chapter.name}
-                          className="chapter-card__logo"
-                          loading="lazy"
-                        />
-                      )}
+                  {chapters.map((chapter) => {
+                    const lightLogo =
+                      chapter.logo || DEFAULT_SOCIETY_LOGOS[chapter.slug] || "";
+                    const hasCustomDark = Boolean(
+                      theme === "dark" && chapter.logoDark
+                    );
+                    const activeLogo = hasCustomDark
+                      ? chapter.logoDark
+                      : lightLogo;
+
+                    return (
+                      <article
+                        key={chapter._id || chapter.code}
+                        className="chapter-card"
+                      >
+                        {activeLogo && (
+                          <div
+                            className={`chapter-card__logo-wrap ${
+                              theme === "dark" && !hasCustomDark
+                                ? "is-light-plate"
+                                : ""
+                            }`}
+                          >
+                            <img
+                              src={activeLogo}
+                              alt={chapter.name}
+                              className="chapter-card__logo"
+                              loading="lazy"
+                            />
+                          </div>
+                        )}
                       <span className="card-kicker">
                         {chapter.code}
                         {chapter.type ? ` · ${chapter.type}` : ""}
@@ -232,8 +261,9 @@ export default function SocietiesPage() {
                           <ArrowUpRightIcon size={13} />
                         </a>
                       )}
-                    </article>
-                  ))}
+                      </article>
+                    );
+                  })}
                 </div>
               </>
             ) : (

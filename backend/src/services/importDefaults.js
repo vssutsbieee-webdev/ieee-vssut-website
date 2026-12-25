@@ -5,8 +5,10 @@ import {
   DEFAULT_HOME,
   DEFAULT_SOCIETIES,
 } from "../data/defaultSeedData.js";
+import { DEFAULT_DEVELOPERS } from "../data/defaultDevelopers.js";
 import AboutContent from "../models/AboutContent.js";
 import ContactInfo from "../models/ContactInfo.js";
+import Developer from "../models/Developer.js";
 import ECMember from "../models/ECMember.js";
 import HomeContent from "../models/HomeContent.js";
 import Society from "../models/Society.js";
@@ -24,6 +26,7 @@ export async function importDefaultData() {
     ecMembersSkipped: false,
     societiesInserted: 0,
     societiesExisting: 0,
+    developersInserted: 0,
   };
 
   // 1. Singletons (insert only if missing)
@@ -68,7 +71,20 @@ export async function importDefaultData() {
       summary.societiesInserted += 1;
     } else {
       summary.societiesExisting += 1;
+      if (soc.logo) {
+        await Society.updateOne(
+          { slug: soc.slug, $or: [{ logo: "" }, { logo: { $exists: false } }] },
+          { $set: { logo: soc.logo } }
+        );
+      }
     }
+  }
+
+  // 4. Developers (only seed when collection is empty)
+  const devCount = await Developer.countDocuments();
+  if (devCount === 0) {
+    await Developer.insertMany(DEFAULT_DEVELOPERS);
+    summary.developersInserted = DEFAULT_DEVELOPERS.length;
   }
 
   return summary;

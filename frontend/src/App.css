@@ -3022,11 +3022,29 @@
 }
 
 /* Chapter & Contact extras */
+.chapter-card__logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  min-height: 56px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.chapter-card__logo-wrap.is-light-plate {
+  padding: 8px 14px;
+  background: rgba(248, 250, 252, 0.95);
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  box-shadow: 0 6px 18px rgba(2, 10, 20, 0.28);
+}
+
 .chapter-card__logo {
-  height: 44px;
+  height: 46px;
+  max-width: 190px;
   width: auto;
   object-fit: contain;
-  margin-bottom: 4px;
 }
 
 .chapter-card__desc {
@@ -8423,19 +8441,53 @@
    Scroll-Driven 3D Story, Ambient Backdrop & Living Circuit
    ========================================================================== */
 
-/* Route Transition (< 200ms, keeps content visible immediately) */
+/* Stuket-Style Route Transition & Curtain Wipe */
 .route-transition {
-  animation: ieeeRouteIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  position: relative;
 }
 
-@keyframes ieeeRouteIn {
+.stuket-route-stage {
+  animation: stuketRouteStageIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stuket-route-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 24, 42, 0.96) 0%,
+    rgba(0, 98, 155, 0.92) 78%,
+    rgba(56, 189, 248, 0.85) 100%
+  );
+  transform-origin: top center;
+  animation: stuketCurtainSweep 460ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+@keyframes stuketRouteStageIn {
   from {
-    opacity: 0.96;
-    transform: translate3d(0, 4px, 0);
+    opacity: 0.85;
+    transform: translate3d(0, 14px, 0) scale(0.99);
   }
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes stuketCurtainSweep {
+  0% {
+    transform: translateY(0%);
+    opacity: 0.95;
+  }
+  40% {
+    transform: translateY(0%);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-105%);
+    opacity: 0;
   }
 }
 
@@ -10585,7 +10637,7 @@ h1[data-text-anim="ready"],
   .events-page .pillar-card,
   .events-page .leader-msg-card,
   .events-page .org-section-group,
-  .events-page .org-matrix-card:not(.org-orbit__card),
+  .events-page .org-matrix-card:not(.org-orbit__card):not(.org-matrix-card--float),
   .events-page .chapter-card,
   .events-page .info-card,
   .events-page .stat-box,
@@ -10786,7 +10838,7 @@ h1[data-text-anim="ready"],
   .events-page .pillar-card,
   .events-page .leader-msg-card,
   .events-page .org-section-group,
-  .events-page .org-matrix-card:not(.org-orbit__card),
+  .events-page .org-matrix-card:not(.org-orbit__card):not(.org-matrix-card--float),
   .events-page .chapter-card,
   .events-page .info-card,
   .events-page .stat-box,
@@ -11748,5 +11800,140 @@ h1[data-text-anim="ready"],
     width: min(225px, 68vw);
     min-height: 225px;
     padding: 20px 14px;
+  }
+}
+
+/* Floating Authorising Body, 4 Connecting Wires & Floating Coordinators */
+@keyframes ieeeCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes ieeeWirePulse {
+  0% {
+    stroke-dashoffset: 260;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.org-tier-1--wired {
+  margin-bottom: 0;
+}
+
+.org-wire-bridge {
+  width: 100%;
+  height: 112px;
+  margin-top: -6px;
+  margin-bottom: -4px;
+  pointer-events: none;
+}
+
+.org-wire-bridge__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.org-wire-bridge__path {
+  fill: none;
+  stroke: url(#ieeeWireGrad);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.72;
+}
+
+.org-wire-bridge__pulse {
+  fill: none;
+  stroke: #38bdf8;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 28 232;
+  animation: ieeeWirePulse 2.8s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.7));
+}
+
+.org-wire-bridge__pulse--2 {
+  animation-delay: -0.7s;
+}
+
+.org-wire-bridge__pulse--3 {
+  animation-delay: -1.4s;
+}
+
+.org-wire-bridge__pulse--4 {
+  animation-delay: -2.1s;
+}
+
+.org-wire-bridge__node {
+  fill: #38bdf8;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.85));
+}
+
+.org-card--float {
+  animation: ieeeCardFloat 5.2s ease-in-out infinite;
+  animation-delay: var(--float-delay, 0s);
+  will-change: transform;
+  border-radius: 18px;
+}
+
+.org-card--lead.org-card--float {
+  padding: 22px 26px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 98, 155, 0.16);
+  box-shadow: 0 18px 40px rgba(9, 36, 59, 0.1);
+}
+
+[data-theme="dark"] .org-card--lead.org-card--float {
+  background: rgba(11, 31, 53, 0.92);
+  border-color: rgba(56, 189, 248, 0.24);
+  box-shadow: 0 20px 44px rgba(2, 10, 20, 0.52);
+}
+
+.org-matrix-card--float {
+  padding: 22px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 14px 32px rgba(9, 36, 59, 0.08);
+  animation: ieeeCardFloat 5.4s ease-in-out infinite;
+  animation-delay: var(--float-delay, 0s);
+  will-change: transform;
+}
+
+[data-theme="dark"] .org-matrix-card--float {
+  background: rgba(10, 29, 50, 0.9);
+  border-color: rgba(125, 211, 252, 0.16);
+  box-shadow: 0 16px 36px rgba(2, 10, 20, 0.45);
+}
+
+@media (max-width: 1024px) {
+  .org-tier-1--wired {
+    margin-bottom: 36px;
+  }
+
+  .org-wire-bridge {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .org-card--float,
+  .org-matrix-card--float,
+  .org-wire-bridge__pulse,
+  .stuket-route-wipe,
+  .stuket-route-stage {
+    animation: none !important;
+  }
+
+  .stuket-route-wipe {
+    display: none;
   }
 }

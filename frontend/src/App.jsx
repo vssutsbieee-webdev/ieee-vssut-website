@@ -62,7 +62,14 @@ function ScrollToTop() {
 function RouteTransition({ children }) {
   const { pathname } = useLocation();
   useGlobalTextAnimations(pathname);
-  return <div className="route-transition">{children}</div>;
+  return (
+    <div className="route-transition">
+      <div key={`wipe-${pathname}`} className="ieee-route-wipe" aria-hidden="true" />
+      <div key={`view-${pathname}`} className="ieee-route-stage">
+        {children}
+      </div>
+    </div>
+  );
 }
 
 function App() {
