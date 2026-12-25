@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRightIcon, ArrowUpRightIcon, PinIcon } from "../components/Icons.jsx";
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  InstagramIcon,
+  LinkedinIcon,
+  MailIcon,
+  PinIcon,
+} from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import ReachUsSection from "../components/ReachUsSection.jsx";
@@ -131,7 +138,8 @@ export default function ContactPage() {
             </address>
 
             {Array.isArray(contact.emails) && contact.emails.length > 0 && (
-              <p className="overview__para">
+              <p className="overview__para contact-detail-line--icon">
+                <MailIcon size={15} />
                 <strong>Email:</strong>{" "}
                 {contact.emails.map((email, idx) => (
                   <span key={email}>
@@ -152,17 +160,23 @@ export default function ContactPage() {
 
             {contact.socialLinks?.length > 0 && (
               <div className="contact-socials">
-                {contact.socialLinks.map((soc) => (
-                  <a
-                    key={soc.label}
-                    href={soc.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="ec-group-tag"
-                  >
-                    {soc.label} ↗
-                  </a>
-                ))}
+                {contact.socialLinks.map((soc) => {
+                  const lower = String(soc.label || "").toLowerCase();
+                  return (
+                    <a
+                      key={soc.label}
+                      href={soc.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="ec-group-tag contact-social-pill"
+                    >
+                      {lower.includes("insta") && <InstagramIcon size={14} />}
+                      {lower.includes("linked") && <LinkedinIcon size={14} />}
+                      <span>{soc.label}</span>
+                      <ArrowUpRightIcon size={13} />
+                    </a>
+                  );
+                })}
               </div>
             )}
 

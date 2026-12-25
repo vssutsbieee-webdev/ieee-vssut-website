@@ -890,6 +890,54 @@ function ContactForm({ data, setData, onSave, saving }) {
             }
           />
         </div>
+        <div className="form-field">
+          <label>Instagram URL</label>
+          <input
+            type="url"
+            placeholder="https://www.instagram.com/ieee_vssut/"
+            value={
+              (data.socialLinks || []).find((s) =>
+                String(s?.label || "").toLowerCase().includes("insta")
+              )?.url || ""
+            }
+            onChange={(e) => {
+              const url = e.target.value.trim();
+              const others = (data.socialLinks || []).filter(
+                (s) => !String(s?.label || "").toLowerCase().includes("insta")
+              );
+              setData({
+                ...data,
+                socialLinks: url
+                  ? [...others, { label: "Instagram", url }]
+                  : others,
+              });
+            }}
+          />
+        </div>
+        <div className="form-field">
+          <label>LinkedIn URL</label>
+          <input
+            type="url"
+            placeholder="https://www.linkedin.com/company/ieee-vssut-sb/"
+            value={
+              (data.socialLinks || []).find((s) =>
+                String(s?.label || "").toLowerCase().includes("linked")
+              )?.url || ""
+            }
+            onChange={(e) => {
+              const url = e.target.value.trim();
+              const others = (data.socialLinks || []).filter(
+                (s) => !String(s?.label || "").toLowerCase().includes("linked")
+              );
+              setData({
+                ...data,
+                socialLinks: url
+                  ? [...others, { label: "LinkedIn", url }]
+                  : others,
+              });
+            }}
+          />
+        </div>
         <div className="editor-span-2">
           <ImageField
             id="contact-campus-img"

@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../services/api.js";
-import { ArrowUpIcon, ArrowUpRightIcon } from "./Icons.jsx";
+import {
+  ArrowUpIcon,
+  ArrowUpRightIcon,
+  InstagramIcon,
+  LinkedinIcon,
+  MailIcon,
+} from "./Icons.jsx";
 
 const SITE_LINKS = [
   { label: "About the branch", to: "/about" },
@@ -46,6 +52,7 @@ export default function Footer() {
   const [istTime, setIstTime] = useState(() => formatIstClock(new Date()));
   const [subEmail, setSubEmail] = useState("");
   const [subMsg, setSubMsg] = useState("");
+  const [contact, setContact] = useState(null);
 
   const handleSubscribe = async (e) => {
     e.preventDefault();
@@ -69,6 +76,33 @@ export default function Footer() {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    apiRequest("/api/contact")
+      .then((data) => {
+        if (active && data?.contact) {
+          setContact(data.contact);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const socialLinks = Array.isArray(contact?.socialLinks)
+    ? contact.socialLinks
+    : [];
+  const instagramUrl =
+    socialLinks.find((s) =>
+      String(s?.label || "").toLowerCase().includes("insta")
+    )?.url || "";
+  const linkedinUrl =
+    socialLinks.find((s) =>
+      String(s?.label || "").toLowerCase().includes("linked")
+    )?.url || "";
+  const primaryEmail = contact?.emails?.[0] || "vssutsbieee@gmail.com";
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -78,6 +112,17 @@ export default function Footer() {
       <div className="container">
         <div className="site-footer__grid">
           <div className="site-footer__contact">
+            <Link
+              to="/"
+              className="site-footer__brand"
+              aria-label="IEEE VSSUT Student Branch Home"
+            >
+              <img
+                src="/images/ieee-vssut-logo.png"
+                alt="IEEE VSSUT Student Branch"
+                className="site-footer__logo"
+              />
+            </Link>
             <span className="eyebrow eyebrow--soft">CONTACT</span>
             <h2 className="site-footer__title">IEEE VSSUT Student Branch</h2>
             <address className="site-footer__address">
@@ -86,7 +131,7 @@ export default function Footer() {
               Burla, Sambalpur, Odisha 768018, India
             </address>
             <a
-              href="https://www.vssut.ac.in/contact-us.php"
+              href={contact?.universityContactUrl || "https://www.vssut.ac.in/contact-us.php"}
               target="_blank"
               rel="noreferrer"
               className="site-footer__ext-link"
@@ -94,6 +139,61 @@ export default function Footer() {
               University contact
               <ArrowUpRightIcon size={14} />
             </a>
+
+            <div className="site-footer__socials" aria-label="Branch social and contact links">
+              {instagramUrl ? (
+                <a
+                  href={instagramUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="site-footer__social-btn"
+                  aria-label="IEEE VSSUT Instagram"
+                  title="Instagram"
+                >
+                  <InstagramIcon size={17} />
+                </a>
+              ) : (
+                <Link
+                  to="/contact"
+                  className="site-footer__social-btn"
+                  aria-label="IEEE VSSUT Instagram (configure in Editor Panel)"
+                  title="Instagram"
+                >
+                  <InstagramIcon size={17} />
+                </Link>
+              )}
+
+              {linkedinUrl ? (
+                <a
+                  href={linkedinUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="site-footer__social-btn"
+                  aria-label="IEEE VSSUT LinkedIn"
+                  title="LinkedIn"
+                >
+                  <LinkedinIcon size={17} />
+                </a>
+              ) : (
+                <Link
+                  to="/contact"
+                  className="site-footer__social-btn"
+                  aria-label="IEEE VSSUT LinkedIn (configure in Editor Panel)"
+                  title="LinkedIn"
+                >
+                  <LinkedinIcon size={17} />
+                </Link>
+              )}
+
+              <a
+                href={`mailto:${primaryEmail}`}
+                className="site-footer__social-btn"
+                aria-label={`Email ${primaryEmail}`}
+                title={primaryEmail}
+              >
+                <MailIcon size={17} />
+              </a>
+            </div>
           </div>
 
           <div className="site-footer__col">
