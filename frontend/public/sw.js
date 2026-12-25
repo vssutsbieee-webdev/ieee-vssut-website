@@ -1,6 +1,5 @@
-const CACHE_NAME = "ieee-vssut-v2";
+const CACHE_NAME = "ieee-vssut-v3";
 const APP_SHELL = [
-  "/",
   "/offline.html",
   "/manifest.webmanifest",
   "/icons/icon-192.png",
@@ -42,26 +41,15 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // Never intercept cross-origin requests or API calls
+  // Never intercept cross-origin requests, API calls, or hashed JS/CSS bundles
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname.startsWith("/assets/")) return;
 
-  // Navigation requests: network-first, fall back to cached app shell or offline page
+  // Navigation requests: network-first, fall back to offline page only when offline
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("/", copy));
-          }
-          return response;
-        })
-        .catch(() =>
-          caches
-            .match(request)
-            .then((cached) => cached || caches.match("/offline.html"))
-        )
+      fetch(request).catch(() => caches.match("/offline.html"))
     );
     return;
   }

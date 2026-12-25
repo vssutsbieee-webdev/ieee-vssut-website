@@ -10,6 +10,18 @@ class ChunkErrorBoundary extends Component {
     return { hasError: true };
   }
 
+  componentDidCatch() {
+    try {
+      const key = "ieee_chunk_reload_once";
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, "1");
+        window.location.reload();
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   render() {
     if (this.state.hasError) {
       return (

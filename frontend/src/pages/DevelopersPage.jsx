@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import OrbitCardStage from "../components/OrbitCardStage.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 
@@ -157,25 +158,38 @@ export default function DevelopersPage() {
             ))}
           </div>
 
-          <div
-            className="org-grid"
-            style={{
-              gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
-            }}
-          >
-            {filteredJuniors.map((dev) => (
-              <article key={dev.name} className="org-card">
-                <div className="org-avatar">
+          <OrbitCardStage
+            items={filteredJuniors}
+            title={activeTrack === "All" ? "All Contributors" : `${activeTrack} Contributors`}
+            resetKey={activeTrack}
+            ariaLabel="Junior developers 3D rotating showcase"
+            prevLabel="Previous developer"
+            nextLabel="Next developer"
+            renderGridCard={(dev) => (
+              <article key={dev.name} className="org-matrix-card">
+                <div className="org-avatar org-avatar--lg">
                   <span className="org-avatar__initials" aria-hidden="true">
                     {dev.initials}
                   </span>
                 </div>
-                <h3 className="org-card__name">{dev.name}</h3>
-                <p className="org-card__role">{dev.role}</p>
+                <h4 className="org-matrix-card__primary">{dev.name}</h4>
+                <p className="org-matrix-card__secondary">{dev.role}</p>
                 <span className="org-card__chapter">{dev.track}</span>
               </article>
-            ))}
-          </div>
+            )}
+            renderOrbitCard={(dev, { isCenter }) => (
+              <>
+                <div className={`org-avatar ${isCenter ? "org-avatar--lg" : ""}`}>
+                  <span className="org-avatar__initials" aria-hidden="true">
+                    {dev.initials}
+                  </span>
+                </div>
+                <h4 className="org-matrix-card__primary">{dev.name}</h4>
+                <p className="org-matrix-card__secondary">{dev.role}</p>
+                <span className="org-card__chapter">{dev.track}</span>
+              </>
+            )}
+          />
         </div>
       </section>
 

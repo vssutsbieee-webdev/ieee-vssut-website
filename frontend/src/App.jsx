@@ -62,11 +62,7 @@ function ScrollToTop() {
 function RouteTransition({ children }) {
   const { pathname } = useLocation();
   useGlobalTextAnimations(pathname);
-  return (
-    <div key={pathname} className="route-transition">
-      {children}
-    </div>
-  );
+  return <div className="route-transition">{children}</div>;
 }
 
 function App() {
