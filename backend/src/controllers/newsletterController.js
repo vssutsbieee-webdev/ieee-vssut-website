@@ -98,7 +98,7 @@ export async function updateEmailProviderMode(req, res) {
   try {
     const { mode, mailFrom } = req.body || {};
     const update = {};
-    if (mode && ["auto", "resend", "smtp"].includes(String(mode).toLowerCase())) {
+    if (mode && ["off", "auto", "resend", "smtp"].includes(String(mode).toLowerCase())) {
       update.mode = String(mode).toLowerCase();
     }
     if (mailFrom !== undefined) {

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import PageBanner from "../components/PageBanner.jsx";
 import ImageField from "../components/ImageField.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
-import { apiRequest, PERMISSION_SECTIONS } from "../services/api.js";
+import { API_BASE, apiRequest, PERMISSION_SECTIONS } from "../services/api.js";
 
 export default function ProfilePage() {
   const { user, updateProfile, logout, canEditAny, isAdmin } = useAuth();
@@ -19,6 +19,27 @@ export default function ProfilePage() {
   const [secEmail, setSecEmail] = useState(user?.secondaryEmail || "");
   const [secToken, setSecToken] = useState("");
   const [secMsg, setSecMsg] = useState("");
+  const [myCerts, setMyCerts] = useState([]);
+
+  useEffect(() => {
+    if (!user) {
+      setMyCerts([]);
+      return;
+    }
+    let active = true;
+    apiRequest("/api/certificates/my")
+      .then((res) => {
+        if (active && Array.isArray(res?.items)) {
+          setMyCerts(res.items);
+        }
+      })
+      .catch(() => {
+        if (active) setMyCerts([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   useEffect(() => {
     if (user) {
@@ -223,10 +244,46 @@ export default function ProfilePage() {
                   <p style={{ margin: 0, fontSize: "0.84rem" }}>{secMsg}</p>
                 )}
               </div>
-              <div style={{ marginTop: "0.9rem" }}>
-                <Link to="/certificate" className="btn btn--secondary btn--sm">
-                  View My Certificates
-                </Link>
+              <div style={{ marginTop: "0.9rem", display: "grid", gap: "0.6rem" }}>
+                <strong style={{ fontSize: "0.9rem" }}>
+                  My Certificates ({myCerts.length})
+                </strong>
+                {myCerts.length > 0 && (
+                  <div style={{ display: "grid", gap: "0.45rem" }}>
+                    {myCerts.map((c) => (
+                      <div key={c._id} className="editor-item-row">
+                        <div className="editor-item-row__info">
+                          <strong>{c.eventTitle}</strong>
+                          <span>
+                            {c.role} · <code>{c.certificateId}</code>
+                          </span>
+                        </div>
+                        <div className="editor-item-row__actions">
+                          <a
+                            href={`${API_BASE}/api/certificates/download/${encodeURIComponent(
+                              c.certificateId
+                            )}`}
+                            className="btn btn--primary btn--sm"
+                            download
+                          >
+                            Download PDF
+                          </a>
+                          <Link
+                            to={`/certificate/${encodeURIComponent(c.certificateId)}`}
+                            className="btn btn--secondary btn--sm"
+                          >
+                            Verify
+                          </Link>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div>
+                  <Link to="/certificate" className="btn btn--secondary btn--sm">
+                    Open Certificate Verification Portal
+                  </Link>
+                </div>
               </div>
             </div>
 

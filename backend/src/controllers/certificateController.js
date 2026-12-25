@@ -81,6 +81,17 @@ export async function downloadCertificatePdf(req, res) {
   }
 }
 
+function normalizeTemplateUrl(rawUrl = "") {
+  const clean = String(rawUrl || "").trim();
+  const slidesMatch = clean.match(
+    /https?:\/\/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]+)/i
+  );
+  if (slidesMatch) {
+    return `https://docs.google.com/presentation/d/${slidesMatch[1]}/export/png`;
+  }
+  return clean;
+}
+
 export async function saveCertificateTemplate(req, res) {
   try {
     const { eventId } = req.params;
@@ -91,7 +102,9 @@ export async function saveCertificateTemplate(req, res) {
 
     const body = req.body || {};
     event.certificateTemplate = {
-      templateUrl: String(body.templateUrl ?? event.certificateTemplate?.templateUrl ?? "").trim(),
+      templateUrl: normalizeTemplateUrl(
+        body.templateUrl ?? event.certificateTemplate?.templateUrl ?? ""
+      ),
       nameX: Number(body.nameX ?? event.certificateTemplate?.nameX ?? 50),
       nameY: Number(body.nameY ?? event.certificateTemplate?.nameY ?? 50),
       fontSize: Number(body.fontSize ?? event.certificateTemplate?.fontSize ?? 36),
@@ -243,13 +256,13 @@ export async function issueEventCertificates(req, res) {
 
     const summary = sendEmailNow
       ? !emailConfigured
-        ? `Issued/unlocked ${issuedCount} certificate(s), but email is NOT configured on the backend (set RESEND_API_KEY + MAIL_FROM or SMTP_*).`
+        ? `Issued/unlocked ${issuedCount} certificate(s) in user accounts, but email is not configured on the backend.`
         : `Issued/unlocked ${issuedCount} certificate(s). Emailed ${emailedCount}${
             pendingEmailCount > 0
               ? ` (${pendingEmailCount} remaining for next batch)`
               : ""
           }.`
-      : `Issued/unlocked ${issuedCount} certificate(s).`;
+      : `Issued & unlocked ${issuedCount} certificate(s) in registered users' accounts. Users can now log in to verify and download their PDFs.`;
 
     return res.json({
       message: summary,

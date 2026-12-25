@@ -17,8 +17,8 @@ const emailSettingsSchema = new mongoose.Schema(
     key: { type: String, default: "default", unique: true },
     mode: {
       type: String,
-      enum: ["auto", "resend", "smtp"],
-      default: "auto",
+      enum: ["off", "auto", "resend", "smtp"],
+      default: "off",
     },
     mailFrom: { type: String, default: "", trim: true, maxlength: 200 },
     smtpAccounts: { type: [smtpAccountSchema], default: [] },

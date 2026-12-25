@@ -241,12 +241,13 @@ export default function NotificationsPanel() {
                   : "Not Set"}
               </span>
             </div>
-            <div className="form-field" style={{ minWidth: "220px" }}>
+            <div className="form-field" style={{ minWidth: "240px" }}>
               <select
                 aria-label="Email delivery mode"
-                value={emailStatus.mode || "auto"}
+                value={emailStatus.mode || "off"}
                 onChange={(e) => handleModeChange(e.target.value)}
               >
+                <option value="off">Off (Disabled — Website Only)</option>
                 <option value="auto">Auto (Resend → SMTP Fallback)</option>
                 <option value="resend">Resend Only</option>
                 <option value="smtp">SMTP Only (Gmail / Workspace)</option>

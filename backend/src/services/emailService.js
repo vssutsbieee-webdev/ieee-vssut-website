@@ -29,7 +29,7 @@ export async function syncEmailSettingsFromDb() {
 export function setEmailRuntimeSettings({ provider, mailFrom } = {}) {
   if (provider !== undefined) {
     const clean = String(provider || "").trim().toLowerCase();
-    runtimeProviderOverride = ["auto", "resend", "smtp"].includes(clean)
+    runtimeProviderOverride = ["off", "auto", "resend", "smtp"].includes(clean)
       ? clean
       : "";
   }
@@ -42,11 +42,11 @@ export function getEmailProviderMode() {
   const raw = (
     runtimeProviderOverride ||
     process.env.EMAIL_PROVIDER ||
-    "auto"
+    "off"
   )
     .trim()
     .toLowerCase();
-  return ["auto", "resend", "smtp"].includes(raw) ? raw : "auto";
+  return ["off", "auto", "resend", "smtp"].includes(raw) ? raw : "off";
 }
 
 function getResendAccounts() {
@@ -120,6 +120,7 @@ function isSmtpConfigured() {
 
 export function isEmailConfigured() {
   const mode = getEmailProviderMode();
+  if (mode === "off") return false;
   if (mode === "resend") return isResendConfigured();
   if (mode === "smtp") return isSmtpConfigured();
   return isResendConfigured() || isSmtpConfigured();
@@ -192,9 +193,13 @@ export async function sendEmail({ to, subject, text, html, attachments = [], pro
     process.env.SMTP_USER ||
     "IEEE VSSUT Student Branch <no-reply@ieeevssutsb.pages.dev>";
 
-  const mode = ["auto", "resend", "smtp"].includes(String(providerOverride).toLowerCase())
+  const mode = ["off", "auto", "resend", "smtp"].includes(String(providerOverride).toLowerCase())
     ? String(providerOverride).toLowerCase()
     : getEmailProviderMode();
+
+  if (mode === "off") {
+    return { sent: false, reason: "Email delivery is turned off in Admin Panel" };
+  }
 
   const tryResendPool = async () => {
     const accounts = getResendAccounts();

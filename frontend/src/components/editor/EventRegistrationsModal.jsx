@@ -28,7 +28,7 @@ export default function EventRegistrationsModal({ event, onClose }) {
   const [showCertStudio, setShowCertStudio] = useState(false);
   const [savingTpl, setSavingTpl] = useState(false);
   const [certCheckedInOnly, setCertCheckedInOnly] = useState(false);
-  const [certSendEmail, setCertSendEmail] = useState(true);
+  const [certSendEmail, setCertSendEmail] = useState(false);
   const [certRole, setCertRole] = useState("Participant");
   const [certBatchLimit, setCertBatchLimit] = useState(90);
   const [tpl, setTpl] = useState({
@@ -302,12 +302,12 @@ export default function EventRegistrationsModal({ event, onClose }) {
           },
         }
       );
-      if (res.emailConfigured === false) {
+      if (certSendEmail && res.emailConfigured === false) {
         setError(res.message);
-      } else if (res.emailError && (res.emailedCount || 0) === 0) {
+      } else if (certSendEmail && res.emailError && (res.emailedCount || 0) === 0) {
         setError(`${res.message} (${res.emailError})`);
       } else {
-        setNotice(res.message || "Certificates issued!");
+        setNotice(res.message || "Certificates issued & unlocked in user accounts!");
       }
       await loadRegistrations();
     } catch (err) {
@@ -503,12 +503,12 @@ export default function EventRegistrationsModal({ event, onClose }) {
             <form onSubmit={handleSaveTemplate} style={{ display: "grid", gap: "0.85rem" }}>
               <div className="form-field">
                 <label htmlFor="cert-tpl-url">
-                  Blank Template Image URL (PNG/JPG — leave blank for default IEEE VSSUT certificate)
+                  Template Image or Public Google Slides URL (leave blank for default IEEE VSSUT certificate)
                 </label>
                 <input
                   id="cert-tpl-url"
                   type="url"
-                  placeholder="https://res.cloudinary.com/.../certificate-blank.png"
+                  placeholder="https://docs.google.com/presentation/d/... or PNG/JPG URL"
                   value={tpl.templateUrl}
                   onChange={(e) => setTpl((p) => ({ ...p, templateUrl: e.target.value }))}
                 />
