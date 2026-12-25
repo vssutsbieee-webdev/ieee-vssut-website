@@ -797,114 +797,277 @@ function NewsletterNotifyPanel() {
   );
 }
 
-function ActivityAndApplicationsPanel() {
-  const [logs, setLogs] = useState([]);
-  const [apps, setApps] = useState([]);
-  const [open, setOpen] = useState(false);
+function SubscribersAdminPanel() {
+  const [subscribers, setSubscribers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [error, setError] = useState("");
 
-  const load = async () => {
+  const loadSubscribers = useCallback(async () => {
+    setLoading(true);
+    setError("");
     try {
-      const [logRes, appRes] = await Promise.all([
-        apiRequest("/api/admin/activity-logs?limit=25"),
-        apiRequest("/api/join-team"),
-      ]);
-      if (Array.isArray(logRes?.items)) setLogs(logRes.items);
-      if (Array.isArray(appRes?.items)) setApps(appRes.items);
-    } catch {
-      // Ignore errors
+      const res = await apiRequest("/api/newsletter/subscribers");
+      setSubscribers(Array.isArray(res?.subscribers) ? res.subscribers : []);
+    } catch (err) {
+      setError(err.message || "Failed to load subscribers.");
+    } finally {
+      setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    loadSubscribers();
+  }, [loadSubscribers]);
+
+  const q = search.trim().toLowerCase();
+  const filtered = q
+    ? subscribers.filter(
+        (s) =>
+          String(s.email || "").toLowerCase().includes(q) ||
+          String(s.name || "").toLowerCase().includes(q)
+      )
+    : subscribers;
 
   return (
-    <div className="panel-card">
+    <div className="panel-card" style={{ display: "grid", gap: "1rem" }}>
+      <div className="editor-section-head">
+        <div>
+          <span className="eyebrow">NEWSLETTER AUDIENCE</span>
+          <h2 className="panel-card__title">
+            Subscribers ({subscribers.length})
+          </h2>
+          <p className="section-subtitle">
+            People subscribed to IEEE VSSUT Student Branch updates and announcements.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn btn--secondary btn--sm"
+          onClick={loadSubscribers}
+          disabled={loading}
+        >
+          {loading ? "Refreshing…" : "Refresh"}
+        </button>
+      </div>
+
+      {error && (
+        <div className="alert alert--error" role="alert">
+          {error}
+        </div>
+      )}
+
+      <div className="form-field">
+        <label htmlFor="sub-search">Search subscribers</label>
+        <input
+          id="sub-search"
+          type="search"
+          placeholder="Filter by email or name…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {loading ? (
+        <p className="loading-text">Loading subscribers…</p>
+      ) : filtered.length === 0 ? (
+        <p className="section-subtitle">No subscribers found.</p>
+      ) : (
+        <div style={{ display: "grid", gap: "0.55rem" }}>
+          {filtered.map((s, idx) => (
+            <div key={s._id || s.email || idx} className="editor-item-row">
+              <div className="editor-item-row__info">
+                <strong>{s.email}</strong>
+                <span>
+                  {s.name ? `${s.name} · ` : ""}
+                  {s.createdAt
+                    ? `Subscribed ${new Date(s.createdAt).toLocaleDateString()}`
+                    : "Active subscriber"}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function JoinRequestsAdminPanel() {
+  const [apps, setApps] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [error, setError] = useState("");
+
+  const loadApps = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const appRes = await apiRequest("/api/join-team");
+      setApps(Array.isArray(appRes?.items) ? appRes.items : []);
+    } catch (err) {
+      setError(err.message || "Failed to load join requests.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadApps();
+  }, [loadApps]);
+
+  const filtered =
+    statusFilter === "all"
+      ? apps
+      : apps.filter((a) => a.status === statusFilter);
+
+  return (
+    <div className="panel-card" style={{ display: "grid", gap: "1rem" }}>
+      <div className="editor-section-head">
+        <div>
+          <span className="eyebrow">MEMBERSHIP &amp; TEAM</span>
+          <h2 className="panel-card__title">
+            Join Requests ({apps.length})
+          </h2>
+          <p className="section-subtitle">
+            Review students who applied to join IEEE VSSUT Student Branch teams.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn btn--secondary btn--sm"
+          onClick={loadApps}
+          disabled={loading}
+        >
+          {loading ? "Refreshing…" : "Refresh"}
+        </button>
+      </div>
+
+      {error && (
+        <div className="alert alert--error" role="alert">
+          {error}
+        </div>
+      )}
+
+      <div className="form-field" style={{ maxWidth: "240px" }}>
+        <label htmlFor="join-status-filter">Filter by status</label>
+        <select
+          id="join-status-filter"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          <option value="all">All ({apps.length})</option>
+          <option value="pending">pending</option>
+          <option value="shortlisted">shortlisted</option>
+          <option value="accepted">accepted</option>
+          <option value="rejected">rejected</option>
+        </select>
+      </div>
+
+      {loading ? (
+        <p className="loading-text">Loading join requests…</p>
+      ) : filtered.length === 0 ? (
+        <p className="section-subtitle">No join requests match this filter.</p>
+      ) : (
+        <div style={{ display: "grid", gap: "0.65rem" }}>
+          {filtered.map((a) => (
+            <div key={a._id} className="editor-item-row">
+              <div className="editor-item-row__info">
+                <strong>
+                  {a.name} · {a.preferredTeam}
+                </strong>
+                <span>
+                  {a.email}
+                  {a.branch ? ` · ${a.branch}` : ""}
+                  {a.year ? ` · ${a.year}` : ""}
+                  {a.createdAt
+                    ? ` · ${new Date(a.createdAt).toLocaleDateString()}`
+                    : ""}
+                </span>
+              </div>
+              <select
+                aria-label={`Status for ${a.name}`}
+                value={a.status}
+                onChange={async (e) => {
+                  const status = e.target.value;
+                  await apiRequest(`/api/join-team/${a._id}`, {
+                    method: "PATCH",
+                    body: { status },
+                  });
+                  setApps((prev) =>
+                    prev.map((it) =>
+                      it._id === a._id ? { ...it, status } : it
+                    )
+                  );
+                }}
+              >
+                <option value="pending">pending</option>
+                <option value="shortlisted">shortlisted</option>
+                <option value="accepted">accepted</option>
+                <option value="rejected">rejected</option>
+              </select>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ActivityLogsPanel() {
+  const [logs, setLogs] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const logRes = await apiRequest("/api/admin/activity-logs?limit=25");
+      if (Array.isArray(logRes?.items)) setLogs(logRes.items);
+    } catch {
+      // Ignore errors
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  return (
+    <div className="panel-card" style={{ display: "grid", gap: "1rem" }}>
       <div className="editor-section-head">
         <div>
           <span className="eyebrow">OPERATIONS &amp; AUDIT</span>
           <h2 className="panel-card__title">
-            Team Applications &amp; Activity Logs
+            Recent Activity Logs ({logs.length})
           </h2>
         </div>
         <button
           type="button"
-          className="btn btn--secondary"
-          onClick={() => {
-            const next = !open;
-            setOpen(next);
-            if (next) load();
-          }}
+          className="btn btn--secondary btn--sm"
+          onClick={load}
+          disabled={loading}
         >
-          {open ? "Hide Panel" : "View Logs & Applications"}
+          {loading ? "Refreshing…" : "Refresh"}
         </button>
       </div>
 
-      {open && (
-        <div style={{ display: "grid", gap: "1.25rem", marginTop: "1rem" }}>
-          <div>
-            <h3 style={{ marginBottom: "0.5rem" }}>
-              Join Team Applications ({apps.length})
-            </h3>
-            {apps.length === 0 ? (
-              <p className="section-subtitle">No applications yet.</p>
-            ) : (
-              <div style={{ display: "grid", gap: "0.65rem" }}>
-                {apps.map((a) => (
-                  <div key={a._id} className="editor-item-row">
-                    <div>
-                      <strong>{a.name}</strong> · {a.preferredTeam} ({a.status})
-                      <p style={{ margin: 0, fontSize: "0.85rem" }}>
-                        {a.email}
-                        {a.branch ? ` · ${a.branch}` : ""}
-                        {a.year ? ` · ${a.year}` : ""}
-                      </p>
-                    </div>
-                    <select
-                      value={a.status}
-                      onChange={async (e) => {
-                        const status = e.target.value;
-                        await apiRequest(`/api/join-team/${a._id}`, {
-                          method: "PATCH",
-                          body: { status },
-                        });
-                        setApps((prev) =>
-                          prev.map((it) =>
-                            it._id === a._id ? { ...it, status } : it
-                          )
-                        );
-                      }}
-                    >
-                      <option value="pending">pending</option>
-                      <option value="shortlisted">shortlisted</option>
-                      <option value="accepted">accepted</option>
-                      <option value="rejected">rejected</option>
-                    </select>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div>
-            <h3 style={{ marginBottom: "0.5rem" }}>
-              Recent Activity Logs ({logs.length})
-            </h3>
-            {logs.length === 0 ? (
-              <p className="section-subtitle">No activity logs yet.</p>
-            ) : (
-              <div style={{ display: "grid", gap: "0.45rem" }}>
-                {logs.map((l) => (
-                  <div key={l._id} className="editor-subcard">
-                    <strong>{l.action}</strong> —{" "}
-                    <span>{l.actorEmail || "system"}</span>
-                    <span style={{ float: "right", fontSize: "0.8rem" }}>
-                      {l.createdAt
-                        ? new Date(l.createdAt).toLocaleString()
-                        : ""}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+      {loading ? (
+        <p className="loading-text">Loading activity logs…</p>
+      ) : logs.length === 0 ? (
+        <p className="section-subtitle">No activity logs yet.</p>
+      ) : (
+        <div style={{ display: "grid", gap: "0.45rem" }}>
+          {logs.map((l) => (
+            <div key={l._id} className="editor-subcard">
+              <strong>{l.action}</strong> —{" "}
+              <span>{l.actorEmail || "system"}</span>
+              <span style={{ float: "right", fontSize: "0.8rem" }}>
+                {l.createdAt ? new Date(l.createdAt).toLocaleString() : ""}
+              </span>
+            </div>
+          ))}
         </div>
       )}
     </div>
@@ -1005,9 +1168,11 @@ export default function AdminPanelPage() {
     ...(hasPermission("home") ? [{ key: "slider", label: "Hero Slider" }] : []),
     ...(hasPermission("contact") ? [{ key: "inbox", label: "Contact Inbox" }] : []),
     { key: "notifications", label: "Notifications" },
+    { key: "subscribers", label: "Subscribers" },
+    { key: "joinRequests", label: "Join Requests" },
     { key: "sponsors", label: "Sponsors" },
     { key: "developers", label: "Developers" },
-    { key: "operations", label: "Applications & Logs" },
+    { key: "operations", label: "Activity Logs" },
     ...(currentUser?.role === "superadmin"
       ? [{ key: "system", label: "System Tools" }]
       : []),
@@ -1274,11 +1439,15 @@ export default function AdminPanelPage() {
 
           {activeTab === "notifications" && <NewsletterNotifyPanel />}
 
+          {activeTab === "subscribers" && <SubscribersAdminPanel />}
+
+          {activeTab === "joinRequests" && <JoinRequestsAdminPanel />}
+
           {activeTab === "sponsors" && <SponsorsAdminPanel />}
 
           {activeTab === "developers" && <DevelopersAdminPanel />}
 
-          {activeTab === "operations" && <ActivityAndApplicationsPanel />}
+          {activeTab === "operations" && <ActivityLogsPanel />}
 
           {activeTab === "system" && currentUser?.role === "superadmin" && (
             <div className="admin-stack">
