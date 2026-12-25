@@ -8401,6 +8401,746 @@
   color: #cbd5e1;
 }
 
+/* ==========================================================================
+   Scroll-Driven 3D Story, Ambient Backdrop & Living Circuit
+   ========================================================================== */
+
+/* Route Transition (< 300ms) */
+.route-transition {
+  animation: ieeeRouteIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ieeeRouteIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Banner Parallax on Secondary Pages */
+.page-banner--parallax .page-banner__inner {
+  transform: translate3d(0, calc(var(--banner-parallax, 0) * 18px), 0);
+  opacity: calc(1 - var(--banner-parallax, 0) * 0.25);
+  will-change: transform, opacity;
+}
+
+.page-banner--parallax .events-hero__orb--left {
+  transform: translate3d(
+    calc(var(--banner-parallax, 0) * -18px),
+    calc(var(--banner-parallax, 0) * 28px),
+    0
+  );
+}
+
+.page-banner--parallax .events-hero__orb--right {
+  transform: translate3d(
+    calc(var(--banner-parallax, 0) * 18px),
+    calc(var(--banner-parallax, 0) * -22px),
+    0
+  );
+}
+
+/* Staggered Card Entrances on Content Pages (Forms/Profile/Admin/Legal stay simple) */
+.events-poster-grid > *,
+.org-grid > *,
+.societies__grid > *,
+.achievements-grid > * {
+  animation: ieeeCardEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.events-poster-grid > *:nth-child(2),
+.org-grid > *:nth-child(2),
+.societies__grid > *:nth-child(2),
+.achievements-grid > *:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.events-poster-grid > *:nth-child(3),
+.org-grid > *:nth-child(3),
+.societies__grid > *:nth-child(3),
+.achievements-grid > *:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+@keyframes ieeeCardEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Ambient Scroll-Blended Backdrop */
+.home-page--scroll-story {
+  position: relative;
+  overflow-x: clip;
+}
+
+.home-page--scroll-story > section,
+.home-page--scroll-story > .circuit-divider {
+  position: relative;
+  z-index: 1;
+}
+
+.home-page--scroll-story .section--white {
+  background-color: rgba(255, 255, 255, 0.72);
+}
+
+.home-page--scroll-story .section--tint {
+  background-color: rgba(239, 246, 250, 0.72);
+}
+
+[data-theme="dark"] .home-page--scroll-story .section--white {
+  background-color: rgba(7, 25, 43, 0.72);
+}
+
+[data-theme="dark"] .home-page--scroll-story .section--tint {
+  background-color: rgba(9, 36, 59, 0.72);
+}
+
+.ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.ambient-backdrop__gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #eff6fa 32%,
+    #dceef8 66%,
+    #bfe3f7 100%
+  );
+  opacity: calc(0.55 + var(--scroll-progress, 0) * 0.45);
+  transition: opacity 0.2s linear;
+}
+
+[data-theme="dark"] .ambient-backdrop__gradient {
+  background: linear-gradient(
+    180deg,
+    #07192b 0%,
+    #09243b 48%,
+    #0b3a5e 100%
+  );
+  opacity: 1;
+}
+
+.ambient-backdrop__grid {
+  position: absolute;
+  inset: -40px;
+  background-image: radial-gradient(
+    rgba(0, 98, 155, 0.14) 1px,
+    transparent 1px
+  );
+  background-size: 28px 28px;
+  transform: translate3d(0, calc(var(--scroll-progress, 0) * -36px), 0);
+}
+
+[data-theme="dark"] .ambient-backdrop__grid {
+  background-image: radial-gradient(
+    rgba(56, 189, 248, 0.14) 1px,
+    transparent 1px
+  );
+}
+
+.ambient-backdrop__glow {
+  position: absolute;
+  width: 68vw;
+  height: 68vw;
+  max-width: 780px;
+  max-height: 780px;
+  left: 50%;
+  top: 22%;
+  transform: translate3d(
+    -50%,
+    calc(var(--scroll-progress, 0) * 28vh),
+    0
+  );
+  background: radial-gradient(
+    circle,
+    rgba(0, 98, 155, 0.12) 0%,
+    rgba(0, 98, 155, 0) 68%
+  );
+}
+
+[data-theme="dark"] .ambient-backdrop__glow {
+  background: radial-gradient(
+    circle,
+    rgba(0, 98, 155, 0.34) 0%,
+    rgba(0, 98, 155, 0) 68%
+  );
+}
+
+.ambient-backdrop__traces {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: rgba(0, 98, 155, 0.12);
+}
+
+[data-theme="dark"] .ambient-backdrop__traces {
+  color: rgba(56, 189, 248, 0.14);
+}
+
+.ambient-backdrop__layer--far {
+  transform: translate3d(0, calc(var(--scroll-progress, 0) * -18px), 0);
+}
+
+.ambient-backdrop__layer--mid {
+  transform: translate3d(0, calc(var(--scroll-progress, 0) * -42px), 0);
+}
+
+/* Single Glowing IEEE Blue Circuit Spine */
+.scroll-circuit-spine {
+  position: fixed;
+  top: 72px;
+  bottom: 24px;
+  left: 10px;
+  width: 28px;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.scroll-circuit-spine__svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.scroll-circuit-spine__track {
+  stroke: rgba(0, 98, 155, 0.18);
+  stroke-width: 2;
+}
+
+.scroll-circuit-spine__glow {
+  stroke: #00629b;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 6px rgba(0, 98, 155, 0.55));
+}
+
+[data-theme="dark"] .scroll-circuit-spine__glow {
+  stroke: #38bdf8;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.75));
+}
+
+.scroll-circuit-spine__node {
+  fill: #38bdf8;
+  filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.9));
+}
+
+/* 1. Hero 3D Depth Wave & Scroll Separation */
+.hero__wave-3d {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero__wave-3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero--cinematic .hero__slides {
+  transform: scale(calc(1 + var(--hero-exit, 0) * 0.04))
+    translate3d(0, calc(var(--hero-exit, 0) * -18px), 0);
+  will-change: transform;
+}
+
+.hero--cinematic .hero__cinematic-copy {
+  transform: translate3d(0, calc(var(--hero-exit, 0) * -32px), 0);
+  opacity: calc(1 - var(--hero-exit, 0) * 0.55);
+  will-change: transform, opacity;
+}
+
+/* 2. About: Tilted-to-Flat Photo + Line-by-Line Reveal */
+.overview--scroll-3d .overview__media {
+  transform: perspective(1000px)
+    rotateY(calc((1 - var(--sec-progress, 1)) * -10deg))
+    rotateX(calc((1 - var(--sec-progress, 1)) * 6deg))
+    translate3d(0, calc((1 - var(--sec-progress, 1)) * 24px), 0);
+  transition: transform 0.12s ease-out;
+  will-change: transform;
+}
+
+.overview--scroll-3d .overview__heading,
+.overview--scroll-3d .overview__para {
+  opacity: calc(0.25 + var(--sec-progress, 1) * 0.75);
+  transform: translate3d(0, calc((1 - var(--sec-progress, 1)) * 16px), 0);
+  will-change: transform, opacity;
+}
+
+/* 3. Events: Posters Fan Out from 3D Stack */
+.events--scroll-fan .events-split {
+  perspective: 1100px;
+}
+
+.events--scroll-fan .events-split__col:first-child {
+  transform: translate3d(
+      calc((1 - var(--sec-progress, 1)) * 24px),
+      calc((1 - var(--sec-progress, 1)) * 18px),
+      calc((1 - var(--sec-progress, 1)) * -40px)
+    )
+    rotateY(calc((1 - var(--sec-progress, 1)) * 7deg));
+  will-change: transform;
+}
+
+.events--scroll-fan .events-split__col:last-child {
+  transform: translate3d(
+      calc((1 - var(--sec-progress, 1)) * -24px),
+      calc((1 - var(--sec-progress, 1)) * 18px),
+      calc((1 - var(--sec-progress, 1)) * -40px)
+    )
+    rotateY(calc((1 - var(--sec-progress, 1)) * -7deg));
+  will-change: transform;
+}
+
+/* 4. Living Circuit Section */
+.living-circuit__toggle {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.living-circuit__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.living-circuit__canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.living-circuit__root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  align-self: flex-start;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #062238 0%, #00629b 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgba(0, 98, 155, 0.28);
+}
+
+.living-circuit__root strong {
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+.living-circuit__root span:last-child {
+  font-size: 12px;
+  opacity: 0.88;
+}
+
+.living-circuit__root-pulse {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28);
+}
+
+.living-circuit__branches {
+  display: grid;
+  gap: 16px;
+  padding-left: 18px;
+  border-left: 2px solid rgba(0, 98, 155, 0.3);
+}
+
+[data-theme="dark"] .living-circuit__branches {
+  border-left-color: rgba(56, 189, 248, 0.38);
+}
+
+.living-circuit__branch {
+  position: relative;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-tint);
+  transform: translate3d(calc((1 - var(--sec-progress, 1)) * -12px), 0, 0);
+  opacity: calc(0.4 + var(--sec-progress, 1) * 0.6);
+}
+
+[data-theme="dark"] .living-circuit__branch {
+  background: rgba(13, 34, 56, 0.88);
+  border-color: rgba(125, 211, 252, 0.16);
+}
+
+.living-circuit__branch-stem {
+  position: absolute;
+  left: -19px;
+  top: 22px;
+  width: 18px;
+  height: 2px;
+  background: #00629b;
+}
+
+[data-theme="dark"] .living-circuit__branch-stem {
+  background: #38bdf8;
+}
+
+.living-circuit__branch-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--color-navy-deep);
+}
+
+[data-theme="dark"] .living-circuit__branch-head {
+  color: #f1f5f9;
+}
+
+.living-circuit__org-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-ieee-blue);
+}
+
+.living-circuit__org-count {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 98, 155, 0.12);
+  color: var(--color-ieee-blue);
+}
+
+[data-theme="dark"] .living-circuit__org-count {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+.living-circuit__nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.living-circuit__node {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-white);
+  color: var(--color-navy-deep);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+[data-theme="dark"] .living-circuit__node {
+  background: #091a2c;
+  border-color: rgba(125, 211, 252, 0.22);
+  color: #e2e8f0;
+}
+
+.living-circuit__node:hover,
+.living-circuit__node.is-selected {
+  border-color: #00629b;
+  box-shadow: 0 0 0 3px rgba(0, 98, 155, 0.18);
+  transform: translateY(-1px);
+}
+
+[data-theme="dark"] .living-circuit__node:hover,
+[data-theme="dark"] .living-circuit__node.is-selected {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+}
+
+.living-circuit__node-shape {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+}
+
+.living-circuit__node--bud .living-circuit__node-shape {
+  border-radius: 50%;
+  background: #00629b;
+  box-shadow: 0 0 0 3px rgba(0, 98, 155, 0.24);
+}
+
+[data-theme="dark"] .living-circuit__node--bud .living-circuit__node-shape {
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+}
+
+.living-circuit__node--leaf .living-circuit__node-shape {
+  border-radius: 0 8px 0 8px;
+  background: #64748b;
+}
+
+.living-circuit__node-status {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.78;
+}
+
+.living-circuit__list {
+  display: grid;
+  gap: 14px;
+}
+
+.living-circuit__list-group {
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--color-surface-tint);
+}
+
+[data-theme="dark"] .living-circuit__list-group {
+  background: rgba(13, 34, 56, 0.88);
+  border-color: rgba(125, 211, 252, 0.16);
+}
+
+.living-circuit__list-org {
+  font-size: 14px;
+  margin: 0 0 10px;
+  color: var(--color-navy-deep);
+}
+
+[data-theme="dark"] .living-circuit__list-org {
+  color: #f1f5f9;
+}
+
+.living-circuit__list-items {
+  display: grid;
+  gap: 8px;
+}
+
+.living-circuit__list-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-navy-deep);
+  cursor: pointer;
+}
+
+[data-theme="dark"] .living-circuit__list-row {
+  background: #091a2c;
+  border-color: rgba(125, 211, 252, 0.16);
+  color: #e2e8f0;
+}
+
+.living-circuit__list-row span:first-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.living-circuit__list-row small {
+  font-size: 12px;
+  opacity: 0.78;
+}
+
+.living-circuit__list-row.is-selected {
+  border-color: var(--color-ieee-blue);
+  box-shadow: 0 0 0 2px rgba(0, 98, 155, 0.18);
+}
+
+.living-circuit__detail {
+  position: sticky;
+  top: 88px;
+}
+
+.living-circuit__detail-meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-slate-muted);
+}
+
+.living-circuit__detail-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-slate-body);
+}
+
+[data-theme="dark"] .living-circuit__detail-desc,
+[data-theme="dark"] .living-circuit__detail-meta {
+  color: #cbd5e1;
+}
+
+/* 5. Gallery: Curved 3D Depth Arrival */
+.gallery-wall-3d .gallery-grid {
+  perspective: 1000px;
+}
+
+.gallery-wall-3d__slot {
+  transform: translate3d(
+      0,
+      calc((1 - var(--sec-progress, 1)) * 20px),
+      calc((1 - var(--sec-progress, 1)) * -50px)
+    )
+    rotateY(calc((1 - var(--sec-progress, 1)) * 5deg));
+  opacity: calc(0.45 + var(--sec-progress, 1) * 0.55);
+  will-change: transform, opacity;
+}
+
+/* 6. Achievements 3D Carousel */
+.achievements-carousel--3d {
+  perspective: 1100px;
+  display: grid;
+  grid-template-columns: minmax(140px, 0.42fr) minmax(0, 1fr) minmax(140px, 0.42fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.achievement-3d-wing {
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-navy-deep);
+  text-align: left;
+  display: grid;
+  gap: 6px;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: transform 0.28s ease, opacity 0.22s ease, border-color 0.22s ease;
+}
+
+[data-theme="dark"] .achievement-3d-wing {
+  background: rgba(13, 34, 56, 0.9);
+  border-color: rgba(125, 211, 252, 0.18);
+  color: #e2e8f0;
+}
+
+.achievement-3d-wing--prev {
+  transform: rotateY(16deg) scale(0.9);
+}
+
+.achievement-3d-wing--next {
+  transform: rotateY(-16deg) scale(0.9);
+}
+
+.achievement-3d-wing:hover {
+  opacity: 0.95;
+  border-color: var(--color-ieee-blue);
+}
+
+.achievement-3d-wing strong {
+  font-size: 14px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.achievement-3d-wing span:last-child {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+/* 7. Join IEEE: Circuit Line Terminates & Lights the CTA Button */
+.membership--circuit-lit .membership__cta {
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.35),
+    0 12px 32px rgba(56, 189, 248, 0.45);
+  transform: translateY(-2px);
+  transition: box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 960px) {
+  .living-circuit__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .living-circuit__detail {
+    position: static;
+  }
+
+  .achievements-carousel--3d {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .achievement-3d-wing {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .scroll-circuit-spine {
+    left: 2px;
+    width: 14px;
+    opacity: 0.65;
+  }
+
+  .ambient-backdrop__grid {
+    background-size: 36px 36px;
+  }
+
+  .events--scroll-fan .events-split__col:first-child,
+  .events--scroll-fan .events-split__col:last-child {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-transition,
+  .events-poster-grid > *,
+  .org-grid > *,
+  .societies__grid > *,
+  .achievements-grid > * {
+    animation: none !important;
+  }
+
+  .page-banner--parallax .page-banner__inner,
+  .page-banner--parallax .events-hero__orb--left,
+  .page-banner--parallax .events-hero__orb--right,
+  .hero--cinematic .hero__slides,
+  .hero--cinematic .hero__cinematic-copy,
+  .overview--scroll-3d .overview__media,
+  .overview--scroll-3d .overview__heading,
+  .overview--scroll-3d .overview__para,
+  .events--scroll-fan .events-split__col,
+  .gallery-wall-3d__slot,
+  .living-circuit__branch,
+  .ambient-backdrop__grid,
+  .ambient-backdrop__glow,
+  .ambient-backdrop__layer--far,
+  .ambient-backdrop__layer--mid {
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+}
+
 @media (max-width: 640px) {
   .editor-item-row {
     flex-direction: column;

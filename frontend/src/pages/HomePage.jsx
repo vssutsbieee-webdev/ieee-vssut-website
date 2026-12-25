@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import AchievementsSection from "../components/AchievementsSection.jsx";
+import AmbientBackdrop from "../components/AmbientBackdrop.jsx";
 import BranchOverview from "../components/BranchOverview.jsx";
 import CircuitDivider from "../components/CircuitDivider.jsx";
 import EventsSection from "../components/EventsSection.jsx";
 import GalleryPreviewSection from "../components/GalleryPreviewSection.jsx";
 import HeroSlider from "../components/HeroSlider.jsx";
+import LivingCircuitSection from "../components/LivingCircuitSection.jsx";
 import NextEventCountdown from "../components/NextEventCountdown.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import ReachUsSection from "../components/ReachUsSection.jsx";
+import ScrollCircuitSpine from "../components/ScrollCircuitSpine.jsx";
 import SponsorsSection from "../components/SponsorsSection.jsx";
 import { apiRequest } from "../services/api.js";
 
@@ -128,12 +131,16 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="events-page home-page">
+    <div className="events-page home-page home-page--scroll-story">
+      <AmbientBackdrop />
+      <ScrollCircuitSpine />
       <HeroSlider slides={homeContent?.slides || []} loading={homeLoading} />
       <NextEventCountdown events={events} />
       <BranchOverview content={homeContent} />
       <CircuitDivider />
       <EventsSection events={events} />
+      <CircuitDivider />
+      <LivingCircuitSection events={events} />
       <CircuitDivider />
       <GalleryPreviewSection items={gallery} />
       <CircuitDivider />

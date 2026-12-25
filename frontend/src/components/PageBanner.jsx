@@ -1,3 +1,6 @@
+import { useEffect, useRef } from "react";
+import { getPrefersReducedMotion } from "../utils/scrollMotion.js";
+
 export default function PageBanner({
   eyebrow,
   title,
@@ -7,6 +10,34 @@ export default function PageBanner({
   cardTitle,
   cardText,
 }) {
+  const bannerRef = useRef(null);
+
+  useEffect(() => {
+    const el = bannerRef.current;
+    if (!el || typeof window === "undefined") return undefined;
+    if (getPrefersReducedMotion()) {
+      el.style.setProperty("--banner-parallax", "0");
+      return undefined;
+    }
+
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
+      const rect = el.getBoundingClientRect();
+      const h = Math.max(1, rect.height);
+      const val = Math.max(0, Math.min(1, -rect.top / h));
+      el.style.setProperty("--banner-parallax", val.toFixed(4));
+    };
+    const schedule = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", schedule);
+    };
+  }, []);
   const renderTitle = () => {
     if (accent) {
       return (
@@ -33,7 +64,7 @@ export default function PageBanner({
   };
 
   return (
-    <section className="events-hero page-banner">
+    <section ref={bannerRef} className="events-hero page-banner page-banner--parallax">
       <div
         className="events-hero__orb events-hero__orb--left"
         aria-hidden="true"

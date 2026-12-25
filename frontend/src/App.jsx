@@ -56,6 +56,15 @@ function ScrollToTop() {
   return null;
 }
 
+function RouteTransition({ children }) {
+  const { pathname } = useLocation();
+  return (
+    <div key={pathname} className="route-transition">
+      {children}
+    </div>
+  );
+}
+
 function App() {
   const showSplash = shouldLoadIntroSplash();
 
@@ -75,7 +84,8 @@ function App() {
         <Header />
         <main id="main-content" tabIndex={-1}>
           <RouteBoundary>
-            <Routes>
+            <RouteTransition>
+              <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/ec-members" element={<CommitteePage />} />
@@ -132,6 +142,7 @@ function App() {
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </RouteTransition>
           </RouteBoundary>
           <MembershipBand />
         </main>
