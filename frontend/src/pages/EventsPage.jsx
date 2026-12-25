@@ -133,37 +133,49 @@ function EventTimelineView({ events }) {
           >
             <div className="timeline-node__dot" aria-hidden="true" />
             <article className="timeline-node__card">
-              <div className="timeline-node__meta">
-                <span className={`event-status-pill event-status-pill--${status}`}>
-                  {status}
-                </span>
-                <span className="timeline-node__date">
-                  {ev.displayDate || ev.dateRange || "TBA"}
-                </span>
-              </div>
-              <h2 className="timeline-node__title">
-                <Link to={`/events/${key}`}>{ev.title}</Link>
-              </h2>
-              {ev.venue && <p className="timeline-node__venue">{ev.venue}</p>}
-              {ev.description && (
-                <p className="timeline-node__desc">{ev.description}</p>
-              )}
-              <div className="timeline-node__actions">
-                <Link to={`/events/${key}`} className="text-link">
-                  View Details
-                  <ArrowRightIcon size={14} />
+              {ev.poster && (
+                <Link to={`/events/${key}`} className="timeline-node__media">
+                  <img
+                    src={ev.poster}
+                    alt={ev.title}
+                    className="timeline-node__img"
+                    loading="lazy"
+                  />
                 </Link>
-                {feedbackUrl && (
-                  <a
-                    href={feedbackUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-link"
-                  >
-                    Give feedback
-                    <ArrowUpRightIcon size={14} />
-                  </a>
+              )}
+              <div className="timeline-node__body">
+                <div className="timeline-node__meta">
+                  <span className={`event-status-pill event-status-pill--${status}`}>
+                    {status}
+                  </span>
+                  <span className="timeline-node__date">
+                    {ev.displayDate || ev.dateRange || "TBA"}
+                  </span>
+                </div>
+                <h2 className="timeline-node__title">
+                  <Link to={`/events/${key}`}>{ev.title}</Link>
+                </h2>
+                {ev.venue && <p className="timeline-node__venue">{ev.venue}</p>}
+                {ev.description && (
+                  <p className="timeline-node__desc">{ev.description}</p>
                 )}
+                <div className="timeline-node__actions">
+                  <Link to={`/events/${key}`} className="text-link">
+                    View Details
+                    <ArrowRightIcon size={14} />
+                  </Link>
+                  {feedbackUrl && (
+                    <a
+                      href={feedbackUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-link"
+                    >
+                      Give feedback
+                      <ArrowUpRightIcon size={14} />
+                    </a>
+                  )}
+                </div>
               </div>
             </article>
           </div>

@@ -4,48 +4,26 @@ import PageBanner from "../components/PageBanner.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import { apiRequest } from "../services/api.js";
 
-function GalleryCard({ item, onClick }) {
-  const [imgFailed, setImgFailed] = useState(false);
-
-  return (
-    <button
-      type="button"
-      className="gallery-tile gallery-tile--tall"
-      onClick={onClick}
-      aria-label={`Open ${item.title}`}
-    >
-      {item.imageUrl && !imgFailed ? (
-        <img
-          src={item.imageUrl}
-          alt={item.title}
-          className="gallery-tile__img"
-          loading="lazy"
-          onError={() => setImgFailed(true)}
-        />
-      ) : (
-        <div className="gallery-tile__placeholder">
-          <span>{item.category || "GALLERY"}</span>
-          <strong>{item.title}</strong>
-        </div>
-      )}
-      <div className="gallery-tile__overlay">
-        <span className="gallery-tile__cat">
-          {item.eventTag || item.category}
-          {item.date ? ` · ${item.date}` : ""}
-        </span>
-        <strong className="gallery-tile__title">{item.title}</strong>
-      </div>
-    </button>
-  );
-}
-
 function CurvedGalleryCarousel({ items, onOpenLightbox }) {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
   const touchStartXRef = useRef(null);
 
   useEffect(() => {
     setActiveIdx(0);
   }, [items.length]);
+
+  useEffect(() => {
+    if (paused || items.length <= 1) return undefined;
+    const prefersReduced =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || false;
+    if (prefersReduced) return undefined;
+
+    const timer = setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % items.length);
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [paused, items.length]);
 
   const goPrev = () =>
     setActiveIdx((prev) => (prev - 1 + items.length) % items.length);
@@ -69,6 +47,10 @@ function CurvedGalleryCarousel({ items, onOpenLightbox }) {
       role="region"
       aria-roledescription="carousel"
       aria-label="Gallery curved carousel"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
       onKeyDown={onKeyDown}
       onTouchStart={(e) => {
         touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
@@ -163,7 +145,6 @@ export default function GalleryPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState("All");
-  const [viewMode, setViewMode] = useState("carousel");
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
   useEffect(() => {
@@ -229,55 +210,32 @@ export default function GalleryPage() {
         description="Photographs from workshops, seminars, hackathons, international showcases, and campus life at IEEE VSSUT Student Branch."
         cardLabel="COLLECTION"
         cardTitle={`${items.length} Photo${items.length === 1 ? "" : "s"}`}
-        cardText="Explore in 3D curved carousel or grid view, or open any photo full-screen."
+        cardText="Auto-advances every 3.5s. Click any centered photo for full-screen preview."
       />
 
       <div className="events-filter-bar">
-        <div className="container events-filter-bar__wrap">
-          <div
-            className="events-filter-bar__inner"
-            role="tablist"
-            aria-label="Filter gallery by category"
-          >
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={activeCategory === cat}
-                onClick={() => {
-                  setActiveCategory(cat);
-                  setLightboxIndex(null);
-                }}
-                className={`events-filter-pill ${
-                  activeCategory === cat ? "events-filter-pill--active" : ""
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          <div className="events-view-toggle" role="group" aria-label="Gallery layout">
+        <div
+          className="container events-filter-bar__inner"
+          role="tablist"
+          aria-label="Filter gallery by category"
+        >
+          {categories.map((cat) => (
             <button
+              key={cat}
               type="button"
+              role="tab"
+              aria-selected={activeCategory === cat}
+              onClick={() => {
+                setActiveCategory(cat);
+                setLightboxIndex(null);
+              }}
               className={`events-filter-pill ${
-                viewMode === "carousel" ? "events-filter-pill--active" : ""
+                activeCategory === cat ? "events-filter-pill--active" : ""
               }`}
-              onClick={() => setViewMode("carousel")}
             >
-              Carousel
+              {cat}
             </button>
-            <button
-              type="button"
-              className={`events-filter-pill ${
-                viewMode === "grid" ? "events-filter-pill--active" : ""
-              }`}
-              onClick={() => setViewMode("grid")}
-            >
-              Grid
-            </button>
-          </div>
+          ))}
         </div>
       </div>
 
@@ -290,22 +248,10 @@ export default function GalleryPage() {
               </div>
             </div>
           ) : filtered.length > 0 ? (
-            viewMode === "carousel" ? (
-              <CurvedGalleryCarousel
-                items={filtered}
-                onOpenLightbox={(idx) => setLightboxIndex(idx)}
-              />
-            ) : (
-              <div className="gallery-grid">
-                {filtered.map((item, idx) => (
-                  <GalleryCard
-                    key={item._id || item.title}
-                    item={item}
-                    onClick={() => setLightboxIndex(idx)}
-                  />
-                ))}
-              </div>
-            )
+            <CurvedGalleryCarousel
+              items={filtered}
+              onOpenLightbox={(idx) => setLightboxIndex(idx)}
+            />
           ) : (
             <div className="events-empty">
               <div className="events-empty__card">
@@ -364,7 +310,7 @@ export default function GalleryPage() {
                 <div className="lightbox__nav">
                   <button
                     type="button"
-                    className="btn btn--secondary"
+                    className="btn btn--secondary btn--sm"
                     onClick={() =>
                       setLightboxIndex(
                         (lightboxIndex - 1 + filtered.length) % filtered.length
@@ -376,7 +322,7 @@ export default function GalleryPage() {
                   </button>
                   <button
                     type="button"
-                    className="btn btn--secondary"
+                    className="btn btn--secondary btn--sm"
                     onClick={() =>
                       setLightboxIndex((lightboxIndex + 1) % filtered.length)
                     }
