@@ -24,6 +24,27 @@ function extractEventYear(event) {
   return match ? match[1] : "";
 }
 
+function getEventSortTimestamp(event) {
+  if (event?.eventDate && /^\d{4}-\d{2}-\d{2}/.test(event.eventDate)) {
+    const ms = Date.parse(`${event.eventDate.slice(0, 10)}T00:00:00+05:30`);
+    if (!Number.isNaN(ms)) return ms;
+  }
+  const raw = String(event?.displayDate || event?.dateRange || "").trim();
+  if (raw) {
+    const firstPart = raw.split(/\s*(?:-|–|—|\bto\b)\s*/i)[0] || raw;
+    const cleaned = firstPart.replace(/\b(\d{1,2})(st|nd|rd|th)\b/gi, "$1").trim();
+    const parsed = Date.parse(cleaned);
+    if (!Number.isNaN(parsed)) return parsed;
+    const yearMatch = raw.match(/\b(20\d{2})\b/);
+    if (yearMatch) return Date.parse(`${yearMatch[1]}-01-01T00:00:00+05:30`);
+  }
+  if (event?.createdAt) {
+    const createdMs = Date.parse(event.createdAt);
+    if (!Number.isNaN(createdMs)) return createdMs;
+  }
+  return 0;
+}
+
 function EventPosterCard({ event, index }) {
   const [imgFailed, setImgFailed] = useState(false);
   const showImage = Boolean(event.poster) && !imgFailed;
@@ -253,8 +274,8 @@ export default function EventsPage() {
       return true;
     });
 
-    return [...list].sort((a, b) =>
-      String(b.eventDate || "").localeCompare(String(a.eventDate || ""))
+    return [...list].sort(
+      (a, b) => getEventSortTimestamp(b) - getEventSortTimestamp(a)
     );
   }, [events, activeFilter, societyParam, yearParam]);
 
