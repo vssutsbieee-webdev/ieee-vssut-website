@@ -28,7 +28,7 @@ const UTILITY_LINKS = [
 
 const NAV_ITEMS = [
   { to: "/", label: "HOME", end: true },
-  { to: "/about", label: "ABOUT VSSUT SB" },
+  { to: "/about", label: "ABOUT" },
   { to: "/ec-members", label: "EC MEMBERS" },
   { to: "/events", label: "EVENTS" },
   { to: "/societies", label: "SOCIETIES & AGs" },
