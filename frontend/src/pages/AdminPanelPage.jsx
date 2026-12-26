@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import ActivityLogsPanel from "../components/admin/ActivityLogsPanel.jsx";
+import AlumniAdminPanel from "../components/admin/AlumniAdminPanel.jsx";
 import JoinRequestsPanel from "../components/admin/JoinRequestsPanel.jsx";
 import NotificationsPanel from "../components/admin/NotificationsPanel.jsx";
 import SubscribersPanel from "../components/admin/SubscribersPanel.jsx";
@@ -47,6 +48,7 @@ export default function AdminPanelPage() {
           : []),
         { key: "sponsors", label: "Sponsors" },
         { key: "developers", label: "Developers" },
+        { key: "alumni", label: "Alumni Corner" },
       ],
     },
     {
@@ -170,6 +172,8 @@ export default function AdminPanelPage() {
               {activeTab === "sponsors" && <SponsorsAdminPanel />}
 
               {activeTab === "developers" && <DevelopersAdminPanel />}
+
+              {activeTab === "alumni" && <AlumniAdminPanel />}
 
               {activeTab === "inbox" && hasPermission("contact") && (
                 <ContactInboxPanel />

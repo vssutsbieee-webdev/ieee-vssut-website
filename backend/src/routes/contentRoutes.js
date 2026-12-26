@@ -10,6 +10,7 @@ import {
 } from "../middleware/auth.js";
 import AboutContent from "../models/AboutContent.js";
 import Achievement from "../models/Achievement.js";
+import Alumni from "../models/Alumni.js";
 import BlogPost from "../models/BlogPost.js";
 import ContactInfo from "../models/ContactInfo.js";
 import { DEFAULT_DEVELOPERS } from "../data/defaultDevelopers.js";
@@ -189,6 +190,31 @@ router.delete(
   verifyAuth,
   requireRole("superadmin", "admin"),
   developerCtrl.remove
+);
+
+const alumniCtrl = createCollectionController(Alumni, {
+  sortBy: { order: 1, batch: -1, createdAt: -1 },
+  mediaFields: [{ urlKey: "photo", publicIdKey: "photoPublicId" }],
+});
+router.get("/alumni", alumniCtrl.list);
+router.get("/alumni/:id", alumniCtrl.getByIdOrSlug);
+router.post(
+  "/alumni",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  alumniCtrl.create
+);
+router.put(
+  "/alumni/:id",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  alumniCtrl.update
+);
+router.delete(
+  "/alumni/:id",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  alumniCtrl.remove
 );
 
 export default router;

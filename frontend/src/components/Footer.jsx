@@ -18,6 +18,7 @@ const SITE_LINKS = [
   { label: "Societies & affinity groups", to: "/societies" },
   { label: "Gallery", to: "/gallery" },
   { label: "Achievements", to: "/achievements" },
+  { label: "Alumni corner", to: "/alumni" },
   { label: "Join the team", to: "/join-team" },
   { label: "Developers", to: "/developers" },
   { label: "Verify certificate", to: "/certificate" },

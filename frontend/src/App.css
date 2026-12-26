@@ -13112,3 +13112,131 @@ h1[data-text-anim="in"] {
   background: #07192b;
   border: 1px solid var(--color-border);
 }
+
+.alumni-page-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  align-items: stretch;
+  gap: 22px;
+}
+
+.alumni-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px rgba(7, 25, 43, 0.06);
+}
+
+[data-theme="dark"] .alumni-card {
+  background: rgba(9, 28, 48, 0.82);
+  border-color: rgba(125, 211, 252, 0.16);
+  box-shadow: 0 14px 32px rgba(2, 8, 18, 0.36);
+}
+
+.alumni-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.alumni-card__avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #00629b, #0284c7);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.05rem;
+  border: 2px solid rgba(56, 189, 248, 0.35);
+}
+
+.alumni-card__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.alumni-card__meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.alumni-card__top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.alumni-card__name {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--color-navy-deep);
+}
+
+[data-theme="dark"] .alumni-card__name {
+  color: #f1f5f9;
+}
+
+.alumni-card__batch {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(0, 98, 155, 0.12);
+  color: var(--color-ieee-blue);
+}
+
+[data-theme="dark"] .alumni-card__batch {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+.alumni-card__role {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-ieee-blue);
+}
+
+[data-theme="dark"] .alumni-card__role {
+  color: #38bdf8;
+}
+
+.alumni-card__position {
+  margin: 3px 0 0;
+  font-size: 0.86rem;
+  color: var(--color-slate-muted);
+}
+
+.alumni-card__quote {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  font-style: italic;
+  color: var(--color-slate-body, #334155);
+  border-left: 2px solid rgba(0, 98, 155, 0.35);
+  padding-left: 12px;
+}
+
+[data-theme="dark"] .alumni-card__quote {
+  color: #cbd5e1;
+  border-left-color: rgba(56, 189, 248, 0.45);
+}
+
+.alumni-card__footer {
+  margin-top: auto;
+  padding-top: 6px;
+}

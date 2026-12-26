@@ -14,6 +14,7 @@ import ScrollCircuitSpine from "./components/ScrollCircuitSpine.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import AchievementsPage from "./pages/AchievementsPage.jsx";
+import AlumniPage from "./pages/AlumniPage.jsx";
 import CertificateVerifyPage from "./pages/CertificateVerifyPage.jsx";
 import CommitteePage from "./pages/CommitteePage.jsx";
 import ContactPage from "./pages/ContactPage.jsx";
@@ -111,6 +112,7 @@ function App() {
               <Route path="/gallery" element={<GalleryPage />} />
               <Route path="/achievements" element={<AchievementsPage />} />
               <Route path="/achievements/:id" element={<AchievementsPage />} />
+              <Route path="/alumni" element={<AlumniPage />} />
               <Route path="/certificate" element={<CertificateVerifyPage />} />
               <Route
                 path="/certificate/:certificateId"
