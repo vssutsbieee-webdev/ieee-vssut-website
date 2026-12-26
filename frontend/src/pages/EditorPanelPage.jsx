@@ -11,10 +11,18 @@ const SINGLETON_KEYS = new Set(["home", "about", "contact"]);
 export default function EditorPanelPage() {
   const { user, hasPermission } = useAuth();
 
-  const allowedTabs = useMemo(
-    () => PERMISSION_SECTIONS.filter((sec) => hasPermission(sec.key)),
-    [hasPermission]
-  );
+  const allowedTabs = useMemo(() => {
+    const base = PERMISSION_SECTIONS.filter((sec) => hasPermission(sec.key));
+    if (hasPermission("events")) {
+      const idx = base.findIndex((t) => t.key === "events");
+      const festTab = { key: "festivals", label: "Festivals" };
+      if (idx >= 0) {
+        return [...base.slice(0, idx + 1), festTab, ...base.slice(idx + 1)];
+      }
+      return [...base, festTab];
+    }
+    return base;
+  }, [hasPermission]);
 
   const [activeKey, setActiveKey] = useState(allowedTabs[0]?.key || "");
   const isQrTab = activeKey === "qr-scanner";

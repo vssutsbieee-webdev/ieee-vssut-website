@@ -21,6 +21,8 @@ import ContactPage from "./pages/ContactPage.jsx";
 import DevelopersPage from "./pages/DevelopersPage.jsx";
 import EventDetailPage from "./pages/EventDetailPage.jsx";
 import EventsPage from "./pages/EventsPage.jsx";
+import FestivalDetailPage from "./pages/FestivalDetailPage.jsx";
+import FestivalsPage from "./pages/FestivalsPage.jsx";
 import GalleryPage from "./pages/GalleryPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import JoinTeamPage from "./pages/JoinTeamPage.jsx";
@@ -100,6 +102,8 @@ function App() {
               <Route path="/ec-members" element={<CommitteePage />} />
               <Route path="/events" element={<EventsPage />} />
               <Route path="/events/:id" element={<EventDetailPage />} />
+              <Route path="/festivals" element={<FestivalsPage />} />
+              <Route path="/festivals/:id" element={<FestivalDetailPage />} />
               <Route
                 path="/events/:id/register"
                 element={

@@ -17,6 +17,7 @@ import { DEFAULT_DEVELOPERS } from "../data/defaultDevelopers.js";
 import Developer from "../models/Developer.js";
 import ECMember from "../models/ECMember.js";
 import Event from "../models/Event.js";
+import Festival from "../models/Festival.js";
 import GalleryItem from "../models/GalleryItem.js";
 import HomeContent from "../models/HomeContent.js";
 import Notice from "../models/Notice.js";
@@ -88,6 +89,10 @@ mountCollection("/events", Event, "events", {
     { arrayKey: "images", urlKey: "url", publicIdKey: "publicId" },
   ],
   transformDoc: enrichEventWithTiming,
+});
+mountCollection("/festivals", Festival, "events", {
+  sortBy: { order: 1, startDate: -1, createdAt: -1 },
+  mediaFields: [{ urlKey: "posterUrl", publicIdKey: "posterPublicId" }],
 });
 mountCollection("/societies", Society, "societies", {
   sortBy: { order: 1, name: 1 },

@@ -176,7 +176,12 @@ export default function EventRegistrationPage() {
     );
   }
 
-  const mode = event.mode === "Online" ? "Online" : "Offline";
+  const mode =
+    event.mode === "Online"
+      ? "Online"
+      : event.mode === "Hybrid"
+      ? "Hybrid"
+      : "Offline";
   const customFields = Array.isArray(event.customFields)
     ? [...event.customFields].sort((a, b) => (a.order || 0) - (b.order || 0))
     : [];
@@ -462,10 +467,14 @@ export default function EventRegistrationPage() {
               {/* Mode-Specific Details */}
               <div className="editor-subcard">
                 <span className="card-kicker">
-                  {mode === "Online" ? "ONLINE EVENT DETAILS" : "OFFLINE EVENT DETAILS"}
+                  {mode === "Online"
+                    ? "ONLINE EVENT DETAILS"
+                    : mode === "Hybrid"
+                    ? "HYBRID EVENT DETAILS (ONLINE + IN-PERSON)"
+                    : "OFFLINE EVENT DETAILS"}
                 </span>
 
-                {mode === "Online" ? (
+                {mode !== "Offline" && (
                   <>
                     <div className="alert alert--info">
                       The meeting link and access instructions will be sent to
@@ -505,7 +514,9 @@ export default function EventRegistrationPage() {
                       </div>
                     </div>
                   </>
-                ) : (
+                )}
+
+                {mode !== "Online" && (
                   <>
                     <p className="reg-venue-note">
                       <PinIcon size={14} />

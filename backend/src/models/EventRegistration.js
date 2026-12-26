@@ -26,7 +26,7 @@ const eventRegistrationSchema = new mongoose.Schema(
     // Mode-specific fields
     eventMode: {
       type: String,
-      enum: ["Online", "Offline"],
+      enum: ["Online", "Offline", "Hybrid"],
       default: "Offline",
     },
     platformHandle: { type: String, default: "", trim: true, maxlength: 140 },

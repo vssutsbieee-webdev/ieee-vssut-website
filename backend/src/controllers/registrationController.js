@@ -107,10 +107,15 @@ export async function submitRegistration(req, res) {
       });
     }
 
-    const eventMode = event.mode === "Online" ? "Online" : "Offline";
-    if (eventMode === "Offline" && !attendanceConfirmed) {
+    const eventMode =
+      event.mode === "Online"
+        ? "Online"
+        : event.mode === "Hybrid"
+        ? "Hybrid"
+        : "Offline";
+    if (eventMode !== "Online" && !attendanceConfirmed) {
       return res.status(400).json({
-        error: "Please confirm your in-person attendance for this offline event.",
+        error: `Please confirm your attendance for this ${eventMode.toLowerCase()} event.`,
       });
     }
 
@@ -171,11 +176,11 @@ export async function submitRegistration(req, res) {
       yearOrDesignation: String(yearOrDesignation || "").trim(),
       rollNumber: String(rollNumber || "").trim(),
       eventMode,
-      platformHandle: eventMode === "Online" ? String(platformHandle || "").trim() : "",
-      sessionPreference: eventMode === "Online" ? String(sessionPreference || "").trim() : "",
-      attendanceConfirmed: eventMode === "Offline" ? Boolean(attendanceConfirmed) : false,
-      idCardAcknowledged: eventMode === "Offline" ? Boolean(idCardAcknowledged) : false,
-      logisticsNotes: eventMode === "Offline" ? String(logisticsNotes || "").trim() : "",
+      platformHandle: eventMode !== "Offline" ? String(platformHandle || "").trim() : "",
+      sessionPreference: eventMode !== "Offline" ? String(sessionPreference || "").trim() : "",
+      attendanceConfirmed: eventMode !== "Online" ? Boolean(attendanceConfirmed) : false,
+      idCardAcknowledged: eventMode !== "Online" ? Boolean(idCardAcknowledged) : false,
+      logisticsNotes: eventMode !== "Online" ? String(logisticsNotes || "").trim() : "",
       customResponses: sanitizedCustom,
     });
 

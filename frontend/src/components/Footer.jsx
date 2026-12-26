@@ -15,6 +15,7 @@ const SITE_LINKS = [
   { label: "About the branch", to: "/about" },
   { label: "Executive committee", to: "/ec-members" },
   { label: "Events & activities", to: "/events" },
+  { label: "Festivals", to: "/festivals" },
   { label: "Societies & affinity groups", to: "/societies" },
   { label: "Gallery", to: "/gallery" },
   { label: "Achievements", to: "/achievements" },

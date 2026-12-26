@@ -279,6 +279,22 @@ export default function EventsPage() {
     );
   }, [events, activeFilter, societyParam, yearParam]);
 
+  const eventsByYear = useMemo(() => {
+    const groups = new Map();
+    filteredEvents.forEach((ev) => {
+      const year = extractEventYear(ev) || "Other";
+      if (!groups.has(year)) groups.set(year, []);
+      groups.get(year).push(ev);
+    });
+    return Array.from(groups.entries())
+      .sort(([a], [b]) => {
+        if (a === "Other") return 1;
+        if (b === "Other") return -1;
+        return b.localeCompare(a);
+      })
+      .map(([year, items]) => ({ year, items }));
+  }, [filteredEvents]);
+
   const updateParams = (updates) => {
     const next = new URLSearchParams(searchParams);
     Object.entries(updates).forEach(([k, v]) => {
@@ -329,6 +345,9 @@ export default function EventsPage() {
             role="tablist"
             aria-label="Filter events by status"
           >
+            <Link to="/festivals" className="events-filter-pill">
+              Festivals
+            </Link>
             {EVENT_STATUS_FILTERS.map((filter) => (
               <button
                 key={filter.id}
@@ -406,7 +425,27 @@ export default function EventsPage() {
               </div>
             </div>
           ) : filteredEvents.length > 0 ? (
-            <EventTimelineView events={filteredEvents} />
+            <div className="events-year-groups">
+              {eventsByYear.map((group) => (
+                <section
+                  key={group.year}
+                  className="events-year-group"
+                  aria-label={`Events in ${group.year}`}
+                >
+                  <div className="events-year-heading">
+                    <span className="events-year-heading__badge">
+                      {group.year}
+                    </span>
+                    <span className="events-year-heading__line" aria-hidden="true" />
+                    <span className="events-year-heading__count">
+                      {group.items.length}{" "}
+                      {group.items.length === 1 ? "event" : "events"}
+                    </span>
+                  </div>
+                  <EventTimelineView events={group.items} />
+                </section>
+              ))}
+            </div>
           ) : (
             <div className="events-empty">
               <div className="events-empty__card">

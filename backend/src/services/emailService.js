@@ -294,7 +294,12 @@ export async function sendEmail({ to, subject, text, html, attachments = [], pro
  * Includes the private meeting link for Online events when configured on the event.
  */
 export async function sendRegistrationReceipt({ event, registration }) {
-  const mode = event.mode === "Online" ? "Online" : "Offline";
+  const mode =
+    event.mode === "Online"
+      ? "Online"
+      : event.mode === "Hybrid"
+      ? "Hybrid"
+      : "Offline";
   const dateLabel = event.displayDate || event.dateRange || "TBA";
   const timeLabel = event.time || "TBA";
   const venueLine =
@@ -302,6 +307,8 @@ export async function sendRegistrationReceipt({ event, registration }) {
       ? event.meetingLink
         ? `Meeting Link: ${event.meetingLink}`
         : "The meeting link will be shared prior to the session."
+      : mode === "Hybrid"
+      ? `Venue: ${event.venue || "VSSUT Campus, Burla"}${event.meetingLink ? ` · Online Link: ${event.meetingLink}` : ""}`
       : `Venue: ${event.venue || "VSSUT Campus, Burla"}`;
 
   const subject = `Registration Confirmed — ${event.title}`;

@@ -159,7 +159,14 @@ const SCHEMAS = {
         key: "mode",
         label: "Event Mode",
         type: "select",
-        options: ["Offline", "Online"],
+        options: ["Offline", "Online", "Hybrid"],
+      },
+      {
+        key: "festivalName",
+        label: "Festival (Optional — group under a festival)",
+        type: "creatableSelect",
+        allowEmpty: true,
+        optionsSource: "festivals",
       },
       {
         key: "registrationEnabled",
@@ -240,6 +247,7 @@ const SCHEMAS = {
       endTime: "",
       registrationDeadline: "",
       mode: "Offline",
+      festivalName: "",
       registrationEnabled: true,
       customFields: [],
       dateRange: "",
@@ -258,6 +266,58 @@ const SCHEMAS = {
     },
     summary: (item) =>
       `${item.status.toUpperCase()} · ${item.mode || "Offline"} · ${item.dateRange || "TBA"}`,
+  },
+  festivals: {
+    endpoint: "/api/festivals",
+    title: "Festivals",
+    fields: [
+      { key: "slug", label: "Slug (URL ID)", required: true, placeholder: "samavesh-2026" },
+      { key: "title", label: "Festival Title", required: true, placeholder: "IEEE Samavesh 2026" },
+      { key: "tagline", label: "Tagline", placeholder: "Annual Tech & Innovation Festival" },
+      {
+        key: "mode",
+        label: "Festival Mode",
+        type: "select",
+        options: ["Hybrid", "Offline", "Online"],
+      },
+      { key: "startDate", label: "Start Date (IST)", type: "date" },
+      { key: "endDate", label: "End Date (IST)", type: "date" },
+      {
+        key: "expiryDate",
+        label: "Festival Expiry / Registration Closes (IST)",
+        type: "datetime-local",
+      },
+      { key: "dateRange", label: "Display Date Range", placeholder: "10–12 Oct 2026" },
+      { key: "venue", label: "Venue", placeholder: "VSSUT Campus, Burla" },
+      { key: "organizer", label: "Organizer", placeholder: "IEEE VSSUT Student Branch" },
+      { key: "posterUrl", label: "Festival Poster / Banner", type: "image", publicIdKey: "posterPublicId" },
+      { key: "registrationEnabled", label: "Enable Festival Registration", type: "checkbox" },
+      { key: "visible", label: "Visible on Website", type: "checkbox" },
+      { key: "description", label: "Description", type: "textarea" },
+      { key: "order", label: "Display Order", type: "number" },
+    ],
+    defaults: {
+      slug: "",
+      title: "",
+      tagline: "",
+      mode: "Hybrid",
+      startDate: "",
+      endDate: "",
+      expiryDate: "",
+      dateRange: "",
+      venue: "VSSUT Campus, Burla",
+      organizer: "IEEE VSSUT Student Branch",
+      posterUrl: "",
+      posterPublicId: "",
+      registrationEnabled: true,
+      visible: true,
+      description: "",
+      order: 0,
+    },
+    formatSub: (item) =>
+      `${item.mode || "Hybrid"} · ${item.dateRange || item.startDate || "TBA"}${
+        item.expiryDate ? ` · Expires ${item.expiryDate.slice(0, 10)}` : ""
+      }`,
   },
   societies: {
     endpoint: "/api/societies",
@@ -625,6 +685,7 @@ export default function CollectionEditor({ sectionKey }) {
     facultyMembers: [],
     societies: [],
     eventTitles: [],
+    festivals: [],
   });
 
   useEffect(() => {
@@ -633,7 +694,8 @@ export default function CollectionEditor({ sectionKey }) {
       apiRequest("/api/ec-members"),
       apiRequest("/api/societies"),
       apiRequest("/api/events"),
-    ]).then(([ecRes, socRes, evRes]) => {
+      apiRequest("/api/festivals"),
+    ]).then(([ecRes, socRes, evRes, festRes]) => {
       if (!active) return;
       const ecItems =
         ecRes.status === "fulfilled" && Array.isArray(ecRes.value?.items)
@@ -647,6 +709,10 @@ export default function CollectionEditor({ sectionKey }) {
         evRes.status === "fulfilled" && Array.isArray(evRes.value?.items)
           ? evRes.value.items
           : [];
+      const festItems =
+        festRes.status === "fulfilled" && Array.isArray(festRes.value?.items)
+          ? festRes.value.items
+          : [];
 
       setRefOptions({
         ecMembers: ecItems.map((m) => m.name).filter(Boolean),
@@ -656,6 +722,7 @@ export default function CollectionEditor({ sectionKey }) {
           .filter(Boolean),
         societies: socItems.map((s) => s.code).filter(Boolean),
         eventTitles: evItems.map((e) => e.title).filter(Boolean),
+        festivals: festItems.map((f) => f.title).filter(Boolean),
       });
     });
     return () => {

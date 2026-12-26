@@ -76,9 +76,15 @@ const eventSchema = new mongoose.Schema(
     registrationDeadline: { type: String, default: "", trim: true }, // YYYY-MM-DDTHH:mm (IST)
     mode: {
       type: String,
-      enum: ["Online", "Offline"],
+      enum: ["Online", "Offline", "Hybrid"],
       default: "Offline",
     },
+    festivalId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Festival",
+      default: null,
+    },
+    festivalName: { type: String, default: "", trim: true },
     registrationEnabled: { type: Boolean, default: true },
     customFields: { type: [customFieldSchema], default: [] },
     certificateTemplate: {
