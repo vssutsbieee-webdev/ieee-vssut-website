@@ -100,13 +100,13 @@ export default function HomeBackdrop({ variant = "page" }) {
     const getParticleCount = (w) => {
       const cores = navigator.hardwareConcurrency || 4;
       if (isHero) {
-        if (w < 520 || cores <= 2) return 38;
-        if (w < 1024) return 56;
-        return 76;
+        if (w < 520 || cores <= 2) return 28;
+        if (w < 1024) return 44;
+        return 60;
       }
-      if (w < 520 || cores <= 2) return 64;
-      if (w < 1024) return 96;
-      return 132;
+      if (w < 520 || cores <= 2) return 48;
+      if (w < 1024) return 76;
+      return 104;
     };
 
     let count = getParticleCount(width);

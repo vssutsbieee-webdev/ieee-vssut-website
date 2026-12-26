@@ -8654,7 +8654,7 @@
 }
 
 .ieee-route-stage {
-  animation: ieeeRouteStageIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ieeeRouteStageIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ieee-route-wipe {
@@ -8674,8 +8674,8 @@
 
 @keyframes ieeeRouteStageIn {
   from {
-    opacity: 0.85;
-    transform: translate3d(0, 14px, 0) scale(0.99);
+    opacity: 0.92;
+    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
@@ -10552,19 +10552,16 @@
 
 [data-text-anim="ready"] {
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
-  filter: blur(3px);
-  will-change: opacity, transform, filter;
+  transform: translate3d(0, 12px, 0);
+  will-change: opacity, transform;
 }
 
 [data-text-anim="in"] {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  filter: blur(0);
   transition:
-    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1) var(--text-anim-delay, 0ms),
-    transform 600ms cubic-bezier(0.22, 1, 0.36, 1) var(--text-anim-delay, 0ms),
-    filter 480ms cubic-bezier(0.22, 1, 0.36, 1) var(--text-anim-delay, 0ms);
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1) var(--text-anim-delay, 0ms),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1) var(--text-anim-delay, 0ms);
 }
 
 /* Display headings rise slightly deeper for a strong editorial reveal */
@@ -10573,16 +10570,14 @@ h1[data-text-anim="ready"],
 .page-banner__title[data-text-anim="ready"],
 .hero__title[data-text-anim="ready"],
 .events-hero__title[data-text-anim="ready"] {
-  transform: translate3d(0, 34px, 0) scale(0.975);
-  filter: blur(3px);
+  transform: translate3d(0, 20px, 0);
 }
 
 .section-heading[data-text-anim="in"],
 h1[data-text-anim="in"] {
   transition:
-    opacity 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--text-anim-delay, 0ms),
-    transform 680ms cubic-bezier(0.22, 1, 0.36, 1) var(--text-anim-delay, 0ms),
-    filter 540ms cubic-bezier(0.22, 1, 0.36, 1) var(--text-anim-delay, 0ms);
+    opacity 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--text-anim-delay, 0ms),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--text-anim-delay, 0ms);
 }
 
 /* Eyebrow label slides horizontally + draws its leading accent rule */
@@ -11607,97 +11602,51 @@ h1[data-text-anim="in"] {
   color: #38bdf8;
 }
 
-/* Tasteful Multi-Accent Touches (while keeping White Light / Blue Dark main theme) */
-.quick-links__item:nth-child(1) .quick-links__num {
+/* Disciplined IEEE Institutional Palette */
+.quick-links__item .quick-links__num {
   color: #00629b;
 }
 
-.quick-links__item:nth-child(2) .quick-links__num {
-  color: #0d9488;
-}
-
-.quick-links__item:nth-child(3) .quick-links__num {
-  color: #4f46e5;
-}
-
-[data-theme="dark"] .quick-links__item:nth-child(1) .quick-links__num {
+[data-theme="dark"] .quick-links__item .quick-links__num {
   color: #38bdf8;
 }
 
-[data-theme="dark"] .quick-links__item:nth-child(2) .quick-links__num {
-  color: #2dd4bf;
+.domain-marquee__item::after {
+  color: rgba(0, 98, 155, 0.55);
 }
 
-[data-theme="dark"] .quick-links__item:nth-child(3) .quick-links__num {
-  color: #818cf8;
+[data-theme="dark"] .domain-marquee__item::after {
+  color: rgba(56, 189, 248, 0.55);
 }
 
-.domain-marquee__item:nth-child(3n + 1)::after {
-  color: #0ea5e9;
-}
-
-.domain-marquee__item:nth-child(3n + 2)::after {
-  color: #14b8a6;
-}
-
-.domain-marquee__item:nth-child(3n) {
-  /* keep text clean */
-}
-
-.domain-marquee__item:nth-child(3n)::after {
-  color: #6366f1;
-}
-
-/* Colorise Accent Layers (preserving White Light / Deep Blue Dark main theme) */
 .ambient-backdrop__glow {
   background: radial-gradient(
-      circle at 35% 35%,
-      rgba(14, 165, 233, 0.16) 0%,
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 70% 65%,
-      rgba(20, 184, 166, 0.12) 0%,
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 50% 50%,
-      rgba(99, 102, 241, 0.08) 0%,
-      transparent 65%
-    );
+    circle at 50% 30%,
+    rgba(0, 98, 155, 0.09) 0%,
+    transparent 62%
+  );
 }
 
 [data-theme="dark"] .ambient-backdrop__glow {
   background: radial-gradient(
-      circle at 30% 30%,
-      rgba(0, 98, 155, 0.36) 0%,
-      transparent 58%
-    ),
-    radial-gradient(
-      circle at 72% 65%,
-      rgba(20, 184, 166, 0.18) 0%,
-      transparent 56%
-    ),
-    radial-gradient(
-      circle at 50% 80%,
-      rgba(99, 102, 241, 0.16) 0%,
-      transparent 62%
-    );
+    circle at 50% 30%,
+    rgba(0, 98, 155, 0.28) 0%,
+    transparent 64%
+  );
 }
 
-/* Vibrant Event Status Pills */
+/* Event Status Pills */
 .event-status-pill--live {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(220, 38, 38, 0.92) !important;
-  border-color: rgba(248, 113, 113, 0.85) !important;
+  background: #dc2626 !important;
+  border-color: rgba(248, 113, 113, 0.7) !important;
   color: #ffffff !important;
-  box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
 }
 
 [data-theme="dark"] .event-status-pill--live {
-  background: rgba(220, 38, 38, 0.92) !important;
+  background: #dc2626 !important;
   color: #ffffff !important;
 }
 
@@ -11711,213 +11660,117 @@ h1[data-text-anim="in"] {
 }
 
 .event-status-pill--upcoming {
-  background: rgba(14, 165, 233, 0.16) !important;
-  border-color: rgba(14, 165, 233, 0.45) !important;
-  color: #0284c7 !important;
+  background: rgba(0, 98, 155, 0.12) !important;
+  border-color: rgba(0, 98, 155, 0.3) !important;
+  color: #00629b !important;
 }
 
 [data-theme="dark"] .event-status-pill--upcoming {
+  background: rgba(56, 189, 248, 0.14) !important;
+  border-color: rgba(56, 189, 248, 0.32) !important;
   color: #38bdf8 !important;
 }
 
 .event-status-pill--past {
-  background: rgba(99, 102, 241, 0.12) !important;
-  border-color: rgba(99, 102, 241, 0.32) !important;
-  color: #4f46e5 !important;
+  background: rgba(71, 85, 105, 0.12) !important;
+  border-color: rgba(71, 85, 105, 0.26) !important;
+  color: #475569 !important;
 }
 
 [data-theme="dark"] .event-status-pill--past {
-  color: #a5b4fc !important;
+  background: rgba(148, 163, 184, 0.14) !important;
+  border-color: rgba(148, 163, 184, 0.26) !important;
+  color: #cbd5e1 !important;
 }
 
 /* Gold Trophy Badge for Achievements */
 .achievement-card .icon-badge {
-  background: rgba(245, 158, 11, 0.14);
-  border-color: rgba(245, 158, 11, 0.35);
-  color: #d97706;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.28);
+  color: #b45309;
 }
 
 [data-theme="dark"] .achievement-card .icon-badge {
-  background: rgba(251, 191, 36, 0.16);
-  border-color: rgba(251, 191, 36, 0.36);
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.3);
   color: #fbbf24;
 }
 
-/* Colored Top Accent Bars on Community & Pillar Cards */
-.community-card:nth-child(1),
-.pillar-card:nth-child(1) {
-  border-top: 3px solid #0284c7;
+/* Unified IEEE Blue Top & Side Accents */
+.community-card,
+.pillar-card,
+.stat-box {
+  border-top: 2px solid rgba(0, 98, 155, 0.45);
 }
 
-.community-card:nth-child(2) {
-  border-top: 3px solid #a855f7;
+[data-theme="dark"] .community-card,
+[data-theme="dark"] .pillar-card,
+[data-theme="dark"] .stat-box {
+  border-top-color: rgba(56, 189, 248, 0.4);
 }
 
-.community-card:nth-child(2) .icon-badge {
-  background: rgba(168, 85, 247, 0.14);
-  border-color: rgba(168, 85, 247, 0.32);
-  color: #9333ea;
-}
-
-[data-theme="dark"] .community-card:nth-child(2) .icon-badge {
-  color: #c084fc;
-}
-
-.community-card:nth-child(3),
-.pillar-card:nth-child(2) {
-  border-top: 3px solid #14b8a6;
-}
-
-.community-card:nth-child(3) .icon-badge,
-.pillar-card:nth-child(2) .icon-badge {
-  background: rgba(20, 184, 166, 0.14);
-  border-color: rgba(20, 184, 166, 0.32);
-  color: #0d9488;
-}
-
-[data-theme="dark"] .community-card:nth-child(3) .icon-badge,
-[data-theme="dark"] .pillar-card:nth-child(2) .icon-badge {
-  color: #2dd4bf;
-}
-
-.pillar-card:nth-child(3) {
-  border-top: 3px solid #6366f1;
-}
-
-.pillar-card:nth-child(3) .icon-badge {
-  background: rgba(99, 102, 241, 0.14);
-  border-color: rgba(99, 102, 241, 0.32);
-  color: #4f46e5;
-}
-
-[data-theme="dark"] .pillar-card:nth-child(3) .icon-badge {
-  color: #818cf8;
-}
-
-/* Richer Multi-Color Accents Across Banners, Pills, Stats & Cards */
 .events-hero__title span {
-  background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 52%, #a78bfa 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #00629b;
+}
+
+[data-theme="dark"] .events-hero__title span {
+  color: #38bdf8;
 }
 
 .events-filter-pill--active {
-  background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%) !important;
-  border-color: transparent !important;
+  background: #00629b !important;
+  border-color: #00629b !important;
   color: #ffffff !important;
-  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.32);
 }
 
-.stat-box:nth-child(1) { border-top: 3px solid #0ea5e9; }
-.stat-box:nth-child(2) { border-top: 3px solid #14b8a6; }
-.stat-box:nth-child(3) { border-top: 3px solid #6366f1; }
-.stat-box:nth-child(4) { border-top: 3px solid #ec4899; }
-.stat-box:nth-child(5) { border-top: 3px solid #f59e0b; }
-.stat-box:nth-child(6) { border-top: 3px solid #10b981; }
-
-.chapter-card:nth-child(3n + 1),
-.reach-us__detail-card:nth-child(1) {
-  border-left: 3px solid #0ea5e9;
+[data-theme="dark"] .events-filter-pill--active {
+  background: #0284c7 !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
 }
 
-.chapter-card:nth-child(3n + 2),
-.reach-us__detail-card:nth-child(2) {
-  border-left: 3px solid #14b8a6;
+.chapter-card,
+.reach-us__detail-card {
+  border-left: 3px solid #00629b;
 }
 
-.chapter-card:nth-child(3n) {
-  border-left: 3px solid #8b5cf6;
+[data-theme="dark"] .chapter-card,
+[data-theme="dark"] .reach-us__detail-card {
+  border-left-color: #38bdf8;
 }
 
-.ambient-backdrop__glow {
-  background: radial-gradient(
-      circle at 26% 28%,
-      rgba(14, 165, 233, 0.22) 0%,
-      transparent 52%
-    ),
-    radial-gradient(
-      circle at 75% 60%,
-      rgba(20, 184, 166, 0.18) 0%,
-      transparent 52%
-    ),
-    radial-gradient(
-      circle at 48% 82%,
-      rgba(139, 92, 246, 0.15) 0%,
-      transparent 55%
-    );
+.home-page .eyebrow {
+  color: #00629b;
 }
 
-[data-theme="dark"] .ambient-backdrop__glow {
-  background: radial-gradient(
-      circle at 26% 28%,
-      rgba(0, 114, 181, 0.44) 0%,
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 74% 62%,
-      rgba(20, 184, 166, 0.26) 0%,
-      transparent 54%
-    ),
-    radial-gradient(
-      circle at 48% 82%,
-      rgba(139, 92, 246, 0.24) 0%,
-      transparent 58%
-    );
+[data-theme="dark"] .home-page .eyebrow {
+  color: #38bdf8;
 }
 
-/* Vibrant Home Page Section Colors (keeping White Light / Deep Blue Dark ground) */
-.home-page #about .eyebrow { color: #0284c7; }
-.home-page #events .eyebrow { color: #0d9488; }
-.home-page #gallery .eyebrow { color: #7c3aed; }
-.home-page #achievements .eyebrow { color: #d97706; }
-.home-page #sponsors .eyebrow { color: #059669; }
-.home-page #reach-us .eyebrow { color: #0284c7; }
+.home-page .circuit-divider {
+  color: rgba(0, 98, 155, 0.25);
+}
 
-[data-theme="dark"] .home-page #about .eyebrow { color: #38bdf8; }
-[data-theme="dark"] .home-page #events .eyebrow { color: #2dd4bf; }
-[data-theme="dark"] .home-page #gallery .eyebrow { color: #a78bfa; }
-[data-theme="dark"] .home-page #achievements .eyebrow { color: #fbbf24; }
-[data-theme="dark"] .home-page #sponsors .eyebrow { color: #34d399; }
-[data-theme="dark"] .home-page #reach-us .eyebrow { color: #38bdf8; }
-
-.home-page .circuit-divider:nth-of-type(3n + 1) { color: #0ea5e9; }
-.home-page .circuit-divider:nth-of-type(3n + 2) { color: #14b8a6; }
-.home-page .circuit-divider:nth-of-type(3n) { color: #8b5cf6; }
+[data-theme="dark"] .home-page .circuit-divider {
+  color: rgba(56, 189, 248, 0.22);
+}
 
 .home-page .countdown-band__box {
-  border-color: rgba(14, 165, 233, 0.35);
-  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.14);
+  border-color: rgba(0, 98, 155, 0.22);
+  box-shadow: 0 8px 20px rgba(6, 27, 48, 0.08);
 }
 
-.home-page .events-split__col:first-child .event-slide-card {
-  border-color: rgba(16, 185, 129, 0.4);
-  box-shadow: 0 18px 40px rgba(16, 185, 129, 0.14);
-}
-
-.home-page .events-split__col:last-child .event-slide-card {
-  border-color: rgba(99, 102, 241, 0.4);
-  box-shadow: 0 18px 40px rgba(99, 102, 241, 0.14);
-}
-
-.home-page .gallery-tile:nth-child(3n + 1) {
-  border-color: rgba(14, 165, 233, 0.35);
-}
-
-.home-page .gallery-tile:nth-child(3n + 2) {
-  border-color: rgba(20, 184, 166, 0.35);
-}
-
-.home-page .gallery-tile:nth-child(3n) {
-  border-color: rgba(139, 92, 246, 0.35);
+.home-page .events-split__col .event-slide-card,
+.home-page .gallery-tile {
+  border-color: var(--color-border);
 }
 
 .membership-flip__front {
-  background: linear-gradient(145deg, #0284c7 0%, #1e3a8a 55%, #0f172a 100%);
+  background: linear-gradient(145deg, #00629b 0%, #0b2d4d 62%, #06182c 100%);
 }
 
 .membership-flip__back {
-  background: linear-gradient(145deg, #0f766e 0%, #0e4f82 55%, #1e1b4b 100%);
+  background: linear-gradient(145deg, #072947 0%, #004e7c 60%, #041423 100%);
 }
 
 /* EC Members Organization: Chapter Logo Accents, Session Filter, Search & Links */
