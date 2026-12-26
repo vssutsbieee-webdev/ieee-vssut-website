@@ -938,6 +938,58 @@ function ContactForm({ data, setData, onSave, saving }) {
             }}
           />
         </div>
+        <div className="form-field">
+          <label>Facebook URL</label>
+          <input
+            type="url"
+            placeholder="https://www.facebook.com/ieeevssutsb/"
+            value={
+              (data.socialLinks || []).find((s) => {
+                const l = String(s?.label || "").toLowerCase();
+                return l.includes("facebook") || l === "fb";
+              })?.url || ""
+            }
+            onChange={(e) => {
+              const url = e.target.value.trim();
+              const others = (data.socialLinks || []).filter((s) => {
+                const l = String(s?.label || "").toLowerCase();
+                return !l.includes("facebook") && l !== "fb";
+              });
+              setData({
+                ...data,
+                socialLinks: url
+                  ? [...others, { label: "Facebook", url }]
+                  : others,
+              });
+            }}
+          />
+        </div>
+        <div className="form-field">
+          <label>X (Twitter) URL</label>
+          <input
+            type="url"
+            placeholder="https://x.com/ieee_vssut"
+            value={
+              (data.socialLinks || []).find((s) => {
+                const l = String(s?.label || "").toLowerCase().trim();
+                return l === "x" || l.includes("twitter");
+              })?.url || ""
+            }
+            onChange={(e) => {
+              const url = e.target.value.trim();
+              const others = (data.socialLinks || []).filter((s) => {
+                const l = String(s?.label || "").toLowerCase().trim();
+                return l !== "x" && !l.includes("twitter");
+              });
+              setData({
+                ...data,
+                socialLinks: url
+                  ? [...others, { label: "X", url }]
+                  : others,
+              });
+            }}
+          />
+        </div>
         <div className="editor-span-2">
           <ImageField
             id="contact-campus-img"

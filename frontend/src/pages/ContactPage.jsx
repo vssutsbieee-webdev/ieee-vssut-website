@@ -3,10 +3,13 @@ import { Link } from "react-router-dom";
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
+  FacebookIcon,
+  GlobeIcon,
   InstagramIcon,
   LinkedinIcon,
   MailIcon,
   PinIcon,
+  XIcon,
 } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import PageTicker from "../components/PageTicker.jsx";
@@ -161,7 +164,18 @@ export default function ContactPage() {
             {contact.socialLinks?.length > 0 && (
               <div className="contact-socials">
                 {contact.socialLinks.map((soc) => {
-                  const lower = String(soc.label || "").toLowerCase();
+                  const lower = String(soc.label || "").toLowerCase().trim();
+                  const urlLower = String(soc.url || "").toLowerCase();
+                  let icon = <GlobeIcon size={14} />;
+                  if (lower.includes("insta") || urlLower.includes("instagram.com")) {
+                    icon = <InstagramIcon size={14} />;
+                  } else if (lower.includes("linked") || urlLower.includes("linkedin.com")) {
+                    icon = <LinkedinIcon size={14} />;
+                  } else if (lower.includes("facebook") || lower === "fb" || urlLower.includes("facebook.com") || urlLower.includes("fb.com")) {
+                    icon = <FacebookIcon size={14} />;
+                  } else if (lower === "x" || lower.includes("twitter") || urlLower.includes("x.com") || urlLower.includes("twitter.com")) {
+                    icon = <XIcon size={13} />;
+                  }
                   return (
                     <a
                       key={soc.label}
@@ -170,8 +184,7 @@ export default function ContactPage() {
                       rel="noreferrer"
                       className="ec-group-tag contact-social-pill"
                     >
-                      {lower.includes("insta") && <InstagramIcon size={14} />}
-                      {lower.includes("linked") && <LinkedinIcon size={14} />}
+                      {icon}
                       <span>{soc.label}</span>
                       <ArrowUpRightIcon size={13} />
                     </a>

@@ -4,9 +4,11 @@ import { apiRequest } from "../services/api.js";
 import {
   ArrowUpIcon,
   ArrowUpRightIcon,
+  FacebookIcon,
   InstagramIcon,
   LinkedinIcon,
   MailIcon,
+  XIcon,
 } from "./Icons.jsx";
 
 const SITE_LINKS = [
@@ -79,9 +81,10 @@ export default function Footer() {
   useEffect(() => {
     let active = true;
     apiRequest("/api/contact")
-      .then((data) => {
-        if (active && data?.contact) {
-          setContact(data.contact);
+      .then((res) => {
+        const doc = res?.data || res?.contact;
+        if (active && doc) {
+          setContact(doc);
         }
       })
       .catch(() => {});
@@ -93,14 +96,16 @@ export default function Footer() {
   const socialLinks = Array.isArray(contact?.socialLinks)
     ? contact.socialLinks
     : [];
-  const instagramUrl =
-    socialLinks.find((s) =>
-      String(s?.label || "").toLowerCase().includes("insta")
-    )?.url || "";
-  const linkedinUrl =
-    socialLinks.find((s) =>
-      String(s?.label || "").toLowerCase().includes("linked")
-    )?.url || "";
+  const findSocialUrl = (matchers) =>
+    socialLinks.find((s) => {
+      const label = String(s?.label || "").toLowerCase().trim();
+      const url = String(s?.url || "").toLowerCase();
+      return matchers.some((m) => label === m || label.includes(m) || url.includes(m));
+    })?.url || "";
+  const instagramUrl = findSocialUrl(["insta", "instagram.com"]);
+  const linkedinUrl = findSocialUrl(["linked", "linkedin.com"]);
+  const facebookUrl = findSocialUrl(["facebook", "fb.com"]);
+  const xUrl = findSocialUrl(["twitter", "x.com"]);
   const primaryEmail = contact?.emails?.[0] || "vssutsbieee@gmail.com";
 
   const scrollToTop = () => {
@@ -182,6 +187,50 @@ export default function Footer() {
                   title="LinkedIn"
                 >
                   <LinkedinIcon size={17} />
+                </Link>
+              )}
+
+              {facebookUrl ? (
+                <a
+                  href={facebookUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="site-footer__social-btn"
+                  aria-label="IEEE VSSUT Facebook"
+                  title="Facebook"
+                >
+                  <FacebookIcon size={17} />
+                </a>
+              ) : (
+                <Link
+                  to="/contact"
+                  className="site-footer__social-btn"
+                  aria-label="IEEE VSSUT Facebook (configure in Editor Panel)"
+                  title="Facebook"
+                >
+                  <FacebookIcon size={17} />
+                </Link>
+              )}
+
+              {xUrl ? (
+                <a
+                  href={xUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="site-footer__social-btn"
+                  aria-label="IEEE VSSUT X"
+                  title="X"
+                >
+                  <XIcon size={16} />
+                </a>
+              ) : (
+                <Link
+                  to="/contact"
+                  className="site-footer__social-btn"
+                  aria-label="IEEE VSSUT X (configure in Editor Panel)"
+                  title="X"
+                >
+                  <XIcon size={16} />
                 </Link>
               )}
 
