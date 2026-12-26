@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { SatelliteGlobe3D } from "./IntroHero3D.jsx";
+import { createIntroOrchestra } from "../utils/introAudio.js";
 import "./IntroSplash.css";
 
 const LOGO = "/images/ieee-vssut-logo.png";
@@ -137,25 +138,58 @@ export default function IntroSplash() {
 
   const canvasRef = useRef(null);
   const globeRef = useRef(null);
+  const orchestraRef = useRef(null);
+  const startedAtRef = useRef(Date.now());
+  const [audioStatus, setAudioStatus] = useState("idle");
   const visible = phase !== "done";
 
   useEffect(() => {
     if (!visible) return undefined;
+    startedAtRef.current = Date.now();
     const stop = runIntro(canvasRef.current, globeRef.current, LOGO);
+
+    const orchestra = createIntroOrchestra(setAudioStatus);
+    orchestraRef.current = orchestra;
+    orchestra.start(0);
+
+    const unlockOnGesture = () => {
+      const elapsed = Math.max(0, (Date.now() - startedAtRef.current) / 1000);
+      orchestra.start(elapsed);
+    };
+    window.addEventListener("pointerdown", unlockOnGesture, { once: true, passive: true });
+    window.addEventListener("keydown", unlockOnGesture, { once: true, passive: true });
+
     const exit = setTimeout(() => setPhase("exit"), 8800);
     return () => {
       stop();
       clearTimeout(exit);
+      window.removeEventListener("pointerdown", unlockOnGesture);
+      window.removeEventListener("keydown", unlockOnGesture);
+      orchestra.stop();
+      orchestraRef.current = null;
     };
   }, [visible]);
 
   useEffect(() => {
     if (phase !== "exit") return undefined;
+    orchestraRef.current?.stop();
     const done = setTimeout(() => setPhase("done"), 1000);
     return () => clearTimeout(done);
   }, [phase]);
 
   if (!visible) return null;
+
+  const handleToggleSound = () => {
+    const elapsed = Math.max(0, (Date.now() - startedAtRef.current) / 1000);
+    orchestraRef.current?.toggleMute(elapsed);
+  };
+
+  const soundLabel =
+    audioStatus === "playing"
+      ? "Sound: On"
+      : audioStatus === "muted"
+        ? "Sound: Muted"
+        : "Enable Sound";
 
   return (
     <div className={`grand-intro ${phase === "exit" ? "grand-intro--exit" : ""}`}>
@@ -167,9 +201,21 @@ export default function IntroSplash() {
         <img src={LOGO} alt="IEEE VSSUT Burla Student Branch" />
       </div>
       <p className="grand-intro__tag">Advancing Technology for Humanity</p>
-      <button type="button" className="grand-intro__skip" onClick={() => setPhase("exit")}>
-        Skip Intro →
-      </button>
+      <div className="grand-intro__controls">
+        {audioStatus !== "unsupported" && (
+          <button
+            type="button"
+            className="grand-intro__sound"
+            onClick={handleToggleSound}
+            aria-pressed={audioStatus === "playing"}
+          >
+            {soundLabel}
+          </button>
+        )}
+        <button type="button" className="grand-intro__skip" onClick={() => setPhase("exit")}>
+          Skip Intro →
+        </button>
+      </div>
     </div>
   );
 }
