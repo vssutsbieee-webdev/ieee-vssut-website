@@ -6,6 +6,7 @@ import {
   ChevronRightIcon,
   ImageIcon,
 } from "./Icons.jsx";
+import { computeEventStatus } from "../utils/eventTiming.js";
 import { useEditorialReveal, useSectionScrollVar } from "../utils/scrollMotion.js";
 
 function EventSlideshowPanel({
@@ -35,6 +36,7 @@ function EventSlideshowPanel({
   }, [paused, events.length, intervalMs]);
 
   const current = events[index] || events[0] || null;
+  const currentStatus = current ? computeEventStatus(current) : statusKey;
   const eventKey = current ? current.slug || current.id || current._id : "";
   const poster = current?.poster || "";
   const showImage = Boolean(poster) && !failedImages[poster];
@@ -101,9 +103,12 @@ function EventSlideshowPanel({
 
           <div className="event-poster-card__top">
             <span
-              className={`event-status-pill event-status-pill--${current.status}`}
+              className={`event-status-pill event-status-pill--${currentStatus}`}
             >
-              {current.status}
+              {currentStatus === "live" && (
+                <span className="event-live-dot" aria-hidden="true" />
+              )}
+              {currentStatus === "live" ? "LIVE" : currentStatus}
             </span>
             <Link
               to={`/events/${eventKey}`}
@@ -213,8 +218,18 @@ export default function EventsSection({ events = [] }) {
   const sectionRef = useRef(null);
   useSectionScrollVar(sectionRef, { startOffset: 0.94, endOffset: 0.35 });
   useEditorialReveal(sectionRef);
-  const liveEvents = events.filter((e) => e.status === "live");
-  const upcomingEvents = events.filter((e) => e.status === "upcoming");
+  const upcomingAndLive = events
+    .filter((e) => {
+      const s = computeEventStatus(e);
+      return s === "live" || s === "upcoming";
+    })
+    .sort((a, b) => {
+      const sa = computeEventStatus(a) === "live" ? 0 : 1;
+      const sb = computeEventStatus(b) === "live" ? 0 : 1;
+      return sa - sb;
+    });
+  const hasLive = upcomingAndLive.some((e) => computeEventStatus(e) === "live");
+  const pastEvents = events.filter((e) => computeEventStatus(e) === "past");
 
   return (
     <section
@@ -228,11 +243,11 @@ export default function EventsSection({ events = [] }) {
           <div>
             <span className="eyebrow">EVENTS &amp; ACTIVITIES</span>
             <h2 id="events-heading" className="section-heading">
-              Live &amp; upcoming events
+              Upcoming &amp; past events
             </h2>
             <p className="section-subtitle">
-              Browse what is happening right now and what is coming up next at
-              IEEE VSSUT Student Branch.
+              Browse what is coming up next—with a live indicator when active—and
+              highlights from past IEEE VSSUT Student Branch events.
             </p>
           </div>
           <Link to="/events" className="btn btn--secondary">
@@ -243,25 +258,25 @@ export default function EventsSection({ events = [] }) {
 
         <div className="events-split">
           <EventSlideshowPanel
-            title="Live Events"
-            variant="live"
-            statusKey="live"
-            events={liveEvents}
-            intervalMs={5500}
-            emptyTitle="No live events right now"
-            emptyText="Check the Events page for past highlights and upcoming workshops, talks, and competitions."
-            emptyCtaLabel="Explore Live Events"
-          />
-
-          <EventSlideshowPanel
             title="Upcoming Events"
-            variant="upcoming"
+            variant={hasLive ? "live" : "upcoming"}
             statusKey="upcoming"
-            events={upcomingEvents}
-            intervalMs={6200}
+            events={upcomingAndLive}
+            intervalMs={5500}
             emptyTitle="No upcoming events yet"
             emptyText="New technical workshops, seminars, and chapter competitions will appear here as soon as announced."
             emptyCtaLabel="Explore Upcoming Events"
+          />
+
+          <EventSlideshowPanel
+            title="Past Events"
+            variant="past"
+            statusKey="past"
+            events={pastEvents}
+            intervalMs={6200}
+            emptyTitle="No past events yet"
+            emptyText="Completed workshops, talks, and competitions will appear here."
+            emptyCtaLabel="Explore Past Events"
           />
         </div>
       </div>

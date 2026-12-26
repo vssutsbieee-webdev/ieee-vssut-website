@@ -5038,8 +5038,8 @@
 }
 
 .events-split__dot--live {
-  background-color: #10b981;
-  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
+  background-color: #ef4444;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.28);
   animation: livePulse 2s ease-in-out infinite;
 }
 
@@ -5048,13 +5048,18 @@
   box-shadow: 0 0 0 4px rgba(0, 98, 155, 0.16);
 }
 
+.events-split__dot--past {
+  background-color: #6366f1;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.18);
+}
+
 @keyframes livePulse {
   0%,
   100% {
-    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.28);
   }
   50% {
-    box-shadow: 0 0 0 7px rgba(16, 185, 129, 0.06);
+    box-shadow: 0 0 0 7px rgba(239, 68, 68, 0.08);
   }
 }
 
@@ -11611,13 +11616,27 @@ h1[data-text-anim="in"] {
 
 /* Vibrant Event Status Pills */
 .event-status-pill--live {
-  background: rgba(16, 185, 129, 0.16) !important;
-  border-color: rgba(16, 185, 129, 0.45) !important;
-  color: #059669 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(220, 38, 38, 0.92) !important;
+  border-color: rgba(248, 113, 113, 0.85) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
 }
 
 [data-theme="dark"] .event-status-pill--live {
-  color: #34d399 !important;
+  background: rgba(220, 38, 38, 0.92) !important;
+  color: #ffffff !important;
+}
+
+.event-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+  animation: livePulse 1.6s ease-in-out infinite;
 }
 
 .event-status-pill--upcoming {
