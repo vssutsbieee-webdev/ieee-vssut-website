@@ -19,6 +19,7 @@ export default function EventRegistrationPage() {
   const [event, setEvent] = useState(null);
   const [existingReg, setExistingReg] = useState(null);
   const [submittedReg, setSubmittedReg] = useState(null);
+  const [meetingLink, setMeetingLink] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -69,6 +70,7 @@ export default function EventRegistrationPage() {
         setEvent(ev);
         if (statusRes?.registered && statusRes.registration) {
           setExistingReg(statusRes.registration);
+          if (statusRes.meetingLink) setMeetingLink(statusRes.meetingLink);
         }
         // Initialize customResponses defaults
         if (ev && Array.isArray(ev.customFields)) {
@@ -133,6 +135,7 @@ export default function EventRegistrationPage() {
           // Registration succeeded; user can retry joining on event page
         }
       }
+      if (res?.meetingLink) setMeetingLink(res.meetingLink);
       setSubmittedReg(res.registration);
     } catch (err) {
       if (err.status === 409 && err.data?.registration) {
@@ -258,6 +261,25 @@ export default function EventRegistrationPage() {
                   </strong>
                 </div>
               </div>
+
+              {mode !== "Offline" && meetingLink && (
+                <div className="editor-subcard" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
+                  <div>
+                    <span className="card-kicker">MEETING LINK</span>
+                    <div style={{ wordBreak: "break-all", fontSize: "0.9rem" }}>
+                      {meetingLink}
+                    </div>
+                  </div>
+                  <a
+                    href={meetingLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn--primary btn--sm"
+                  >
+                    Join Meeting →
+                  </a>
+                </div>
+              )}
 
               {mode !== "Online" && (
                 <QrPassBox
@@ -516,7 +538,26 @@ export default function EventRegistrationPage() {
                   </>
                 )}
 
-                {mode !== "Online" && (
+                {mode !== "Offline" && meetingLink && (
+                <div className="editor-subcard" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
+                  <div>
+                    <span className="card-kicker">MEETING LINK</span>
+                    <div style={{ wordBreak: "break-all", fontSize: "0.9rem" }}>
+                      {meetingLink}
+                    </div>
+                  </div>
+                  <a
+                    href={meetingLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn--primary btn--sm"
+                  >
+                    Join Meeting →
+                  </a>
+                </div>
+              )}
+
+              {mode !== "Online" && (
                   <>
                     <p className="reg-venue-note">
                       <PinIcon size={14} />

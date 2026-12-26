@@ -201,7 +201,140 @@ const alumniCtrl = createCollectionController(Alumni, {
   sortBy: { order: 1, batch: -1, createdAt: -1 },
   mediaFields: [{ urlKey: "photo", publicIdKey: "photoPublicId" }],
 });
-router.get("/alumni", alumniCtrl.list);
+
+// Public list returns only approved & visible alumni
+router.get("/alumni", async (_req, res, next) => {
+  try {
+    const items = await Alumni.find({
+      visible: { $ne: false },
+      $or: [{ status: "approved" }, { status: { $exists: false } }],
+    })
+      .sort({ order: 1, batch: -1, createdAt: -1 })
+      .lean();
+    res.json({ items });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Admin list returns all alumni (pending, approved, rejected)
+router.get(
+  "/alumni/admin/all",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  alumniCtrl.list
+);
+
+// Logged-in alumnus fetches their own profile by email or userId
+router.get("/alumni/me", verifyAuth, async (req, res, next) => {
+  try {
+    const email = String(req.user?.email || "").trim().toLowerCase();
+    const item = await Alumni.findOne({
+      $or: [{ userId: req.user._id }, ...(email ? [{ email }] : [])],
+    }).lean();
+    res.json({ item: item || null });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Logged-in alumnus submits or updates their own profile (new submissions start as pending)
+router.put("/alumni/me", verifyAuth, async (req, res, next) => {
+  try {
+    const email = String(req.user?.email || "").trim().toLowerCase();
+    if (!email) {
+      return res.status(400).json({ error: "Account email is required." });
+    }
+    const {
+      name,
+      batch,
+      role,
+      currentPosition,
+      company,
+      linkedin,
+      advice,
+      photo,
+      photoPublicId,
+    } = req.body || {};
+
+    if (!String(name || "").trim()) {
+      return res.status(400).json({ error: "Full name is required." });
+    }
+
+    const existing = await Alumni.findOne({
+      $or: [{ userId: req.user._id }, { email }],
+    });
+
+    const payload = {
+      name: String(name).trim(),
+      email,
+      userId: req.user._id,
+      batch: String(batch || "").trim(),
+      role: String(role || "").trim(),
+      currentPosition: String(currentPosition || "").trim(),
+      company: String(company || "").trim(),
+      linkedin: String(linkedin || "").trim(),
+      advice: String(advice || "").trim(),
+      photo: String(photo || "").trim(),
+      photoPublicId: String(photoPublicId || "").trim(),
+      visible: true,
+    };
+
+    if (existing) {
+      Object.assign(existing, payload);
+      if (existing.status === "rejected") {
+        existing.status = "pending";
+      }
+      await existing.save();
+      return res.json({
+        item: existing,
+        message:
+          existing.status === "approved"
+            ? "Your alumni profile has been updated."
+            : "Your alumni profile has been updated and is pending admin verification.",
+      });
+    }
+
+    const created = await Alumni.create({
+      ...payload,
+      status: "pending",
+    });
+    return res.status(201).json({
+      item: created,
+      message: "Submitted! Your profile will appear on the website after admin verification.",
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Admin approve / reject
+router.patch(
+  "/alumni/:id/status",
+  verifyAuth,
+  requireRole("superadmin", "admin"),
+  async (req, res, next) => {
+    try {
+      const nextStatus = req.body?.status;
+      if (!["approved", "rejected", "pending"].includes(nextStatus)) {
+        return res.status(400).json({ error: "Invalid status." });
+      }
+      const item = await Alumni.findByIdAndUpdate(
+        req.params.id,
+        {
+          status: nextStatus,
+          verifiedAt: nextStatus === "approved" ? new Date() : null,
+        },
+        { new: true }
+      );
+      if (!item) return res.status(404).json({ error: "Alumni profile not found." });
+      res.json({ item });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
 router.get("/alumni/:id", alumniCtrl.getByIdOrSlug);
 router.post(
   "/alumni",

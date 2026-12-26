@@ -4,6 +4,7 @@ import ImageField from "../ImageField.jsx";
 
 const EMPTY_FORM = {
   name: "",
+  email: "",
   batch: "",
   role: "",
   currentPosition: "",
@@ -27,7 +28,7 @@ export default function AlumniAdminPanel() {
   const loadAlumni = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await apiRequest("/api/alumni");
+      const data = await apiRequest("/api/alumni/admin/all");
       setItems(Array.isArray(data?.items) ? data.items : []);
     } catch {
       setItems([]);
@@ -54,7 +55,12 @@ export default function AlumniAdminPanel() {
       } else {
         await apiRequest("/api/alumni", {
           method: "POST",
-          body: { ...form, order: form.order || items.length },
+          body: {
+            ...form,
+            status: "approved",
+            verifiedAt: new Date().toISOString(),
+            order: form.order || items.length,
+          },
         });
         setFeedback({ type: "success", message: "Alumni profile added." });
       }
@@ -71,10 +77,33 @@ export default function AlumniAdminPanel() {
     }
   };
 
+  const handleStatusChange = async (item, status) => {
+    try {
+      await apiRequest(`/api/alumni/${item._id}/status`, {
+        method: "PATCH",
+        body: { status },
+      });
+      setFeedback({
+        type: "success",
+        message:
+          status === "approved"
+            ? `${item.name} verified & published to Alumni Corner.`
+            : `${item.name} marked as ${status}.`,
+      });
+      await loadAlumni();
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: err.message || "Failed to update verification status.",
+      });
+    }
+  };
+
   const handleEdit = (item) => {
     setEditingId(item._id);
     setForm({
       name: item.name || "",
+      email: item.email || "",
       batch: item.batch || "",
       role: item.role || "",
       currentPosition: item.currentPosition || "",
@@ -106,15 +135,18 @@ export default function AlumniAdminPanel() {
     }
   };
 
+  const pendingItems = items.filter((i) => i.status === "pending");
+
   return (
     <div className="panel-card">
       <div className="editor-section-head">
         <div>
           <span className="eyebrow">ALUMNI CORNER</span>
-          <h2 className="panel-card__title">Manage Alumni Profiles</h2>
+          <h2 className="panel-card__title">Manage &amp; Verify Alumni</h2>
           <p className="section-subtitle">
-            Add and update alumni profiles displayed on the public{" "}
-            <code>/alumni</code> page.
+            Approve self-submitted alumni profiles from <code>/alumni</code> or
+            add/edit profiles directly. Alumni can update their profile anytime by
+            logging in with their linked email ID.
           </p>
         </div>
       </div>
@@ -129,6 +161,63 @@ export default function AlumniAdminPanel() {
         </div>
       )}
 
+      {pendingItems.length > 0 && (
+        <div className="editor-subcard" style={{ marginBottom: "20px" }}>
+          <span className="card-kicker">
+            PENDING VERIFICATION ({pendingItems.length})
+          </span>
+          <div className="editor-list" style={{ marginTop: "10px" }}>
+            {pendingItems.map((item) => (
+              <div key={item._id} className="editor-list-row">
+                <div>
+                  <strong>{item.name}</strong>{" "}
+                  {item.batch && <span className="field-hint">· Batch {item.batch}</span>}
+                  <div className="field-hint">
+                    {[
+                      item.email,
+                      item.role,
+                      [item.currentPosition, item.company]
+                        .filter(Boolean)
+                        .join(" @ "),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </div>
+                  {item.advice && (
+                    <p className="field-hint" style={{ margin: "4px 0 0", fontStyle: "italic" }}>
+                      “{item.advice}”
+                    </p>
+                  )}
+                </div>
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    className="btn btn--primary btn--sm"
+                    onClick={() => handleStatusChange(item, "approved")}
+                  >
+                    Approve &amp; Publish
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    onClick={() => handleEdit(item)}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--danger btn--sm"
+                    onClick={() => handleStatusChange(item, "rejected")}
+                  >
+                    Reject
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <form className="editor-form-grid" onSubmit={handleSubmit}>
         <div className="form-field">
           <label htmlFor="alumni-name">Full Name *</label>
@@ -139,6 +228,17 @@ export default function AlumniAdminPanel() {
             placeholder="e.g. Ananya Mohanty"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
+          />
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="alumni-email">Email ID (for self-editing)</label>
+          <input
+            id="alumni-email"
+            type="email"
+            placeholder="alumnus@example.com"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
           />
         </div>
 
@@ -188,7 +288,7 @@ export default function AlumniAdminPanel() {
           />
         </div>
 
-        <div className="form-field">
+        <div className="form-field editor-span-2">
           <label htmlFor="alumni-linkedin">LinkedIn URL</label>
           <input
             id="alumni-linkedin"
@@ -205,7 +305,7 @@ export default function AlumniAdminPanel() {
             label="Profile Photo"
             value={form.photo}
             publicId={form.photoPublicId}
-            section="general"
+            section="avatars"
             onChange={({ url, publicId }) =>
               setForm({ ...form, photo: url, photoPublicId: publicId })
             }
@@ -280,10 +380,14 @@ export default function AlumniAdminPanel() {
           {items.map((item) => (
             <div key={item._id} className="editor-list-row">
               <div>
-                <strong>{item.name}</strong>
+                <strong>{item.name}</strong>{" "}
+                <span className="field-hint">
+                  [{item.status || "approved"}]
+                </span>
                 <div className="field-hint">
                   {[
                     item.batch ? `Batch ${item.batch}` : "",
+                    item.email,
                     item.role,
                     [item.currentPosition, item.company]
                       .filter(Boolean)
@@ -294,7 +398,16 @@ export default function AlumniAdminPanel() {
                     .join(" · ")}
                 </div>
               </div>
-              <div style={{ display: "flex", gap: "8px" }}>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                {item.status !== "approved" && (
+                  <button
+                    type="button"
+                    className="btn btn--primary btn--sm"
+                    onClick={() => handleStatusChange(item, "approved")}
+                  >
+                    Approve
+                  </button>
+                )}
                 <button
                   type="button"
                   className="btn btn--secondary btn--sm"

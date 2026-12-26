@@ -38,7 +38,7 @@ export function escapeCsvCell(value) {
 
 export async function getMyRegistrationStatus(req, res) {
   try {
-    const event = await findEventByParam(req.params.eventId);
+    const event = await findEventByParam(req.params.eventId, true);
     if (!event) {
       return res.status(404).json({ error: "Event not found" });
     }
@@ -47,9 +47,15 @@ export async function getMyRegistrationStatus(req, res) {
       userId: req.user._id,
     }).lean();
 
+    const meetingLink =
+      existing && event.mode !== "Offline" && event.meetingLink
+        ? event.meetingLink
+        : "";
+
     return res.json({
       registered: Boolean(existing),
       registration: existing || null,
+      meetingLink,
     });
   } catch (err) {
     console.error("getMyRegistrationStatus error:", err);
@@ -201,6 +207,8 @@ export async function submitRegistration(req, res) {
       message: "Registration submitted successfully!",
       registration,
       emailStatus,
+      meetingLink:
+        event.mode !== "Offline" && event.meetingLink ? event.meetingLink : "",
     });
   } catch (err) {
     if (err.code === 11000) {

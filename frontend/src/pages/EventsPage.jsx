@@ -207,10 +207,11 @@ function EventTimelineView({ events }) {
 }
 
 export default function EventsPage() {
+  const currentYear = String(new Date().getFullYear());
   const [searchParams, setSearchParams] = useSearchParams();
   const statusParam = searchParams.get("status") || "all";
   const societyParam = searchParams.get("society") || "all";
-  const yearParam = searchParams.get("year") || "all";
+  const yearParam = searchParams.get("year") ?? currentYear;
 
   const activeFilter = EVENT_STATUS_FILTERS.some((f) => f.id === statusParam)
     ? statusParam
@@ -249,13 +250,13 @@ export default function EventsPage() {
   }, [events]);
 
   const yearOptions = useMemo(() => {
-    const set = new Set();
+    const set = new Set([currentYear]);
     events.forEach((ev) => {
       const y = extractEventYear(ev);
       if (y) set.add(y);
     });
     return Array.from(set).sort((a, b) => b.localeCompare(a));
-  }, [events]);
+  }, [events, currentYear]);
 
   const filteredEvents = useMemo(() => {
     const list = events.filter((ev) => {
@@ -298,7 +299,10 @@ export default function EventsPage() {
   const updateParams = (updates) => {
     const next = new URLSearchParams(searchParams);
     Object.entries(updates).forEach(([k, v]) => {
-      if (!v || v === "all" || (k === "view" && v === "grid")) {
+      if (k === "year") {
+        if (!v || v === currentYear) next.delete(k);
+        else next.set(k, v);
+      } else if (!v || v === "all" || (k === "view" && v === "grid")) {
         next.delete(k);
       } else {
         next.set(k, v);
@@ -308,7 +312,7 @@ export default function EventsPage() {
   };
 
   const hasActiveFilters =
-    activeFilter !== "all" || societyParam !== "all" || yearParam !== "all";
+    activeFilter !== "all" || societyParam !== "all" || yearParam !== currentYear;
 
   const filterLabel =
     activeFilter === "all"

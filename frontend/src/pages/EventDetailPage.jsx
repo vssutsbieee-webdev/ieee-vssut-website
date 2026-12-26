@@ -54,6 +54,7 @@ function EventCommunityExtras({ event }) {
   const teamCodeParam = (searchParams.get("teamCode") || "").trim();
   const [announcements, setAnnouncements] = useState([]);
   const [pass, setPass] = useState(null);
+  const [meetingLink, setMeetingLink] = useState("");
   const [teams, setTeams] = useState([]);
   const [teamName, setTeamName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
@@ -73,6 +74,11 @@ function EventCommunityExtras({ event }) {
       apiRequest(`/api/events/${event._id}/registrations/pass`)
         .then((d) => {
           if (active && d?.pass) setPass(d.pass);
+        })
+        .catch(() => {});
+      apiRequest(`/api/events/${event._id}/registrations/me`)
+        .then((d) => {
+          if (active && d?.meetingLink) setMeetingLink(d.meetingLink);
         })
         .catch(() => {});
       apiRequest(`/api/teams/event/${event._id}`)
@@ -208,6 +214,25 @@ function EventCommunityExtras({ event }) {
                 <span className="card-kicker">PARTICIPATION</span>
                 <h3 className="panel-card__title">Team &amp; Registration</h3>
               </>
+            )}
+
+            {event.mode !== "Offline" && meetingLink && (
+              <div className="editor-subcard" style={{ marginTop: "0.75rem", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" }}>
+                <div>
+                  <span className="card-kicker">ONLINE MEETING LINK</span>
+                  <div style={{ wordBreak: "break-all", fontSize: "0.88rem" }}>
+                    {meetingLink}
+                  </div>
+                </div>
+                <a
+                  href={meetingLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn--primary btn--sm"
+                >
+                  Join Meeting →
+                </a>
+              </div>
             )}
 
             <div className="event-team-section">
