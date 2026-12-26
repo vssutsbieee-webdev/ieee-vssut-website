@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import CurvedGalleryCarousel from "../components/CurvedGalleryCarousel.jsx";
 import { ArrowUpRightIcon, CloseIcon, TrophyIcon } from "../components/Icons.jsx";
 import PageBanner from "../components/PageBanner.jsx";
 import PageTicker from "../components/PageTicker.jsx";
@@ -85,6 +86,7 @@ export default function AchievementsPage() {
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
   const [modalImgFailed, setModalImgFailed] = useState(false);
+  const [activeGalleryUrl, setActiveGalleryUrl] = useState("");
 
   const targetId =
     id || (hash.startsWith("#achievement-") ? hash.slice("#achievement-".length) : "");
@@ -113,6 +115,7 @@ export default function AchievementsPage() {
     const match = items.find((item) => item._id === targetId);
     if (match) {
       setModalImgFailed(false);
+      setActiveGalleryUrl("");
       setSelected(match);
     }
     const el = document.getElementById(`achievement-${targetId}`);
@@ -135,11 +138,13 @@ export default function AchievementsPage() {
 
   const openModal = (item) => {
     setModalImgFailed(false);
+    setActiveGalleryUrl("");
     setSelected(item);
   };
 
   const closeModal = () => {
     setSelected(null);
+    setActiveGalleryUrl("");
     if (id) navigate("/achievements", { replace: true });
   };
 
@@ -205,10 +210,10 @@ export default function AchievementsPage() {
               <CloseIcon size={18} />
             </button>
 
-            {selected.imageUrl && !modalImgFailed && (
+            {(activeGalleryUrl || selected.imageUrl) && !modalImgFailed && (
               <div className="achievement-modal__media">
                 <img
-                  src={selected.imageUrl}
+                  src={activeGalleryUrl || selected.imageUrl}
                   alt={selected.title}
                   className="achievement-modal__img"
                   onError={() => setModalImgFailed(true)}
@@ -235,18 +240,25 @@ export default function AchievementsPage() {
                 <p className="achievement-modal__desc">{selected.description}</p>
               )}
               {Array.isArray(selected.images) && selected.images.length > 0 && (
-                <div className="achievement-modal__gallery">
-                  {selected.images.map((img, idx) =>
-                    img?.url ? (
-                      <img
-                        key={`${img.url}-${idx}`}
-                        src={img.url}
-                        alt={img.caption || `${selected.title} photo ${idx + 1}`}
-                        className="achievement-modal__gallery-img"
-                        loading="lazy"
-                      />
-                    ) : null
-                  )}
+                <div className="achievement-modal__carousel-wrap">
+                  <CurvedGalleryCarousel
+                    items={selected.images
+                      .filter((img) => img?.url)
+                      .map((img, idx) => ({
+                        _id: `${img.url}-${idx}`,
+                        imageUrl: img.url,
+                        title: img.caption || `${selected.title} · Photo ${idx + 1}`,
+                        category: selected.awardType || "Achievement",
+                        date: selected.year || "",
+                      }))}
+                    onOpenLightbox={(idx) => {
+                      const chosen = selected.images.filter((i) => i?.url)[idx];
+                      if (chosen?.url) {
+                        setActiveGalleryUrl(chosen.url);
+                        setModalImgFailed(false);
+                      }
+                    }}
+                  />
                 </div>
               )}
               {selected.link && (
