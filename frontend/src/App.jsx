@@ -5,6 +5,7 @@ import AmbientBackdrop from "./components/AmbientBackdrop.jsx";
 import Header from "./components/Header.jsx";
 import HomeBackdrop from "./components/HomeBackdrop.jsx";
 import InstallAppPrompt from "./components/InstallAppPrompt.jsx";
+import IntroSplash from "./components/IntroSplash.jsx";
 import MembershipBand from "./components/MembershipBand.jsx";
 import NoticePopupModal from "./components/NoticePopupModal.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
@@ -30,7 +31,6 @@ import TermsOfServicePage from "./pages/TermsOfServicePage.jsx";
 import { useGlobalTextAnimations } from "./utils/scrollMotion.js";
 import "./App.css";
 
-const IntroSplash = lazy(() => import("./components/IntroSplash.jsx"));
 const AdminPanelPage = lazy(() => import("./pages/AdminPanelPage.jsx"));
 const EditorPanelPage = lazy(() => import("./pages/EditorPanelPage.jsx"));
 const EventRegistrationPage = lazy(() => import("./pages/EventRegistrationPage.jsx"));
@@ -84,11 +84,7 @@ function App() {
           Skip to main content
         </a>
         <ScrollToTop />
-        {showSplash && (
-          <Suspense fallback={null}>
-            <IntroSplash />
-          </Suspense>
-        )}
+        {showSplash && <IntroSplash />}
         <NoticePopupModal />
         <AmbientBackdrop />
         {pathname === "/" && <HomeBackdrop />}
