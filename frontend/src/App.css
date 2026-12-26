@@ -13093,7 +13093,8 @@ h1[data-text-anim="in"] {
 }
 
 .achievement-modal__carousel-wrap .curved-carousel__img,
-.achievements-curved-wrap .curved-carousel__img {
+.achievements-curved-wrap .curved-carousel__img,
+.event-gallery-curved-wrap .curved-carousel__img {
   object-fit: contain;
   background: #07192b;
 }

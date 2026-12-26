@@ -367,7 +367,7 @@ export default function ImageUploadDialog({
     } catch (err) {
       setError(
         err.message ||
-          "Upload failed. Make sure Cloudinary env variables are configured on the backend."
+          "Upload failed. Make sure media storage is configured on the backend."
       );
     } finally {
       setUploading(false);
@@ -938,7 +938,7 @@ export default function ImageUploadDialog({
 
             {bulkBusy && (
               <p className="field-hint">
-                Uploading {bulkProgress.done} / {bulkProgress.total} to Cloudinary…
+                Uploading {bulkProgress.done} / {bulkProgress.total} to storage…
               </p>
             )}
 
@@ -997,7 +997,7 @@ export default function ImageUploadDialog({
               <input
                 id="upload-paste-url"
                 type="text"
-                placeholder="https://res.cloudinary.com/... or /images/..."
+                placeholder="https://... or /images/..."
                 value={pasteUrl}
                 onChange={(e) => setPasteUrl(e.target.value)}
                 autoFocus

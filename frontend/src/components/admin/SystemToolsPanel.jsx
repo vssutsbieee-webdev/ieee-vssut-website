@@ -35,7 +35,7 @@ function ImportDefaultsPanel({ onImported }) {
     <div className="panel-card">
       <div>
         <span className="eyebrow">SUPERADMIN · ONE-CLICK IMPORT</span>
-        <h2 className="panel-card__title">Import Branch Data to MongoDB</h2>
+        <h2 className="panel-card__title">Import Branch Data to Database</h2>
         <p className="section-subtitle">
           Safely imports the real 2026–2027 EC Members, Societies &amp; AGs,
           Developers, and Home / About / Contact base content without
@@ -119,7 +119,7 @@ function ArchiveCleanupPanel({ onDeleted }) {
       });
       setMessage({
         type: "success",
-        text: `Deleted ${res.deletedRecords} MongoDB record(s) and ${res.deletedAssets} Cloudinary asset(s)${
+        text: `Deleted ${res.deletedRecords} database record(s) and ${res.deletedAssets} storage asset(s)${
           res.failedAssets > 0
             ? ` (${res.failedAssets} asset(s) already missing or skipped)`
             : ""
@@ -141,10 +141,10 @@ function ArchiveCleanupPanel({ onDeleted }) {
       <div>
         <span className="eyebrow">SUPERADMIN · DUAL CLEANUP</span>
         <h2 className="panel-card__title">
-          Yearly Storage Cleanup (MongoDB + Cloudinary)
+          Yearly Storage Cleanup (Database + Media Storage)
         </h2>
         <p className="section-subtitle">
-          Preview how many records and Cloudinary images match an older year or
+          Preview how many records and stored images match an older year or
           session, then permanently delete both with password re-verification.
         </p>
       </div>
@@ -207,9 +207,9 @@ function ArchiveCleanupPanel({ onDeleted }) {
         <form className="cleanup-confirm-box" onSubmit={handleDelete}>
           <p>
             <strong>Preview:</strong> Found{" "}
-            <strong>{preview.matchingRecords}</strong> MongoDB record(s) and{" "}
+            <strong>{preview.matchingRecords}</strong> database record(s) and{" "}
             <strong>{preview.matchingCloudinaryAssets}</strong> linked
-            Cloudinary image(s)
+            stored image(s)
             {preview.filterValue ? ` matching "${preview.filterValue}"` : ""}.
           </p>
 
@@ -250,7 +250,7 @@ function ArchiveCleanupPanel({ onDeleted }) {
               >
                 {busy
                   ? "Deleting…"
-                  : "Permanently Delete from MongoDB & Cloudinary"}
+                  : "Permanently Delete from Database & Storage"}
               </button>
             </>
           )}

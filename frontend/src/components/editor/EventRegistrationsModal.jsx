@@ -624,7 +624,7 @@ export default function EventRegistrationsModal({ event, onClose }) {
             <form onSubmit={handleSaveTemplate} style={{ display: "grid", gap: "0.85rem" }}>
               <ImageField
                 id="cert-tpl-url"
-                label="Certificate Template Image (Upload high-res PNG/JPG to Cloudinary or paste URL / Google Slides link)"
+                label="Certificate Template Image (Upload high-res PNG/JPG to storage or paste URL / Google Slides link)"
                 value={tpl.templateUrl}
                 section="certificates"
                 spec="certificate"

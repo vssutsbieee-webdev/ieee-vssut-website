@@ -9,11 +9,29 @@ import {
 import { computeEventStatus } from "../utils/eventTiming.js";
 import { useEditorialReveal, useSectionScrollVar } from "../utils/scrollMotion.js";
 
+function getEventTimestamp(event) {
+  if (event?.eventDate && /^\d{4}-\d{2}-\d{2}/.test(event.eventDate)) {
+    const ms = Date.parse(`${event.eventDate.slice(0, 10)}T00:00:00+05:30`);
+    if (!Number.isNaN(ms)) return ms;
+  }
+  const raw = String(event?.displayDate || event?.dateRange || "").trim();
+  if (raw) {
+    const firstPart = raw.split(/\s*(?:-|–|—|\bto\b)\s*/i)[0] || raw;
+    const cleaned = firstPart.replace(/\b(\d{1,2})(st|nd|rd|th)\b/gi, "$1").trim();
+    const parsed = Date.parse(cleaned);
+    if (!Number.isNaN(parsed)) return parsed;
+    const yearMatch = raw.match(/\b(20\d{2})\b/);
+    if (yearMatch) return Date.parse(`${yearMatch[1]}-01-01T00:00:00+05:30`);
+  }
+  return event?.createdAt ? Date.parse(event.createdAt) || 0 : 0;
+}
+
 function EventSlideshowPanel({
   title,
   variant,
   statusKey,
   events,
+  totalCount,
   intervalMs = 5500,
   emptyTitle,
   emptyText,
@@ -59,7 +77,9 @@ function EventSlideshowPanel({
             aria-hidden="true"
           />
           <h3 className="events-split__title">{title}</h3>
-          <span className="events-split__count">{events.length}</span>
+          <span className="events-split__count">
+            {typeof totalCount === "number" ? totalCount : events.length}
+          </span>
         </div>
         <Link to={filterUrl} className="text-link events-split__view-all">
           View all
@@ -67,7 +87,54 @@ function EventSlideshowPanel({
         </Link>
       </div>
 
-      {current ? (
+      {current?.isMoreCard ? (
+        <article
+          className="event-poster-card event-slide-card event-slide-card--empty event-poster-card--blue"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          aria-roledescription="carousel"
+          aria-label={title}
+        >
+          <div className="event-poster-card__art" aria-hidden="true" />
+          <div className="event-poster-card__scrim" aria-hidden="true" />
+          {events.length > 1 && (
+            <>
+              <button
+                type="button"
+                className="event-slide-card__nav event-slide-card__nav--prev"
+                onClick={goPrev}
+                aria-label={`Previous ${title.toLowerCase()} slide`}
+              >
+                <ArrowLeftIcon size={16} />
+              </button>
+              <button
+                type="button"
+                className="event-slide-card__nav event-slide-card__nav--next"
+                onClick={goNext}
+                aria-label={`Next ${title.toLowerCase()} slide`}
+              >
+                <ArrowRightIcon size={16} />
+              </button>
+            </>
+          )}
+          <div className="event-slide-card__empty-body">
+            <span className={`event-status-pill event-status-pill--${statusKey}`}>
+              +{current.extraCount} more
+            </span>
+            <h4 className="event-slide-card__empty-title">
+              Explore all {current.totalCount} {title.toLowerCase()}
+            </h4>
+            <p className="event-slide-card__empty-desc">
+              Showing the latest 5 here. Visit the Events page to browse the full
+              archive with filters and details.
+            </p>
+            <Link to={filterUrl} className="btn btn--white">
+              View All in Events Page
+              <ArrowRightIcon size={15} />
+            </Link>
+          </div>
+        </article>
+      ) : current ? (
         <article
           className={`event-poster-card event-slide-card event-poster-card--${
             current.theme || (variant === "live" ? "navy" : "blue")
@@ -229,7 +296,21 @@ export default function EventsSection({ events = [] }) {
       return sa - sb;
     });
   const hasLive = upcomingAndLive.some((e) => computeEventStatus(e) === "live");
-  const pastEvents = events.filter((e) => computeEventStatus(e) === "past");
+  const allPastSorted = events
+    .filter((e) => computeEventStatus(e) === "past")
+    .sort((a, b) => getEventTimestamp(b) - getEventTimestamp(a));
+  const pastSlides =
+    allPastSorted.length > 5
+      ? [
+          ...allPastSorted.slice(0, 5),
+          {
+            _id: "__more_past__",
+            isMoreCard: true,
+            totalCount: allPastSorted.length,
+            extraCount: allPastSorted.length - 5,
+          },
+        ]
+      : allPastSorted;
 
   return (
     <section
@@ -272,7 +353,8 @@ export default function EventsSection({ events = [] }) {
             title="Past Events"
             variant="past"
             statusKey="past"
-            events={pastEvents}
+            events={pastSlides}
+            totalCount={allPastSorted.length}
             intervalMs={6200}
             emptyTitle="No past events yet"
             emptyText="Completed workshops, talks, and competitions will appear here."

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import CurvedGalleryCarousel from "../components/CurvedGalleryCarousel.jsx";
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "../components/Icons.jsx";
 import PageTicker from "../components/PageTicker.jsx";
 import QrPassBox from "../components/QrPassBox.jsx";
@@ -12,106 +13,35 @@ import {
   isRegistrationClosed,
 } from "../utils/eventTiming.js";
 
-function EventImageSlider({ images, title, intervalMs = 5000 }) {
+function EventImageSlider({ images, title }) {
   const validImages = useMemo(
     () => (images || []).filter((img) => img && img.url),
     [images]
   );
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    setIndex(0);
-  }, [images]);
-
-  useEffect(() => {
-    if (paused || validImages.length <= 1) return undefined;
-    const prefersReduced =
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || false;
-    if (prefersReduced) return undefined;
-
-    const timer = setInterval(() => {
-      setIndex((prev) => (prev + 1) % validImages.length);
-    }, intervalMs);
-    return () => clearInterval(timer);
-  }, [paused, validImages.length, intervalMs]);
 
   if (validImages.length === 0) return null;
 
-  const current = validImages[index] || validImages[0];
-  const goPrev = () =>
-    setIndex((prev) => (prev - 1 + validImages.length) % validImages.length);
-  const goNext = () =>
-    setIndex((prev) => (prev + 1) % validImages.length);
+  const carouselItems = validImages.map((img, i) => ({
+    _id: `${img.url}-${i}`,
+    imageUrl: img.url,
+    title: img.caption || `${title} · Highlight ${i + 1}`,
+    eventTag: `Photo ${String(i + 1).padStart(2, "0")} / ${String(
+      validImages.length
+    ).padStart(2, "0")}`,
+  }));
 
   return (
     <section className="event-detail__gallery" aria-label="Event photos">
       <div className="container">
-        <div
-          className="event-gallery-slider"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-        >
+        <div className="event-gallery-slider event-gallery-curved-wrap">
           <div className="event-gallery-slider__head">
             <div>
               <span className="card-kicker">EVENT GALLERY</span>
               <h2 className="event-gallery-slider__title">Event Highlights</h2>
             </div>
-            {validImages.length > 1 && (
-              <div className="event-gallery-slider__controls">
-                <span className="event-gallery-slider__counter">
-                  {String(index + 1).padStart(2, "0")} /{" "}
-                  {String(validImages.length).padStart(2, "0")}
-                </span>
-                <button
-                  type="button"
-                  className="event-gallery-slider__btn"
-                  onClick={goPrev}
-                  aria-label="Previous event image"
-                >
-                  <ArrowLeftIcon size={16} />
-                </button>
-                <button
-                  type="button"
-                  className="event-gallery-slider__btn"
-                  onClick={goNext}
-                  aria-label="Next event image"
-                >
-                  <ArrowRightIcon size={16} />
-                </button>
-              </div>
-            )}
           </div>
 
-          <div className="event-gallery-slider__stage">
-            <img
-              src={current.url}
-              alt={current.caption || `${title} photo ${index + 1}`}
-              className="event-gallery-slider__img"
-              loading="lazy"
-            />
-            {current.caption && (
-              <p className="event-gallery-slider__caption">{current.caption}</p>
-            )}
-          </div>
-
-          {validImages.length > 1 && (
-            <div className="event-gallery-slider__dots" role="tablist" aria-label="Event image slides">
-              {validImages.map((img, i) => (
-                <button
-                  key={`${img.url}-${i}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={i === index}
-                  aria-label={`View image ${i + 1}`}
-                  className={`event-gallery-slider__dot ${
-                    i === index ? "is-active" : ""
-                  }`}
-                  onClick={() => setIndex(i)}
-                />
-              ))}
-            </div>
-          )}
+          <CurvedGalleryCarousel items={carouselItems} autoSlideMs={3200} />
         </div>
       </div>
     </section>

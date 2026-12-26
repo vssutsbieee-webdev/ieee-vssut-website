@@ -13,7 +13,7 @@ export default function ImageField({
   fieldKey = "",
   onChange,
   onBulkSelect = null,
-  placeholder = "Upload to Cloudinary or paste URL",
+  placeholder = "Upload to storage or paste URL",
   required = false,
 }) {
   const [open, setOpen] = useState(false);
@@ -90,7 +90,7 @@ export default function ImageField({
             </div>
           </div>
           {publicId && (
-            <span className="image-field__badge">Stored on Cloudinary</span>
+            <span className="image-field__badge">Stored in Media Storage</span>
           )}
         </div>
       )}

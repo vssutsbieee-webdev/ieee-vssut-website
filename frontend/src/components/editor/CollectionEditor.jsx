@@ -796,7 +796,7 @@ export default function CollectionEditor({ sectionKey }) {
           method: "PUT",
           body: JSON.stringify(payload),
         });
-        setFeedback({ type: "success", message: "Record updated (old Cloudinary image cleaned up if replaced)." });
+        setFeedback({ type: "success", message: "Record updated (old stored image cleaned up if replaced)." });
       } else {
         await apiRequest(schema.endpoint, {
           method: "POST",
@@ -816,7 +816,7 @@ export default function CollectionEditor({ sectionKey }) {
   const handleDelete = async (id) => {
     if (
       !window.confirm(
-        "Delete this record permanently from BOTH MongoDB and Cloudinary?"
+        "Delete this record permanently from BOTH Database and Media Storage?"
       )
     ) {
       return;
@@ -828,9 +828,9 @@ export default function CollectionEditor({ sectionKey }) {
       });
       setFeedback({
         type: "success",
-        message: `Deleted from MongoDB${
+        message: `Deleted from database${
           res.deletedAssets > 0
-            ? ` and removed ${res.deletedAssets} image(s) from Cloudinary.`
+            ? ` and removed ${res.deletedAssets} image(s) from storage.`
             : "."
         }`,
       });

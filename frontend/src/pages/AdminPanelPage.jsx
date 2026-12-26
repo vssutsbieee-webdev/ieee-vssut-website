@@ -160,7 +160,7 @@ export default function AdminPanelPage() {
                       <span className="eyebrow">HOME HERO BANNER</span>
                       <h2 className="panel-card__title">Master Slider Editor</h2>
                       <p className="section-subtitle">
-                        Upload banner photos to Cloudinary, reorder slides, and
+                        Upload banner photos to storage, reorder slides, and
                         configure focus framing for desktop and mobile.
                       </p>
                     </div>
