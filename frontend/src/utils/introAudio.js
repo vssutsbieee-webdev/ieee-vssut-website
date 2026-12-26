@@ -6,18 +6,18 @@
 function createHallSend(ctx, destination) {
   const input = ctx.createGain();
   const wet = ctx.createGain();
-  wet.gain.value = 0.34;
+  wet.gain.value = 0.18;
 
   const filter = ctx.createBiquadFilter();
   filter.type = "lowpass";
-  filter.frequency.value = 2600;
+  filter.frequency.value = 1200;
 
-  const taps = [0.043, 0.079, 0.131, 0.197];
+  const taps = [0.055, 0.097, 0.151];
   taps.forEach((time, idx) => {
     const delay = ctx.createDelay(0.5);
     delay.delayTime.value = time;
     const fb = ctx.createGain();
-    fb.gain.value = 0.36 - idx * 0.05;
+    fb.gain.value = 0.2 - idx * 0.04;
     input.connect(delay);
     delay.connect(filter);
     filter.connect(fb);
@@ -33,25 +33,25 @@ function schedulePadVoice(ctx, dryOut, wetOut, freq, startTime, duration, peakGa
   if (duration <= 0.05) return;
   const oscA = ctx.createOscillator();
   const oscB = ctx.createOscillator();
-  oscA.type = "sawtooth";
+  oscA.type = "sine";
   oscB.type = "triangle";
   oscA.frequency.setValueAtTime(freq, startTime);
   oscB.frequency.setValueAtTime(freq, startTime);
-  oscA.detune.setValueAtTime(detuneCents - 5, startTime);
-  oscB.detune.setValueAtTime(detuneCents + 6, startTime);
+  oscA.detune.setValueAtTime(detuneCents - 3, startTime);
+  oscB.detune.setValueAtTime(detuneCents + 3, startTime);
 
   const filter = ctx.createBiquadFilter();
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(340, startTime);
-  filter.frequency.exponentialRampToValueAtTime(1750, startTime + Math.min(1.6, duration * 0.45));
-  filter.frequency.exponentialRampToValueAtTime(520, startTime + duration);
+  filter.frequency.setValueAtTime(240, startTime);
+  filter.frequency.exponentialRampToValueAtTime(760, startTime + Math.min(1.8, duration * 0.48));
+  filter.frequency.exponentialRampToValueAtTime(320, startTime + duration);
 
   const gain = ctx.createGain();
-  const attack = Math.min(0.65, duration * 0.3);
-  const release = Math.min(0.85, duration * 0.35);
+  const attack = Math.min(0.95, duration * 0.35);
+  const release = Math.min(1.1, duration * 0.4);
   gain.gain.setValueAtTime(0.0001, startTime);
-  gain.gain.linearRampToValueAtTime(peakGain, startTime + attack);
-  gain.gain.setValueAtTime(peakGain, Math.max(startTime + attack, startTime + duration - release));
+  gain.gain.linearRampToValueAtTime(peakGain * 0.55, startTime + attack);
+  gain.gain.setValueAtTime(peakGain * 0.55, Math.max(startTime + attack, startTime + duration - release));
   gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
   oscA.connect(filter);
@@ -79,7 +79,7 @@ function scheduleBellNote(ctx, dryOut, wetOut, freq, startTime, duration, peakGa
 
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0.0001, startTime);
-  gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.02);
+  gain.gain.linearRampToValueAtTime(peakGain * 0.55, startTime + 0.04);
   gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
   osc.connect(gain);
@@ -102,7 +102,7 @@ function scheduleTimpaniHit(ctx, dryOut, wetOut, freq, startTime, peakGain) {
 
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0.0001, startTime);
-  gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.02);
+  gain.gain.linearRampToValueAtTime(peakGain * 0.5, startTime + 0.04);
   gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 1.1);
 
   osc.connect(gain);
@@ -214,7 +214,7 @@ export function createIntroOrchestra(onStateChange) {
     if (!ctx) {
       ctx = new AudioCtx();
       master = ctx.createGain();
-      master.gain.value = muted ? 0.0001 : 0.72;
+      master.gain.value = muted ? 0.0001 : 0.36;
       master.connect(ctx.destination);
     }
   };
@@ -249,7 +249,7 @@ export function createIntroOrchestra(onStateChange) {
     }
     muted = !muted;
     if (master && ctx) {
-      master.gain.setTargetAtTime(muted ? 0.0001 : 0.72, ctx.currentTime, 0.08);
+      master.gain.setTargetAtTime(muted ? 0.0001 : 0.36, ctx.currentTime, 0.08);
     }
     notify(muted ? "muted" : "playing");
     return status;
