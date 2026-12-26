@@ -70,8 +70,9 @@ function buildFormations(count) {
   return [wave, orbit, lattice, helix, constellation];
 }
 
-export default function HomeBackdrop() {
+export default function HomeBackdrop({ variant = "page" }) {
   const canvasRef = useRef(null);
+  const isHero = variant === "hero";
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -80,12 +81,29 @@ export default function HomeBackdrop() {
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return undefined;
 
-    let width = window.innerWidth || 1200;
-    let height = window.innerHeight || 800;
+    const getSize = () => {
+      if (isHero && canvas.parentElement) {
+        return {
+          w: canvas.parentElement.clientWidth || window.innerWidth || 1200,
+          h: canvas.parentElement.clientHeight || 520,
+        };
+      }
+      return {
+        w: window.innerWidth || 1200,
+        h: window.innerHeight || 800,
+      };
+    };
+
+    let { w: width, h: height } = getSize();
     let dpr = Math.min(window.devicePixelRatio || 1, 1.75);
 
     const getParticleCount = (w) => {
       const cores = navigator.hardwareConcurrency || 4;
+      if (isHero) {
+        if (w < 520 || cores <= 2) return 38;
+        if (w < 1024) return 56;
+        return 76;
+      }
       if (w < 520 || cores <= 2) return 64;
       if (w < 1024) return 96;
       return 132;
@@ -118,8 +136,9 @@ export default function HomeBackdrop() {
     };
 
     const resize = () => {
-      width = window.innerWidth || 1200;
-      height = window.innerHeight || 800;
+      const next = getSize();
+      width = next.w;
+      height = next.h;
       dpr = Math.min(window.devicePixelRatio || 1, 1.75);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -189,9 +208,11 @@ export default function HomeBackdrop() {
           const d2 = dx * dx + dy * dy;
           if (d2 < linkDistSq) {
             const strength = 1 - Math.sqrt(d2) / linkDist;
-            ctx.strokeStyle = dark
-              ? `rgba(56, 189, 248, ${(strength * 0.25).toFixed(3)})`
-              : `rgba(0, 82, 136, ${(strength * 0.26).toFixed(3)})`;
+            ctx.strokeStyle = isHero
+              ? `rgba(186, 230, 253, ${(strength * 0.24).toFixed(3)})`
+              : dark
+                ? `rgba(56, 189, 248, ${(strength * 0.25).toFixed(3)})`
+                : `rgba(0, 82, 136, ${(strength * 0.26).toFixed(3)})`;
             ctx.beginPath();
             ctx.moveTo(px[i], py[i]);
             ctx.lineTo(px[j], py[j]);
@@ -210,7 +231,18 @@ export default function HomeBackdrop() {
 
         let fill;
         let halo;
-        if (dark) {
+        if (isHero) {
+          if (s.tone === 0) {
+            fill = "rgba(125, 211, 252, 0.78)";
+            halo = "rgba(56, 189, 248, 0.22)";
+          } else if (s.tone === 1) {
+            fill = "rgba(255, 255, 255, 0.72)";
+            halo = "rgba(186, 230, 253, 0.18)";
+          } else {
+            fill = "rgba(56, 189, 248, 0.68)";
+            halo = "rgba(14, 165, 233, 0.16)";
+          }
+        } else if (dark) {
           if (s.tone === 0) {
             fill = "rgba(56, 189, 248, 0.84)";
             halo = "rgba(56, 189, 248, 0.2)";
@@ -322,7 +354,11 @@ export default function HomeBackdrop() {
   return (
     <canvas
       ref={canvasRef}
-      className="home-backdrop-canvas"
+      className={
+        isHero
+          ? "home-backdrop-canvas home-backdrop-canvas--hero"
+          : "home-backdrop-canvas"
+      }
       aria-hidden="true"
     />
   );

@@ -8689,6 +8689,12 @@
   z-index: 0;
 }
 
+.home-backdrop-canvas--hero {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
 #main-content,
 .site-footer {
   position: relative;

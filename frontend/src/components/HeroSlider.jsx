@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import HomeBackdrop from "./HomeBackdrop.jsx";
 import { ArrowLeftIcon, ArrowRightIcon } from "./Icons.jsx";
 import { HeroCtaButton, normalizeHeroHref } from "./IntroHero3D.jsx";
 import { getPrefersReducedMotion } from "../utils/scrollMotion.js";
@@ -182,6 +183,8 @@ export default function HeroSlider({ slides = [], loading = false }) {
           );
         })}
       </div>
+
+      <HomeBackdrop variant="hero" />
 
       {activeSlides.length > 1 && (
         <>
