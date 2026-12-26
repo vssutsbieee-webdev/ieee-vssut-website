@@ -6,6 +6,7 @@ import {
   formatTime12h,
 } from "../../utils/eventTiming.js";
 import ImageField from "../ImageField.jsx";
+import ImageUploadDialog from "../ImageUploadDialog.jsx";
 import { CreatableMultiSelect, CreatableSelect } from "./CreatableField.jsx";
 import CustomFieldsBuilder from "./CustomFieldsBuilder.jsx";
 import EventRegistrationsModal from "./EventRegistrationsModal.jsx";
@@ -409,6 +410,7 @@ const SCHEMAS = {
         ],
       },
       { key: "imageUrl", label: "Award Image", type: "image", publicIdKey: "imagePublicId" },
+      { key: "images", label: "Achievement Photos (Bulk / Gallery)", type: "images" },
       { key: "link", label: "Reference Link" },
       { key: "description", label: "Description", type: "textarea" },
       { key: "order", label: "Display Order", type: "number" },
@@ -420,6 +422,7 @@ const SCHEMAS = {
       recipient: "",
       imageUrl: "",
       imagePublicId: "",
+      images: [],
       link: "",
       description: "",
       order: 0,
@@ -614,6 +617,7 @@ export default function CollectionEditor({ sectionKey }) {
   const [editingId, setEditingId] = useState(null);
   const [registrationsEvent, setRegistrationsEvent] = useState(null);
   const [form, setForm] = useState(schema.defaults);
+  const [bulkFieldKey, setBulkFieldKey] = useState(null);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState({ type: "", message: "" });
   const [refOptions, setRefOptions] = useState({
@@ -972,22 +976,31 @@ export default function CollectionEditor({ sectionKey }) {
                       }}
                     >
                       <label>{field.label}</label>
-                      <button
-                        type="button"
-                        className="btn btn--secondary btn--sm"
-                        onClick={() =>
-                          setForm({
-                            ...form,
-                            [field.key]: [...items, { url: "", publicId: "", caption: "" }],
-                          })
-                        }
-                      >
-                        + Add Image
-                      </button>
+                      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                        <button
+                          type="button"
+                          className="btn btn--primary btn--sm"
+                          onClick={() => setBulkFieldKey(field.key)}
+                        >
+                          Bulk Upload Photos
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn--secondary btn--sm"
+                          onClick={() =>
+                            setForm({
+                              ...form,
+                              [field.key]: [...items, { url: "", publicId: "", caption: "" }],
+                            })
+                          }
+                        >
+                          + Add Single
+                        </button>
+                      </div>
                     </div>
                     {items.length === 0 ? (
                       <p className="editor-empty" style={{ margin: 0 }}>
-                        No additional event images yet. Click &ldquo;+ Add Image&rdquo; to add photos for the event slider.
+                        No additional photos yet. Click &ldquo;Bulk Upload Photos&rdquo; to add multiple images at once.
                       </p>
                     ) : (
                       <div style={{ display: "grid", gap: "1rem" }}>
@@ -1396,6 +1409,37 @@ export default function CollectionEditor({ sectionKey }) {
           onClose={() => setRegistrationsEvent(null)}
         />
       )}
+      <ImageUploadDialog
+        open={Boolean(bulkFieldKey)}
+        onClose={() => setBulkFieldKey(null)}
+        initialTab="bulk"
+        section={sectionKey}
+        title="Bulk Upload Photos"
+        onSelect={({ url, publicId }) => {
+          if (!bulkFieldKey) return;
+          setForm((prev) => ({
+            ...prev,
+            [bulkFieldKey]: [
+              ...(Array.isArray(prev[bulkFieldKey]) ? prev[bulkFieldKey] : []),
+              { url, publicId: publicId || "", caption: "" },
+            ],
+          }));
+        }}
+        onBulkSelect={(uploadedList) => {
+          if (!bulkFieldKey || !Array.isArray(uploadedList)) return;
+          setForm((prev) => ({
+            ...prev,
+            [bulkFieldKey]: [
+              ...(Array.isArray(prev[bulkFieldKey]) ? prev[bulkFieldKey] : []),
+              ...uploadedList.map((u) => ({
+                url: u.url,
+                publicId: u.publicId || "",
+                caption: "",
+              })),
+            ],
+          }));
+        }}
+      />
     </div>
   );
 }

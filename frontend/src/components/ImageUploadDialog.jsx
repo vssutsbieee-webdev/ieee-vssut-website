@@ -43,15 +43,17 @@ export default function ImageUploadDialog({
   open,
   onClose,
   onSelect,
+  onBulkSelect = null,
   section = "general",
   initialUrl = "",
   spec = IMAGE_SPECS.general,
   startInEdit = false,
+  initialTab = "upload",
   title = "Upload Image",
 }) {
   const activeSpec = spec || IMAGE_SPECS.general;
 
-  const [tab, setTab] = useState("upload");
+  const [tab, setTab] = useState(initialTab);
   const [dragOver, setDragOver] = useState(false);
   const [rawFile, setRawFile] = useState(null);
   const [sourceUrl, setSourceUrl] = useState("");
@@ -59,6 +61,14 @@ export default function ImageUploadDialog({
   const [pasteUrl, setPasteUrl] = useState(initialUrl);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const [previewFit, setPreviewFit] = useState("contain");
+
+  // Bulk upload state
+  const [bulkQueue, setBulkQueue] = useState([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkProgress, setBulkProgress] = useState({ done: 0, total: 0 });
+  const [bulkUploaded, setBulkUploaded] = useState([]);
+  const bulkInputRef = useRef(null);
 
   // Crop / Edit state
   const [editing, setEditing] = useState(false);
@@ -92,11 +102,15 @@ export default function ImageUploadDialog({
 
   useEffect(() => {
     if (!open) return;
-    setTab("upload");
+    setTab(startInEdit ? "upload" : initialTab || "upload");
     setDragOver(false);
     setRawFile(null);
     setPasteUrl(initialUrl || "");
     setError("");
+    setBulkQueue([]);
+    setBulkUploaded([]);
+    setBulkBusy(false);
+    setBulkProgress({ done: 0, total: 0 });
     resetAdjustments();
 
     if (startInEdit && initialUrl) {
@@ -108,7 +122,7 @@ export default function ImageUploadDialog({
       setIsObjectUrl(false);
       setEditing(false);
     }
-  }, [open, initialUrl, startInEdit, resetAdjustments]);
+  }, [open, initialUrl, startInEdit, initialTab, resetAdjustments]);
 
   useEffect(() => {
     return () => {
@@ -371,6 +385,68 @@ export default function ImageUploadDialog({
     onClose();
   };
 
+  const handleBulkFiles = (fileList) => {
+    setError("");
+    const incoming = Array.from(fileList || []);
+    if (incoming.length === 0) return;
+    const valid = [];
+    const rejected = [];
+    for (const f of incoming) {
+      if (!ALLOWED_TYPES.includes(f.type)) {
+        rejected.push(`${f.name} (unsupported type)`);
+      } else if (f.size > MAX_BYTES) {
+        rejected.push(`${f.name} (>5 MB)`);
+      } else {
+        valid.push(f);
+      }
+    }
+    if (rejected.length > 0) {
+      setError(`Skipped ${rejected.join(", ")}`);
+    }
+    if (valid.length > 0) {
+      setBulkQueue((prev) => [...prev, ...valid]);
+    }
+  };
+
+  const handleBulkUpload = async () => {
+    if (bulkQueue.length === 0 || bulkBusy) return;
+    setBulkBusy(true);
+    setError("");
+    setBulkProgress({ done: 0, total: bulkQueue.length });
+    const uploaded = [];
+    const failed = [];
+    for (let i = 0; i < bulkQueue.length; i++) {
+      const f = bulkQueue[i];
+      try {
+        const res = await uploadImageRequest(f, section);
+        if (res?.url) {
+          uploaded.push({
+            url: res.url,
+            publicId: res.publicId || "",
+            name: f.name,
+          });
+        } else {
+          failed.push(f.name);
+        }
+      } catch (err) {
+        failed.push(`${f.name} (${err.message || "failed"})`);
+      }
+      setBulkProgress({ done: i + 1, total: bulkQueue.length });
+    }
+    setBulkBusy(false);
+    setBulkUploaded((prev) => [...prev, ...uploaded]);
+    setBulkQueue([]);
+    if (failed.length > 0) {
+      setError(`Failed: ${failed.join(", ")}`);
+    }
+    if (uploaded.length > 0 && onBulkSelect) {
+      onBulkSelect(uploaded.map(({ url, publicId }) => ({ url, publicId })));
+      if (failed.length === 0) {
+        onClose();
+      }
+    }
+  };
+
   const showCropStudio = tab === "upload" && editing && sourceUrl;
 
   return (
@@ -427,6 +503,20 @@ export default function ImageUploadDialog({
           <button
             type="button"
             role="tab"
+            aria-selected={tab === "bulk"}
+            onClick={() => {
+              setTab("bulk");
+              setError("");
+            }}
+            className={`upload-modal__tab ${
+              tab === "bulk" ? "upload-modal__tab--active" : ""
+            }`}
+          >
+            Bulk Upload
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={tab === "url"}
             onClick={() => {
               setTab("url");
@@ -453,6 +543,17 @@ export default function ImageUploadDialog({
           className="sr-only"
           onChange={(e) => {
             validateAndStageFile(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+        <input
+          ref={bulkInputRef}
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          className="sr-only"
+          onChange={(e) => {
+            handleBulkFiles(e.target.files);
             e.target.value = "";
           }}
         />
@@ -509,6 +610,39 @@ export default function ImageUploadDialog({
                     ? "Original image will be uploaded without cropping."
                     : "Drag to reposition · Scroll or use slider to zoom"}
                 </p>
+
+                <div className="website-card-preview">
+                  <div className="website-card-preview__head">
+                    <span>Website Card Preview</span>
+                    <div className="website-card-preview__toggles">
+                      <button
+                        type="button"
+                        className={`btn btn--secondary btn--sm ${
+                          previewFit === "contain" ? "crop-pill--active" : ""
+                        }`}
+                        onClick={() => setPreviewFit("contain")}
+                      >
+                        Fit Full Poster
+                      </button>
+                      <button
+                        type="button"
+                        className={`btn btn--secondary btn--sm ${
+                          previewFit === "cover" ? "crop-pill--active" : ""
+                        }`}
+                        onClick={() => setPreviewFit("cover")}
+                      >
+                        Fill Card
+                      </button>
+                    </div>
+                  </div>
+                  <div className="website-card-preview__frame">
+                    <img
+                      src={sourceUrl}
+                      alt="Website card preview"
+                      style={{ objectFit: previewFit }}
+                    />
+                  </div>
+                </div>
               </div>
 
               <div className="crop-controls">
@@ -745,6 +879,117 @@ export default function ImageUploadDialog({
               </div>
             </div>
           )
+        ) : tab === "bulk" ? (
+          <div className="upload-modal__body">
+            <div
+              className={`upload-dropzone ${
+                dragOver ? "upload-dropzone--over" : ""
+              }`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOver(true);
+              }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragOver(false);
+                handleBulkFiles(e.dataTransfer.files);
+              }}
+              onClick={() => bulkInputRef.current?.click()}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  bulkInputRef.current?.click();
+                }
+              }}
+            >
+              <ImageIcon size={28} />
+              <strong>Select or drag &amp; drop multiple images at once</strong>
+              <span>
+                Upload up to N event, achievement, or gallery photos in one go
+              </span>
+              <span>JPG, PNG, WebP, or GIF · Max 5 MB per file</span>
+            </div>
+
+            {bulkQueue.length > 0 && (
+              <div className="bulk-upload-list">
+                <div className="bulk-upload-list__head">
+                  <strong>{bulkQueue.length} file(s) queued</strong>
+                  <button
+                    type="button"
+                    className="btn-danger-link"
+                    onClick={() => setBulkQueue([])}
+                    disabled={bulkBusy}
+                  >
+                    Clear queue
+                  </button>
+                </div>
+                <div className="bulk-upload-list__items">
+                  {bulkQueue.map((f, idx) => (
+                    <span key={`${f.name}-${idx}`} className="bulk-upload-chip">
+                      {f.name} ({(f.size / 1024).toFixed(0)} KB)
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {bulkBusy && (
+              <p className="field-hint">
+                Uploading {bulkProgress.done} / {bulkProgress.total} to Cloudinary…
+              </p>
+            )}
+
+            {bulkUploaded.length > 0 && (
+              <div className="bulk-uploaded-grid">
+                <p className="field-hint" style={{ margin: 0 }}>
+                  Uploaded {bulkUploaded.length} image(s).{" "}
+                  {onBulkSelect
+                    ? "All added to your list."
+                    : "Click any image below to use it for this field:"}
+                </p>
+                <div className="bulk-uploaded-thumbs">
+                  {bulkUploaded.map((item, idx) => (
+                    <button
+                      key={`${item.url}-${idx}`}
+                      type="button"
+                      className="bulk-uploaded-thumb"
+                      onClick={() => {
+                        onSelect({ url: item.url, publicId: item.publicId });
+                        onClose();
+                      }}
+                      title={item.name || item.url}
+                    >
+                      <img src={item.url} alt={item.name || `Uploaded ${idx + 1}`} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="upload-modal__actions">
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={onClose}
+                disabled={bulkBusy}
+              >
+                {bulkUploaded.length > 0 ? "Done" : "Cancel"}
+              </button>
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={handleBulkUpload}
+                disabled={bulkBusy || bulkQueue.length === 0}
+              >
+                {bulkBusy
+                  ? `Uploading ${bulkProgress.done}/${bulkProgress.total}…`
+                  : `Upload ${bulkQueue.length || ""} Image${bulkQueue.length === 1 ? "" : "s"}`}
+              </button>
+            </div>
+          </div>
         ) : (
           <form className="upload-modal__body" onSubmit={handleUseUrl}>
             <div className="form-field">

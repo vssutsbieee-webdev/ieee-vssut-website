@@ -5914,14 +5914,18 @@
   aspect-ratio: 16 / 9;
   max-height: 290px;
   overflow: hidden;
-  background-color: var(--color-navy-hero);
+  background-color: #eff6fa;
   border-bottom: 1px solid var(--color-border);
+}
+
+[data-theme="dark"] .achievement-card__media {
+  background-color: #07192b;
 }
 
 .achievement-card__img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
@@ -12915,4 +12919,161 @@ h1[data-text-anim="in"] {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.website-card-preview {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: rgba(239, 246, 250, 0.55);
+}
+
+[data-theme="dark"] .website-card-preview {
+  background: rgba(7, 25, 43, 0.72);
+  border-color: rgba(125, 211, 252, 0.16);
+}
+
+.website-card-preview__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-navy-deep);
+}
+
+[data-theme="dark"] .website-card-preview__head {
+  color: #e2e8f0;
+}
+
+.website-card-preview__toggles {
+  display: flex;
+  gap: 6px;
+}
+
+.website-card-preview__frame {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: #07192b;
+  margin: 0 auto;
+}
+
+.website-card-preview__frame img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.image-field__preview-card {
+  display: grid;
+  gap: 6px;
+}
+
+.image-field__preview-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--color-slate-muted);
+}
+
+.image-field__preview-frame {
+  width: 220px;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: #07192b;
+}
+
+.image-field__preview-frame .editor-img-preview {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  display: block;
+}
+
+.bulk-upload-list {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+}
+
+.bulk-upload-list__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+
+.bulk-upload-list__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bulk-upload-chip {
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-tint);
+}
+
+[data-theme="dark"] .bulk-upload-chip {
+  background: rgba(13, 34, 56, 0.88);
+  color: #cbd5e1;
+}
+
+.bulk-uploaded-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.bulk-uploaded-thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 8px;
+}
+
+.bulk-uploaded-thumb {
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: #07192b;
+  cursor: pointer;
+}
+
+.bulk-uploaded-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.achievement-modal__gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.achievement-modal__gallery-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #07192b;
+  border: 1px solid var(--color-border);
 }

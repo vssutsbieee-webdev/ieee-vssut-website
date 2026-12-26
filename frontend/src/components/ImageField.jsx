@@ -12,6 +12,7 @@ export default function ImageField({
   specKey,
   fieldKey = "",
   onChange,
+  onBulkSelect = null,
   placeholder = "Upload to Cloudinary or paste URL",
   required = false,
 }) {
@@ -82,7 +83,12 @@ export default function ImageField({
 
       {value && (
         <div className="image-field__preview-row">
-          <img src={value} alt={label} className="editor-img-preview" />
+          <div className="image-field__preview-card">
+            <span className="image-field__preview-label">Website Card Preview (Full Image)</span>
+            <div className="image-field__preview-frame">
+              <img src={value} alt={label} className="editor-img-preview" />
+            </div>
+          </div>
           {publicId && (
             <span className="image-field__badge">Stored on Cloudinary</span>
           )}
@@ -93,6 +99,7 @@ export default function ImageField({
         open={open}
         onClose={() => setOpen(false)}
         onSelect={onChange}
+        onBulkSelect={onBulkSelect}
         section={section}
         initialUrl={value}
         spec={spec}

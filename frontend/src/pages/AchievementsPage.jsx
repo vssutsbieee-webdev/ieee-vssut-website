@@ -234,6 +234,21 @@ export default function AchievementsPage() {
               {selected.description && (
                 <p className="achievement-modal__desc">{selected.description}</p>
               )}
+              {Array.isArray(selected.images) && selected.images.length > 0 && (
+                <div className="achievement-modal__gallery">
+                  {selected.images.map((img, idx) =>
+                    img?.url ? (
+                      <img
+                        key={`${img.url}-${idx}`}
+                        src={img.url}
+                        alt={img.caption || `${selected.title} photo ${idx + 1}`}
+                        className="achievement-modal__gallery-img"
+                        loading="lazy"
+                      />
+                    ) : null
+                  )}
+                </div>
+              )}
               {selected.link && (
                 <a
                   href={selected.link}
