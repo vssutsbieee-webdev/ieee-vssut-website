@@ -190,8 +190,8 @@ export default function HomeBackdrop() {
           if (d2 < linkDistSq) {
             const strength = 1 - Math.sqrt(d2) / linkDist;
             ctx.strokeStyle = dark
-              ? `rgba(56, 189, 248, ${(strength * 0.24).toFixed(3)})`
-              : `rgba(0, 98, 155, ${(strength * 0.2).toFixed(3)})`;
+              ? `rgba(56, 189, 248, ${(strength * 0.25).toFixed(3)})`
+              : `rgba(0, 82, 136, ${(strength * 0.26).toFixed(3)})`;
             ctx.beginPath();
             ctx.moveTo(px[i], py[i]);
             ctx.lineTo(px[j], py[j]);
@@ -222,14 +222,14 @@ export default function HomeBackdrop() {
             halo = "rgba(14, 165, 233, 0.15)";
           }
         } else if (s.tone === 0) {
-          fill = "rgba(0, 98, 155, 0.68)";
-          halo = "rgba(0, 98, 155, 0.16)";
+          fill = "rgba(0, 82, 136, 0.82)";
+          halo = "rgba(0, 98, 155, 0.2)";
         } else if (s.tone === 1) {
-          fill = "rgba(2, 132, 199, 0.62)";
-          halo = "rgba(56, 189, 248, 0.18)";
+          fill = "rgba(2, 118, 185, 0.76)";
+          halo = "rgba(56, 189, 248, 0.22)";
         } else {
-          fill = "rgba(11, 58, 94, 0.56)";
-          halo = "rgba(0, 98, 155, 0.12)";
+          fill = "rgba(11, 58, 94, 0.72)";
+          halo = "rgba(0, 98, 155, 0.16)";
         }
 
         ctx.fillStyle = halo;

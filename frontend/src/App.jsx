@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Footer from "./components/Footer.jsx";
 import AmbientBackdrop from "./components/AmbientBackdrop.jsx";
 import Header from "./components/Header.jsx";
+import HomeBackdrop from "./components/HomeBackdrop.jsx";
 import InstallAppPrompt from "./components/InstallAppPrompt.jsx";
 import MembershipBand from "./components/MembershipBand.jsx";
 import NoticePopupModal from "./components/NoticePopupModal.jsx";
@@ -90,6 +91,7 @@ function App() {
         )}
         <NoticePopupModal />
         <AmbientBackdrop />
+        {pathname === "/" && <HomeBackdrop />}
         <ScrollCircuitSpine />
         <Header />
         <main id="main-content" tabIndex={-1}>
