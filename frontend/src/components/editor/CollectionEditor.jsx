@@ -1152,9 +1152,57 @@ export default function CollectionEditor({ sectionKey }) {
                     rows={3}
                     value={value}
                     placeholder={field.placeholder || ""}
-                    onChange={(e) =>
-                      setForm({ ...form, [field.key]: e.target.value })
-                    }
+                    onClick={(e) => {
+                      if (
+                        ["date", "time", "datetime-local"].includes(field.type)
+                      ) {
+                        try {
+                          e.currentTarget.showPicker?.();
+                        } catch {
+                          // Ignore if browser restricts programmatic showPicker
+                        }
+                      }
+                    }}
+                    onChange={(e) => {
+                      const nextVal = e.target.value;
+                      const nextForm = { ...form, [field.key]: nextVal };
+                      if (sectionKey === "events") {
+                        if (
+                          field.key === "eventDate" ||
+                          field.key === "eventEndDate"
+                        ) {
+                          if (nextForm.eventDate) {
+                            const startLbl = formatIstDateLabel(
+                              nextForm.eventDate
+                            );
+                            const endLbl = nextForm.eventEndDate
+                              ? formatIstDateLabel(nextForm.eventEndDate)
+                              : "";
+                            nextForm.displayDate = startLbl;
+                            nextForm.dateRange =
+                              endLbl && endLbl !== startLbl
+                                ? `${startLbl} — ${endLbl}`
+                                : startLbl;
+                            nextForm.status = computeEventStatus(nextForm);
+                          }
+                        }
+                        if (
+                          field.key === "startTime" ||
+                          field.key === "endTime"
+                        ) {
+                          const s = formatTime12h(nextForm.startTime);
+                          const eT = formatTime12h(nextForm.endTime);
+                          if (s || eT) {
+                            nextForm.time =
+                              s && eT ? `${s} – ${eT} IST` : `${s || eT} IST`;
+                          }
+                          if (nextForm.eventDate) {
+                            nextForm.status = computeEventStatus(nextForm);
+                          }
+                        }
+                      }
+                      setForm(nextForm);
+                    }}
                   />
                 ) : (
                   <input
@@ -1169,9 +1217,57 @@ export default function CollectionEditor({ sectionKey }) {
                     required={field.required}
                     value={value}
                     placeholder={field.placeholder || ""}
-                    onChange={(e) =>
-                      setForm({ ...form, [field.key]: e.target.value })
-                    }
+                    onClick={(e) => {
+                      if (
+                        ["date", "time", "datetime-local"].includes(field.type)
+                      ) {
+                        try {
+                          e.currentTarget.showPicker?.();
+                        } catch {
+                          // Ignore if browser restricts programmatic showPicker
+                        }
+                      }
+                    }}
+                    onChange={(e) => {
+                      const nextVal = e.target.value;
+                      const nextForm = { ...form, [field.key]: nextVal };
+                      if (sectionKey === "events") {
+                        if (
+                          field.key === "eventDate" ||
+                          field.key === "eventEndDate"
+                        ) {
+                          if (nextForm.eventDate) {
+                            const startLbl = formatIstDateLabel(
+                              nextForm.eventDate
+                            );
+                            const endLbl = nextForm.eventEndDate
+                              ? formatIstDateLabel(nextForm.eventEndDate)
+                              : "";
+                            nextForm.displayDate = startLbl;
+                            nextForm.dateRange =
+                              endLbl && endLbl !== startLbl
+                                ? `${startLbl} — ${endLbl}`
+                                : startLbl;
+                            nextForm.status = computeEventStatus(nextForm);
+                          }
+                        }
+                        if (
+                          field.key === "startTime" ||
+                          field.key === "endTime"
+                        ) {
+                          const s = formatTime12h(nextForm.startTime);
+                          const eT = formatTime12h(nextForm.endTime);
+                          if (s || eT) {
+                            nextForm.time =
+                              s && eT ? `${s} – ${eT} IST` : `${s || eT} IST`;
+                          }
+                          if (nextForm.eventDate) {
+                            nextForm.status = computeEventStatus(nextForm);
+                          }
+                        }
+                      }
+                      setForm(nextForm);
+                    }}
                   />
                 )}
               </div>

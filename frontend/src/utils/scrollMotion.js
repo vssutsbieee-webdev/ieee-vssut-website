@@ -220,7 +220,7 @@ export function useGlobalTextAnimations(pathname) {
         nodes.forEach((el) => {
           if (
             el.closest(
-              "footer, .notice-modal-backdrop, .intro-splash, .membership, [data-no-anim]"
+              "footer, .notice-modal-backdrop, .intro-splash, .membership, .editorial-reveal, [data-no-anim]"
             ) ||
             el.classList.contains("sr-only")
           ) {
