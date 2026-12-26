@@ -140,7 +140,7 @@ export default function IntroSplash() {
   const globeRef = useRef(null);
   const orchestraRef = useRef(null);
   const startedAtRef = useRef(Date.now());
-  const [audioStatus, setAudioStatus] = useState("idle");
+  const [audioStatus, setAudioStatus] = useState("playing");
   const visible = phase !== "done";
 
   useEffect(() => {
@@ -148,23 +148,29 @@ export default function IntroSplash() {
     startedAtRef.current = Date.now();
     const stop = runIntro(canvasRef.current, globeRef.current, LOGO);
 
-    const orchestra = createIntroOrchestra(setAudioStatus);
+    const orchestra = createIntroOrchestra((next) => {
+      setAudioStatus(next === "blocked" ? "playing" : next);
+    });
     orchestraRef.current = orchestra;
     orchestra.start(0);
 
+    const unlockEvents = ["pointerdown", "touchstart", "mousemove", "keydown"];
     const unlockOnGesture = () => {
+      if (orchestra.getStatus() === "muted") return;
       const elapsed = Math.max(0, (Date.now() - startedAtRef.current) / 1000);
       orchestra.start(elapsed);
     };
-    window.addEventListener("pointerdown", unlockOnGesture, { once: true, passive: true });
-    window.addEventListener("keydown", unlockOnGesture, { once: true, passive: true });
+    unlockEvents.forEach((evt) =>
+      window.addEventListener(evt, unlockOnGesture, { once: true, passive: true })
+    );
 
     const exit = setTimeout(() => setPhase("exit"), 8800);
     return () => {
       stop();
       clearTimeout(exit);
-      window.removeEventListener("pointerdown", unlockOnGesture);
-      window.removeEventListener("keydown", unlockOnGesture);
+      unlockEvents.forEach((evt) =>
+        window.removeEventListener(evt, unlockOnGesture)
+      );
       orchestra.stop();
       orchestraRef.current = null;
     };
@@ -184,12 +190,7 @@ export default function IntroSplash() {
     orchestraRef.current?.toggleMute(elapsed);
   };
 
-  const soundLabel =
-    audioStatus === "playing"
-      ? "Sound: On"
-      : audioStatus === "muted"
-        ? "Sound: Muted"
-        : "Enable Sound";
+  const soundLabel = audioStatus === "muted" ? "Sound: Muted" : "Sound: On";
 
   return (
     <div className={`grand-intro ${phase === "exit" ? "grand-intro--exit" : ""}`}>

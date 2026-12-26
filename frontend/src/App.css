@@ -8272,11 +8272,13 @@
 
 /* Navbar Alignment & Achievement Detail Modal */
 @media (min-width: 961px) {
-  .primary-nav__bar {
+  .primary-nav__bar.container {
+    width: 100%;
+    max-width: min(1360px, calc(100% - 24px));
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 18px;
+    gap: 16px;
   }
 
   .primary-nav__inner {
@@ -8284,14 +8286,22 @@
     align-items: center;
     gap: 4px;
     flex-wrap: nowrap;
+    flex: 1 1 auto;
     min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .primary-nav__inner::-webkit-scrollbar {
+    display: none;
   }
 
   .primary-nav__link {
-    padding: 0 9px;
-    font-size: 11.5px;
-    letter-spacing: 0.03em;
+    padding: 0 8px;
+    font-size: 11.2px;
+    letter-spacing: 0.025em;
     white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .primary-nav__auth {
@@ -8307,13 +8317,14 @@
   .nav-auth-btn,
   .nav-auth-logout {
     padding-inline: 10px;
-    font-size: 12px;
+    font-size: 11.5px;
+    flex-shrink: 0;
   }
 }
 
-@media (min-width: 961px) and (max-width: 1200px) {
-  .primary-nav__bar {
-    gap: 12px;
+@media (min-width: 961px) and (max-width: 1220px) {
+  .primary-nav__bar.container {
+    gap: 10px;
   }
 
   .primary-nav__inner {
@@ -8321,20 +8332,20 @@
   }
 
   .primary-nav__link {
-    padding: 0 6px;
-    font-size: 10.8px;
+    padding: 0 5px;
+    font-size: 10.2px;
   }
 
   .primary-nav__auth {
-    gap: 6px;
+    gap: 5px;
     padding-left: 10px;
   }
 
   .nav-auth-link,
   .nav-auth-btn,
   .nav-auth-logout {
-    padding-inline: 8px;
-    font-size: 11px;
+    padding-inline: 7px;
+    font-size: 10.8px;
   }
 }
 
