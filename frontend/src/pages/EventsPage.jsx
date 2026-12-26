@@ -1,11 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import {
-  ArrowRightIcon,
-  ArrowUpRightIcon,
-  ChevronRightIcon,
-  ImageIcon,
-} from "../components/Icons.jsx";
+import { ArrowRightIcon, ArrowUpRightIcon, CalendarIcon, ChevronRightIcon, ImageIcon, PinIcon } from "../components/Icons.jsx";
 import { getEventFeedbackUrl } from "../data/eventFeedback.js";
 import { EVENT_STATUS_FILTERS } from "../data/events.js";
 import { apiRequest } from "../services/api.js";
@@ -213,19 +208,33 @@ export default function EventsPage() {
   const societyParam = searchParams.get("society") || "all";
   const yearParam = searchParams.get("year") ?? currentYear;
 
-  const activeFilter = EVENT_STATUS_FILTERS.some((f) => f.id === statusParam)
-    ? statusParam
-    : "all";
+  const activeFilter =
+    statusParam === "festivals"
+      ? "festivals"
+      : EVENT_STATUS_FILTERS.some((f) => f.id === statusParam)
+      ? statusParam
+      : "all";
 
   const [events, setEvents] = useState([]);
+  const [festivals, setFestivals] = useState([]);
+  const [selectedFestivalId, setSelectedFestivalId] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    apiRequest("/api/events")
-      .then((data) => {
-        if (active && Array.isArray(data?.items)) {
-          setEvents(data.items);
+    Promise.allSettled([
+      apiRequest("/api/events"),
+      apiRequest("/api/festivals"),
+    ])
+      .then(([evRes, festRes]) => {
+        if (!active) return;
+        if (evRes.status === "fulfilled" && Array.isArray(evRes.value?.items)) {
+          setEvents(evRes.value.items);
+        } else {
+          setEvents([]);
+        }
+        if (festRes.status === "fulfilled" && Array.isArray(festRes.value?.items)) {
+          setFestivals(festRes.value.items.filter((f) => f && f.visible !== false));
         }
       })
       .catch(() => {
@@ -315,7 +324,9 @@ export default function EventsPage() {
     activeFilter !== "all" || societyParam !== "all" || yearParam !== currentYear;
 
   const filterLabel =
-    activeFilter === "all"
+    activeFilter === "festivals"
+      ? "Festivals &"
+      : activeFilter === "all"
       ? "All"
       : EVENT_STATUS_FILTERS.find((f) => f.id === activeFilter)?.label || "All";
 
@@ -349,9 +360,6 @@ export default function EventsPage() {
             role="tablist"
             aria-label="Filter events by status"
           >
-            <Link to="/festivals" className="events-filter-pill">
-              Festivals
-            </Link>
             {EVENT_STATUS_FILTERS.map((filter) => (
               <button
                 key={filter.id}
@@ -366,6 +374,17 @@ export default function EventsPage() {
                 {filter.label}
               </button>
             ))}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeFilter === "festivals"}
+              onClick={() => updateParams({ status: "festivals" })}
+              className={`events-filter-pill ${
+                activeFilter === "festivals" ? "events-filter-pill--active" : ""
+              }`}
+            >
+              Festivals{festivals.length > 0 ? ` (${festivals.length})` : ""}
+            </button>
           </div>
 
           <div className="events-filter-controls">
@@ -402,6 +421,155 @@ export default function EventsPage() {
 
       <section className="events-grid-section">
         <div className="container">
+          {activeFilter === "festivals" ? (
+            loading ? (
+              <div className="panel-card">
+                <p className="section-subtitle">Loading festivals…</p>
+              </div>
+            ) : festivals.length === 0 ? (
+              <div className="panel-card">
+                <h2 className="panel-card__title">No festivals published yet</h2>
+                <p className="section-subtitle">
+                  Create a festival in the Editor Panel (under Festivals) and link
+                  events to it.
+                </p>
+              </div>
+            ) : (
+              <div className="festival-grid">
+                {festivals.map((fest) => {
+                  const rawExp = String(fest.expiryDate || "").trim();
+                  const expIso = rawExp
+                    ? rawExp.includes("T")
+                      ? `${rawExp}:00+05:30`
+                      : `${rawExp}T23:59:59+05:30`
+                    : "";
+                  const expired =
+                    (expIso && !Number.isNaN(Date.parse(expIso)) && Date.now() > Date.parse(expIso)) ||
+                    !fest.registrationEnabled;
+                  const subEvents = events.filter(
+                    (ev) =>
+                      ev.festivalId === fest._id ||
+                      (ev.festivalName &&
+                        ev.festivalName.trim().toLowerCase() ===
+                          String(fest.title || "").trim().toLowerCase())
+                  );
+                  const isExpanded = selectedFestivalId === (fest._id || fest.slug);
+
+                  return (
+                    <article key={fest._id || fest.slug} className="festival-card">
+                      {fest.posterUrl && (
+                        <div className="festival-card__media">
+                          <img src={fest.posterUrl} alt={fest.title} loading="lazy" />
+                        </div>
+                      )}
+                      <div className="festival-card__body">
+                        <div className="festival-card__badges">
+                          <span className="event-status-pill event-status-pill--upcoming">
+                            {fest.mode || "Hybrid"}
+                          </span>
+                          <span
+                            className={`event-status-pill ${
+                              expired ? "event-status-pill--past" : "event-status-pill--live"
+                            }`}
+                          >
+                            {expired ? "Expired" : "Open"}
+                          </span>
+                        </div>
+
+                        <h2 className="festival-card__title">{fest.title}</h2>
+                        {fest.tagline && (
+                          <p className="festival-card__tagline">{fest.tagline}</p>
+                        )}
+                        <div className="festival-card__meta">
+                          <span>
+                            <CalendarIcon size={13} />{" "}
+                            {fest.dateRange || fest.startDate || "TBA"}
+                          </span>
+                          <span>
+                            <PinIcon size={13} /> {fest.venue || "VSSUT Campus, Burla"}
+                          </span>
+                        </div>
+                        {fest.expiryDate && (
+                          <p className="field-hint" style={{ margin: 0 }}>
+                            {expired ? "Expired on " : "Registration closes: "}
+                            <strong>{fest.expiryDate.replace("T", " ")}</strong>
+                          </p>
+                        )}
+
+                        <div className="festival-card__footer">
+                          <button
+                            type="button"
+                            className="btn btn--secondary btn--sm"
+                            onClick={() =>
+                              setSelectedFestivalId(
+                                isExpanded ? null : fest._id || fest.slug
+                              )
+                            }
+                          >
+                            {isExpanded
+                              ? "Hide Events"
+                              : `View ${subEvents.length} ${subEvents.length === 1 ? "Event" : "Events"}`}
+                          </button>
+                          <Link
+                            to={`/festivals/${fest.slug || fest._id}`}
+                            className="btn btn--primary btn--sm"
+                          >
+                            Open Hub
+                            <ArrowRightIcon size={14} />
+                          </Link>
+                        </div>
+
+                        {isExpanded && (
+                          <div className="festival-events-list" style={{ marginTop: "12px" }}>
+                            {subEvents.length === 0 ? (
+                              <p className="field-hint" style={{ margin: 0 }}>
+                                No events linked to this festival yet.
+                              </p>
+                            ) : (
+                              subEvents.map((ev) => {
+                                const evKey = ev.slug || ev.id || ev._id;
+                                return (
+                                  <div
+                                    key={ev._id || evKey}
+                                    className="editor-subcard"
+                                    style={{
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "space-between",
+                                      gap: "10px",
+                                      flexWrap: "wrap",
+                                    }}
+                                  >
+                                    <div>
+                                      <strong>{ev.title}</strong>
+                                      <div className="field-hint">
+                                        {ev.mode || "Offline"} · {ev.displayDate || ev.dateRange || "TBA"}
+                                      </div>
+                                    </div>
+                                    {expired || isRegistrationClosed(ev) ? (
+                                      <span className="field-hint">Closed</span>
+                                    ) : (
+                                      <Link
+                                        to={`/events/${evKey}/register`}
+                                        className="btn btn--primary btn--sm"
+                                      >
+                                        Register →
+                                      </Link>
+                                    )}
+                                  </div>
+                                );
+                              })
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )
+          ) : (
+            <>
           {!loading && (
             <div className="events-results-bar">
               <span>
@@ -468,6 +636,8 @@ export default function EventsPage() {
                 )}
               </div>
             </div>
+          )}
+            </>
           )}
         </div>
       </section>

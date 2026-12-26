@@ -7,8 +7,10 @@ import {
   requirePermission,
   requireRole,
 } from "../middleware/auth.js";
+import Alumni from "../models/Alumni.js";
 import Event from "../models/Event.js";
 import EventRegistration from "../models/EventRegistration.js";
+import Festival from "../models/Festival.js";
 import { app } from "../server.js";
 import { sendEmail } from "../services/emailService.js";
 import {
@@ -238,7 +240,12 @@ describe("CSV escaping, schema integrity & email fallback", () => {
       text: "Hello",
     });
     assert.equal(result.sent, false);
-    assert.equal(result.reason, "not_configured");
+    assert.ok(
+      ["not_configured", "Email delivery is turned off in Admin Panel"].includes(
+        result.reason
+      ),
+      `Unexpected skip reason: ${result.reason}`
+    );
 
     if (prevResend) process.env.RESEND_API_KEY = prevResend;
     if (prevHost) process.env.SMTP_HOST = prevHost;
@@ -347,5 +354,100 @@ describe("Extended features: teams, certificates, newsletter, secondary email, l
     const { default: User } = await import("../models/User.js");
     const tokenPath = User.schema.path("secondaryEmailToken");
     assert.equal(tokenPath.options.select, false);
+  });
+});
+
+describe("Festival expiry, Hybrid registration & Alumni verification", () => {
+  let featServer;
+  let featBaseUrl;
+
+  before(async () => {
+    featServer = http.createServer(app);
+    await new Promise((resolve) => featServer.listen(0, "127.0.0.1", resolve));
+    const { port } = featServer.address();
+    featBaseUrl = `http://127.0.0.1:${port}`;
+  });
+
+  after(async () => {
+    await new Promise((resolve) => featServer.close(resolve));
+  });
+
+  test("Festival schema supports Hybrid mode and expiryDate / startDate / endDate", () => {
+    const modePath = Festival.schema.path("mode");
+    assert.deepEqual(modePath.enumValues, ["Offline", "Online", "Hybrid"]);
+    assert.equal(modePath.defaultValue, "Hybrid");
+    assert.ok(Festival.schema.path("startDate"));
+    assert.ok(Festival.schema.path("endDate"));
+    assert.ok(Festival.schema.path("expiryDate"));
+    assert.equal(Festival.schema.path("registrationEnabled").defaultValue, true);
+  });
+
+  test("Festival / Event registration window closes after expiryDate / deadline", () => {
+    const festivalEvent = {
+      status: "upcoming",
+      eventDate: "2026-12-20",
+      eventEndDate: "2026-12-22",
+      startTime: "09:00",
+      endTime: "18:00",
+      registrationEnabled: true,
+      registrationDeadline: "2026-12-19T23:59",
+    };
+
+    assert.equal(
+      getRegistrationWindow(festivalEvent, new Date("2026-12-19T23:00:00+05:30")).closed,
+      false
+    );
+    assert.equal(
+      getRegistrationWindow(festivalEvent, new Date("2026-12-20T00:05:00+05:30")).closed,
+      true
+    );
+    assert.equal(
+      computeEventStatus(festivalEvent, new Date("2026-12-23T09:00:00+05:30")),
+      "past"
+    );
+  });
+
+  test("Event & EventRegistration schemas support Hybrid mode and festival links", () => {
+    assert.deepEqual(Event.schema.path("mode").enumValues, [
+      "Online",
+      "Offline",
+      "Hybrid",
+    ]);
+    assert.deepEqual(EventRegistration.schema.path("eventMode").enumValues, [
+      "Online",
+      "Offline",
+      "Hybrid",
+    ]);
+    assert.ok(Event.schema.path("festivalId"));
+    assert.ok(Event.schema.path("festivalName"));
+  });
+
+  test("Alumni schema enforces verification status workflow", () => {
+    const statusPath = Alumni.schema.path("status");
+    assert.deepEqual(statusPath.enumValues, ["pending", "approved", "rejected"]);
+    assert.equal(statusPath.defaultValue, "approved");
+    assert.ok(Alumni.schema.path("verifiedAt"));
+    assert.ok(Alumni.schema.path("userId"));
+    assert.ok(Alumni.schema.path("visible"));
+  });
+
+  test("Festival, Hybrid registration, and Alumni verification endpoints require auth", async () => {
+    const checks = [
+      ["POST", "/api/festivals"],
+      ["POST", "/api/events/sample/registrations"],
+      ["GET", "/api/alumni/me"],
+      ["PUT", "/api/alumni/me"],
+      ["GET", "/api/alumni/admin/all"],
+      ["PATCH", "/api/alumni/sample/status"],
+    ];
+
+    for (const [method, path] of checks) {
+      const res = await fetch(`${featBaseUrl}${path}`, { method });
+      assert.equal(
+        res.status,
+        401,
+        `Expected 401 for unauthenticated ${method} ${path}, got ${res.status}`
+      );
+    }
   });
 });

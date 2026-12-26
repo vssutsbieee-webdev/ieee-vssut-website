@@ -30,6 +30,7 @@ export default function HomePage() {
   const [homeContent, setHomeContent] = useState(() => readCachedHome());
   const [homeLoading, setHomeLoading] = useState(() => !readCachedHome());
   const [events, setEvents] = useState([]);
+  const [festivals, setFestivals] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [achievements, setAchievements] = useState([]);
   const [sponsors, setSponsors] = useState([]);
@@ -86,6 +87,7 @@ export default function HomePage() {
     Promise.allSettled([
       apiRequest("/api/home"),
       apiRequest("/api/events"),
+      apiRequest("/api/festivals"),
       apiRequest("/api/gallery"),
       apiRequest("/api/achievements"),
       apiRequest("/api/contact"),
@@ -96,6 +98,7 @@ export default function HomePage() {
       ([
         homeRes,
         eventsRes,
+        festRes,
         galleryRes,
         achRes,
         contactRes,
@@ -121,6 +124,12 @@ export default function HomePage() {
           Array.isArray(eventsRes.value?.items)
         ) {
           setEvents(eventsRes.value.items);
+        }
+        if (
+          festRes.status === "fulfilled" &&
+          Array.isArray(festRes.value?.items)
+        ) {
+          setFestivals(festRes.value.items.filter((f) => f && f.visible !== false));
         }
         if (
           galleryRes.status === "fulfilled" &&
@@ -173,7 +182,7 @@ export default function HomePage() {
       <BranchOverview content={homeContent} />
       <DomainMarquee />
       <CircuitDivider />
-      <EventsSection events={events} />
+      <EventsSection events={events} festivals={festivals} />
       <IeeeJourneyDeck />
       <CircuitDivider />
       <GalleryPreviewSection items={gallery} />

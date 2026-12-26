@@ -3,37 +3,36 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Footer from "./components/Footer.jsx";
 import AmbientBackdrop from "./components/AmbientBackdrop.jsx";
 import Header from "./components/Header.jsx";
-import HomeBackdrop from "./components/HomeBackdrop.jsx";
 import InstallAppPrompt from "./components/InstallAppPrompt.jsx";
-import IntroSplash from "./components/IntroSplash.jsx";
 import MembershipBand from "./components/MembershipBand.jsx";
 import NoticePopupModal from "./components/NoticePopupModal.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import RouteBoundary from "./components/RouteBoundary.jsx";
 import ScrollCircuitSpine from "./components/ScrollCircuitSpine.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
-import AboutPage from "./pages/AboutPage.jsx";
-import AchievementsPage from "./pages/AchievementsPage.jsx";
-import AlumniPage from "./pages/AlumniPage.jsx";
-import CertificateVerifyPage from "./pages/CertificateVerifyPage.jsx";
-import CommitteePage from "./pages/CommitteePage.jsx";
-import ContactPage from "./pages/ContactPage.jsx";
-import DevelopersPage from "./pages/DevelopersPage.jsx";
-import EventDetailPage from "./pages/EventDetailPage.jsx";
-import EventsPage from "./pages/EventsPage.jsx";
-import FestivalDetailPage from "./pages/FestivalDetailPage.jsx";
-import FestivalsPage from "./pages/FestivalsPage.jsx";
-import GalleryPage from "./pages/GalleryPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
-import JoinTeamPage from "./pages/JoinTeamPage.jsx";
-import LoginPage from "./pages/LoginPage.jsx";
-import PrivacyPolicyPage from "./pages/PrivacyPolicyPage.jsx";
-import RegisterPage from "./pages/RegisterPage.jsx";
-import SocietiesPage from "./pages/SocietiesPage.jsx";
-import TermsOfServicePage from "./pages/TermsOfServicePage.jsx";
 import { useGlobalTextAnimations } from "./utils/scrollMotion.js";
 import "./App.css";
 
+const HomeBackdrop = lazy(() => import("./components/HomeBackdrop.jsx"));
+const IntroSplash = lazy(() => import("./components/IntroSplash.jsx"));
+const AboutPage = lazy(() => import("./pages/AboutPage.jsx"));
+const AchievementsPage = lazy(() => import("./pages/AchievementsPage.jsx"));
+const AlumniPage = lazy(() => import("./pages/AlumniPage.jsx"));
+const CertificateVerifyPage = lazy(() => import("./pages/CertificateVerifyPage.jsx"));
+const CommitteePage = lazy(() => import("./pages/CommitteePage.jsx"));
+const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
+const DevelopersPage = lazy(() => import("./pages/DevelopersPage.jsx"));
+const EventDetailPage = lazy(() => import("./pages/EventDetailPage.jsx"));
+const EventsPage = lazy(() => import("./pages/EventsPage.jsx"));
+const FestivalDetailPage = lazy(() => import("./pages/FestivalDetailPage.jsx"));
+const GalleryPage = lazy(() => import("./pages/GalleryPage.jsx"));
+const JoinTeamPage = lazy(() => import("./pages/JoinTeamPage.jsx"));
+const LoginPage = lazy(() => import("./pages/LoginPage.jsx"));
+const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage.jsx"));
+const RegisterPage = lazy(() => import("./pages/RegisterPage.jsx"));
+const SocietiesPage = lazy(() => import("./pages/SocietiesPage.jsx"));
+const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage.jsx"));
 const AdminPanelPage = lazy(() => import("./pages/AdminPanelPage.jsx"));
 const EditorPanelPage = lazy(() => import("./pages/EditorPanelPage.jsx"));
 const EventRegistrationPage = lazy(() => import("./pages/EventRegistrationPage.jsx"));
@@ -87,22 +86,40 @@ function App() {
           Skip to main content
         </a>
         <ScrollToTop />
-        {showSplash && <IntroSplash />}
+        {showSplash && (
+          <Suspense fallback={null}>
+            <IntroSplash />
+          </Suspense>
+        )}
         <NoticePopupModal />
         <AmbientBackdrop />
-        {pathname === "/" && <HomeBackdrop />}
+        {pathname === "/" && (
+          <Suspense fallback={null}>
+            <HomeBackdrop />
+          </Suspense>
+        )}
         <ScrollCircuitSpine />
         <Header />
         <main id="main-content" tabIndex={-1}>
           <RouteBoundary resetKey={pathname}>
             <RouteTransition>
-              <Routes>
+              <Suspense
+                fallback={
+                  <div
+                    className="container"
+                    style={{ padding: "4rem 0", textAlign: "center" }}
+                  >
+                    <p className="loading-text">Loading…</p>
+                  </div>
+                }
+              >
+                <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/ec-members" element={<CommitteePage />} />
               <Route path="/events" element={<EventsPage />} />
               <Route path="/events/:id" element={<EventDetailPage />} />
-              <Route path="/festivals" element={<FestivalsPage />} />
+              <Route path="/festivals" element={<Navigate to="/events?status=festivals" replace />} />
               <Route path="/festivals/:id" element={<FestivalDetailPage />} />
               <Route
                 path="/events/:id/register"
@@ -156,7 +173,8 @@ function App() {
               />
 
               <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+                </Routes>
+              </Suspense>
             </RouteTransition>
           </RouteBoundary>
           <MembershipBand />

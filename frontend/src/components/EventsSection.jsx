@@ -281,7 +281,7 @@ function EventSlideshowPanel({
   );
 }
 
-export default function EventsSection({ events = [] }) {
+export default function EventsSection({ events = [], festivals = [] }) {
   const sectionRef = useRef(null);
   useSectionScrollVar(sectionRef, { startOffset: 0.94, endOffset: 0.35 });
   useEditorialReveal(sectionRef);
@@ -336,6 +336,48 @@ export default function EventsSection({ events = [] }) {
             <ArrowRightIcon size={15} />
           </Link>
         </div>
+
+        {festivals.length > 0 && (
+          <div className="panel-card festival-home-highlight" style={{ marginBottom: "28px" }}>
+            <div className="festival-event-row">
+              <div className="festival-event-row__info">
+                <div className="festival-card__badges">
+                  <span className="eyebrow" style={{ margin: 0 }}>FEATURED FESTIVAL</span>
+                  <span className="event-status-pill event-status-pill--upcoming">
+                    {festivals[0].mode || "Hybrid"}
+                  </span>
+                </div>
+                <h3 className="festival-event-row__title" style={{ fontSize: "1.35rem" }}>
+                  {festivals[0].title}
+                </h3>
+                <p className="field-hint" style={{ margin: 0 }}>
+                  {[
+                    festivals[0].tagline,
+                    festivals[0].dateRange || festivals[0].startDate,
+                    festivals[0].venue,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </div>
+              <div className="festival-event-row__actions">
+                <Link
+                  to="/events?status=festivals"
+                  className="btn btn--secondary btn--sm"
+                >
+                  All Festivals ({festivals.length})
+                </Link>
+                <Link
+                  to={`/festivals/${festivals[0].slug || festivals[0]._id}`}
+                  className="btn btn--primary btn--sm"
+                >
+                  Explore &amp; Register
+                  <ArrowRightIcon size={14} />
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="events-split">
           <EventSlideshowPanel
